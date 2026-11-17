@@ -10,7 +10,7 @@ O MVP tem uma aplicação, um catálogo compartilhado e um único workspace acad
 
 A execução reproduzível via Docker Compose é obrigatória. A integração com **uma loja real** e a descoberta automática de ofertas são critérios de conclusão; o mock-store complementa testes e demonstrações, mas não substitui a fonte real.
 
-Os termos do domínio estão em [GLOSSARY.md](GLOSSARY.md). Os requisitos acadêmicos gerais permanecem em [requisitos.md](requisitos.md).
+Os termos do domínio estão em [GLOSSARY.md](GLOSSARY.md). Os requisitos acadêmicos gerais permanecem em [requisitos.md](requisitos.md), complementados pelas entregas obrigatórias de [requisitos-por-sprint.md](requisitos-por-sprint.md). As sprints serão simuladas como marcos sequenciais de aceite, sem duração semanal obrigatória; suas evidências devem corresponder ao trabalho efetivamente realizado.
 
 ## 2. Perfis e fluxos de uso
 
@@ -32,6 +32,18 @@ Fluxos completos obrigatórios:
 4. Admin configura uma fonte, seus limites e categoria aprovada; a operação acompanha coletas, falhas e métricas.
 
 Empresários não cadastram URLs nem produtos canônicos. Inclusão de produtos fica a cargo da operação; não existe fluxo formal de solicitação no MVP. Um grupo reúne produtos de interesse, sem declarar substituição, calcular cesta ou comparar embalagens diferentes por unidade.
+
+Os três módulos funcionais usados nas entregas acadêmicas são: **catálogo e comparação**, **coleta e revisão operacional** e **monitoramentos e notificações**. Autenticação, persistência e autorização são capacidades compartilhadas entre eles.
+
+### 2.1. Pesquisa, filtros, dashboard e relatórios
+
+- Catálogo: pesquisa por título, marca, modelo e GTIN; filtros por loja e disponibilidade. Os resultados respeitam a publicação e a validade de preços definidas na seção 5.
+- Dashboard do empresário: quantidade de monitoramentos ativos, produtos monitorados com preço atual disponível e notificações recentes, com acesso aos respectivos detalhes.
+- Dashboard operacional: ofertas atualizadas ou vencidas, coletas com falha e revisões pendentes, com filtros por domínio e situação.
+- Relatório de histórico por produto/oferta: consulta em tela com período e filtros por loja e disponibilidade, apresentando data da coleta, preço, condição de pagamento e disponibilidade. Usar somente observações publicadas nas consultas públicas; não tratar preço histórico como preço atual.
+- Pesquisas, filtros, indicadores e relatórios consultam dados persistidos e respeitam permissões. Prever estados de carregamento, ausência de resultados, erro e navegação entre resumo e detalhe.
+
+Exportação de arquivos fica para evolução. A justificativa da Sprint 7 deve registrar que os fluxos do MVP são atendidos por consultas, filtros e relatórios na aplicação, sem requisito de consumo externo dos dados. O relatório em tela continua obrigatório, independentemente da exportação.
 
 ## 3. Fontes e descoberta
 
@@ -108,6 +120,8 @@ A justificativa dessa separação está no [ADR 0001](docs/adr/0001-separar-obse
 
 O empresário monitora um produto canônico e configura regras sobre seu **menor preço válido**, não sobre uma loja específica nem sobre a soma de um grupo. Notificações são persistidas no dashboard e têm estado de leitura. Dados pessoais de um empresário não são acessíveis a outro.
 
+Monitoramentos constituem o **CRUD principal** demonstrado na Sprint 3: criar para um produto existente, listar/consultar, atualizar a ativação e excluir. Todas as operações funcionam pela interface e API, com persistência e controle de propriedade. A exclusão encerra as regras associadas e impede novos disparos, preservando notificações já emitidas, sua identificação histórica e a auditoria; não remove produtos, ofertas nem histórico de preços. Uma recriação começa com novas regras e estado de avaliação. O catálogo mínimo necessário ao CRUD pode ser cadastrado pela operação antes da conclusão do crawler.
+
 | Regra | Comportamento |
 | --- | --- |
 | Preço-alvo | Avisar na primeira avaliação com preço válido se `preço ≤ alvo`, inclusive ao criar a regra. Depois, só rearmar quando um preço válido voltar acima do alvo. |
@@ -145,6 +159,8 @@ RabbitMQ transporta jobs; MongoDB persiste o estado canônico da coleta. A entre
 | Crawler | Go, HTTP e adaptadores por domínio, em componente separado no mesmo repositório |
 | Testes | Fixtures HTML, mock-store e containers de integração |
 | Execução | Docker Compose |
+
+O uso de MongoDB e modelagem documental foi esclarecido e autorizado pelo professor, conforme confirmação da equipe em 17/11/2026. As referências a modelo relacional, tabelas e chaves no roteiro acadêmico serão atendidas pela documentação e implementação de coleções, documentos, referências, índices e validações correspondentes; não exigem troca de banco.
 
 Keycloak gerencia cadastro, login, recuperação de senha e emissão de tokens. A API valida assinatura, emissor, destinatário e expiração do token, aplica roles e verifica propriedade dos recursos pessoais. Não utilizar Keycloak Authorization Services no MVP.
 
@@ -202,6 +218,8 @@ Testes de integração usam MongoDB, RabbitMQ e Keycloak em containers e verific
 - Preço-alvo inicial, rearme, queda com cooldown e intervalos sem preço válido.
 - Persistência após reinício dos serviços e expiração das evidências sem perda do histórico normalizado.
 
+Testes funcionais pela interface cobrem cadastro/login, CRUD completo de monitoramentos, formulários com campos obrigatórios e dados inválidos, pesquisa, filtros, relatórios e indicadores. Verificar menus, links, redirecionamentos, estados vazios, mensagens de erro e continuidade dos fluxos entre módulos, incluindo acessos permitidos e negados por perfil. Registrar resultados, bugs, correções e retestes nos documentos das sprints correspondentes.
+
 O mock-store expõe HTML de produtos e uma API administrativa restrita para alterar preço, estoque, latência e falhas, sem editar o banco da aplicação diretamente. Testes determinísticos não dependem da disponibilidade da loja externa; a integração real tem verificação própria de aceite.
 
 ### 11.2. Experimento serial versus paralelo
@@ -226,19 +244,50 @@ Registrar duração total, throughput, latência média/p95, erros, retries, req
 | Funcionalidades completas e apresentação | Execução do fluxo real e dos cenários controlados, com evidências de aceite. |
 | Evolução e viabilidade | Marcos abaixo, limites explícitos e funcionalidades posteriores separadas. |
 
-Histórico e dashboard são recursos opcionais no enunciado acadêmico, mas fazem parte deste MVP. Não é necessário acrescentar IA ou GPU para atender ao componente computacional escolhido.
+O roteiro por sprint complementa o enunciado geral: dashboard, relatórios, pesquisas e filtros são obrigatórios na Sprint 7; histórico também faz parte deste MVP. A dispensa de exportação exige a justificativa descrita na seção 2.1. Não é necessário acrescentar IA ou GPU para atender ao componente computacional escolhido.
 
 ## 12. Sequência de implementação e entrega
 
-Os marcos representam fluxos de entrega, não um calendário de sprints. O prazo acordado é a primeira semana de dezembro de 2026.
+### 12.1. Sprints simuladas e critérios de aceite
 
-1. **Validar a fonte:** pesquisar candidatas, provar HTTP e descoberta, registrar condições e selecionar categoria/adaptador. Conclusão: fonte real viável documentada.
-2. **Estabelecer o ambiente:** Compose, persistência, Keycloak/roles, API e frontend; implementar cadastro operacional e consulta de catálogo. Conclusão: fluxo autenticado e consulta pública com dados persistidos.
-3. **Completar coleta e comparação:** fila, scheduler, descoberta, adaptadores real/mock, matching, histórico e revisão de anomalias. Conclusão: dados reais publicados com critérios de elegibilidade e operação de falhas.
-4. **Completar acompanhamento pessoal:** grupos, monitoramentos, regras e notificações. Conclusão: mudança controlada no mock-store percorre o fluxo até o empresário correto.
-5. **Validar e apresentar:** executar testes, experimento paralelo e demonstração; registrar resultados e atualizar instruções de execução e OpenAPI. Conclusão: todos os critérios de aceite demonstráveis.
+O prazo acordado é a primeira semana de dezembro de 2026. As sprints 2 a 12 representam marcos de conclusão e evidência, não semanas literais. Trabalho de marcos posteriores pode começar antes, mas cada marco só é declarado concluído quando suas entregas estiverem verificáveis. O roteiro fornecido começa na Sprint 2.
 
-Pull requests executam lint, testes e validação de contrato. A entrega local deve poder ser preparada por outro integrante seguindo a documentação. Publicação de imagens e deploy remoto não são critérios de conclusão do MVP.
+A pesquisa e validação de fonte da seção 3.1 começa no início do projeto e deve resolver a viabilidade antes do adaptador definitivo. A coleta mínima necessária à comparação deve estar funcional na Sprint 4; a Sprint 5 completa descoberta, agendamento e revisão operacional.
+
+| Sprint | Resultado e evidência obrigatórios |
+| --- | --- |
+| 2 | Repositório GitHub estruturado, link registrado, modelo documental e banco inicial criados, com coleções, índices e validações necessários ao primeiro fluxo. |
+| 3 | Conexão ao banco, cadastro/login Keycloak com perfil local persistido, controle inicial de perfis, CRUD de monitoramentos e execução local documentada. Demonstrar as quatro operações e sua persistência. |
+| 4 | Módulo de catálogo e comparação completo, com coleta mínima real, histórico e consultas integradas. Comprovar persistência após reinício, validações, mensagens de erro, navegação e commits organizados. |
+| 5 | Módulo de coleta e revisão operacional completo: fonte real, descoberta, fila, scheduler, matching e revisão de anomalias. Registrar regras atualizadas, testes, bugs e correções. |
+| 6 | Módulo de monitoramentos e notificações completo, com grupos e integração de ponta a ponta. Revisar interface/navegação e registrar tratamento das observações efetivamente recebidas na pré-banca. |
+| 7 | Dashboards, relatório em tela, pesquisa, filtros e auditoria funcionais, conforme seções 2.1 e 10. Documentar a justificativa de não incluir exportação no MVP. |
+| 8 | Todas as funcionalidades integradas; permissões demonstradas, usabilidade e regras de negócio revisadas. Registrar e justificar qualquer alteração ou retirada de escopo. |
+| 9 | Executar e registrar testes funcionais, validações e navegação, corrigir bugs e atualizar documentação. Consolidar também o experimento de paralelismo e seus resultados. |
+| 10 | Sistema estável, interface final, modelo e banco documental consistentes com a implementação, OpenAPI completa e README atualizado. |
+| 11 | Manual do usuário, manual técnico e documentação final consolidados; revisão completa do código e organização do GitHub. |
+| 12 | Sistema completo e estável, bugs corrigidos e limitações residuais justificadas sem comprometer fluxos essenciais; code freeze, versão identificada, preparação dos dois vídeos e ensaio completo. |
+
+O relatório de cada sprint deve registrar data real, requisitos atendidos, evidências (capturas, resultados de comandos ou demonstrações), testes executados e resultados, bugs/correções/pendências, mudanças de escopo justificadas e referência ao commit correspondente. Registrar observações de pré-banca somente se recebidas; caso contrário, indicar que não houve feedback disponível, sem inventar avaliações. Manter commits descritivos ao longo da execução, mesmo com calendário comprimido.
+
+Pull requests executam lint, testes e validação de contrato. Publicação de imagens e deploy remoto não são critérios de conclusão do MVP.
+
+### 12.2. Documentação obrigatória
+
+- **README:** nome, problema e objetivo, tecnologias, pré-requisitos, instalação/configuração, banco e serviços, comandos de execução, estrutura do projeto, link do repositório e identificação dos integrantes. Outro integrante deve conseguir preparar o ambiente seguindo essas instruções.
+- **Manual do usuário:** público-alvo, acesso, telas com imagens, passos dos fluxos principais, cadastros/consultas/relatórios e explicação de mensagens e situações comuns.
+- **Manual técnico:** arquitetura, módulos, modelo documental, dependências e ambiente, variáveis sem segredos, instalação, execução, APIs, manutenção e descrição do processamento paralelo com reprodução do experimento.
+- **Documentação consolidada:** requisitos e casos de uso, diagramas de arquitetura e fluxos, modelo de dados, regras e funcionalidades efetivamente implementadas, OpenAPI com exemplos, relatórios de sprint e resultados de testes/benchmark. Manter referências entre documentos e atualizar divergências com o código.
+
+Esses materiais são entregáveis da implementação; esta especificação define sua obrigação e não os considera já produzidos. Glossário e ADR complementam os manuais e registros acadêmicos.
+
+### 12.3. Versão final e apresentação
+
+Após o code freeze, permitir somente correções indispensáveis à estabilidade e identificar a versão por tag ou release. Revisar fluxos principais, permissões, persistência e paralelismo antes da apresentação.
+
+Preparar dois vídeos obrigatórios: horizontal **16:9**, com até **10 minutos**, cobrindo problema, solução, arquitetura, tecnologias, funcionamento e processamento paralelo; e vertical **9:16**, curto, para divulgação no Instagram, com as marcações **@pryscillabgoncalves** e **@antenorparnaiba**. A Sprint 12 deve conter o planejamento ou a versão preliminar dos vídeos, conforme o roteiro acadêmico.
+
+Ensaiar preparação do ambiente, verificação dos serviços, demonstração dos módulos e paralelismo, ordem e tempo da apresentação e distribuição das falas. Demonstrar o fluxo com a fonte real: mock-store serve aos cenários controlados e ao benchmark, sem substituir funcionalidades reais por simulação. Registrar problemas encontrados no ensaio e suas correções.
 
 ## 13. Evoluções posteriores
 
