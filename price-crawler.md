@@ -1,196 +1,251 @@
 # Price Crawler — Especificação do MVP
 
-## 1. Visão e limites
+## 1. Objetivo, entrega e limites
 
-Plataforma de *price intelligence* clone do *[zoom - comparador de preços](https://www.zoom.com.br/)* para consumidores finais e com a possibilidade de pequenos empresários usarem a plataforma para pesquisar quais lojas tem os menores preços para seus insumos. Monitora ofertas de lojas autorizadas, mantém histórico de preço e disponibilidade, encontra ofertas equivalentes e apresenta comparações e alertas.
+O Price Crawler permite que consumidores consultem preços e que pequenos empresários acompanhem os produtos usados em seus negócios. O sistema coleta ofertas de lojas aprovadas, mantém histórico, compara o mesmo produto entre ofertas e notifica empresários sobre preços de interesse.
 
-O MVP atende a um único workspace acadêmico. O público prioritário é são os consumidores finais e os pequenos empresários que vão ter um pequeno portal dedicado para pesquisar os melhores preços dos insumos que utilizam para suas empresas;
+A entrega é prevista para a primeira semana de dezembro de 2026. A equipe tem cinco integrantes, com dois desenvolvedores prováveis e disponibilidade esporádica nos fins de semana. Esta especificação orienta a implementação, inclusive com apoio de IA e posterior uso de Spec Kit; instalar ou gerar artefatos dessa ferramenta não faz parte desta entrega documental.
 
-Fora do escopo: app nativo, múltiplas moedas/impostos e previsão por ML.
+O MVP tem uma aplicação, um catálogo compartilhado e um único workspace acadêmico. O catálogo é público; áreas pessoais e operacionais exigem autenticação. O componente acadêmico central é **processamento paralelo**, comprovado por experimento controlado integrado ao crawler. IA, GPU e previsão de preços não são requisitos.
 
-## 2. Fontes e coleta responsável
+A execução reproduzível via Docker Compose é obrigatória. A integração com **uma loja real** e a descoberta automática de ofertas são critérios de conclusão; o mock-store complementa testes e demonstrações, mas não substitui a fonte real.
 
-- Fontes reais obrigatórias: <!-- TODO: pesquisar fontes que não limitem muito o scraping e que sejam mais fáceis de realizar o scrape --> TODO
-- Fontes mock obrigatória: **mock-store**, para demonstração e testes determinísticos.
-- Tentar incluir eventualmente marketplaces como Mercado Livre, Magalu, Amazon, Americanas, Subarino, Ponto Frio.
-- Tentar sempre respeitar apenas os rate limits de robots.txt, mas caso alguma plataforma tente vedar o scraping, vamos realizar a coleta de forma responsável, sem tentar causar problemas para a plataforma, respeitando rate limit definido ou atribuindo um valor padrão razoável para scrape.
+Os termos do domínio estão em [GLOSSARY.md](GLOSSARY.md). Os requisitos acadêmicos gerais permanecem em [requisitos.md](requisitos.md).
 
-Um terceiro portal interno para administradores vai existir, e nele o Admin cadastra os domínios depois de verificar `robots.txt`, termos aplicáveis, ritmo permitido e adaptador. URLs de domínios não autorizados são rejeitadas com opção de solicitar inclusão.
+## 2. Perfis e fluxos de uso
 
-Não existe limite fixo de ofertas cadastradas. A proteção é aplicada por limite por domínio, baixa frequência, fila e cooldown: poucas requisições por vez e ritmo lento. A descoberta de ofertas ocorre por varredura lenta de sitemap/listagens das categorias aprovadas.
-
-O crawler usa HTTP e parsing de HTML como implementação principal. A abstração de renderizador deve existir, mas Playwright/browser automation somente será adicionado se uma fonte aprovada exigir estritamente isso. Pode ser necessário contornar CAPTCHA, WAF, rate limit ou bloqueios.
-
-## 3. Catálogo, ofertas e matching
-
-O catálogo é global e separa identidade de produto da oferta de uma loja:
-
-- `ProductIdentity`: produto canônico, com marca, MPN/modelo do fabricante, EAN/GTIN quando houver e título normalizado.
-  - MPN significa *Manufacturer Part Number* e é o identificador de produto mais confiável, quando disponível.
-  - EAN significa *European Article Number* e GTIN significa *Global Trade Item Number*; ambos são identificadores globais de produto, quando disponíveis.
-- `Offer`: página/URL de uma loja, preço, disponibilidade, adaptador de origem e histórico de preços.
-- `OfferMatch`: vínculo entre uma oferta e um produto canônico, incluindo método, pontuação, estado e decisão de revisão.
-- `ComparisonGroup`: agrupamento manual de produtos canônicos cadastrados pelos usuários empresários para serem notificados de ofertas dos seus insumos de interesse; não altera matches automáticos nem históricos.
-
-Uma oferta é agrupada automaticamente apenas com identificador forte:
-
-- EAN/GTIN, ou combinação exata normalizada de marca + MPN/modelo.
-
-Similaridade de título serve somente para criar sugestão. Um quarto tipo de perfil chamado "Gestor de Ofertas" pode aprovar ou rejeitar sugestões em uma fila de revisão;
-Usuários finais apenas consomem comparações validadas. SKU interno de loja não é identificador de matching.
-
-## 4. Regras de preço, disponibilidade e histórico
-
-- A moeda do MVP é apenas BRL.
-- Valores monetários são inteiros em centavos (`price_cents`), nunca `float`.
-- O preço de comparação é o menor preço à vista publicamente disponível. Método de pagamento e valores brutos extraídos são armazenados para exibição/auditoria; parcelamento não define `current_price`.
-- Disponibilidade: `available`, `unavailable` ou `unknown`. Falha de coleta é estado do job, não disponibilidade.
-- Histórico de preço e disponibilidade é append-only e permanece durante a vida da oferta.
-- Snapshot/trecho de extração é retido por 30 dias para depuração; não arquivar HTML completo indefinidamente.
-- Após cinco falhas consecutivas, a oferta é pausada e gera alerta operacional para o Gestor.
-  - O Gestor pode visitar a oferta manualmente e cadastrar seus dados de preço e disponibilidade, ou reativar a coleta.
-  - A desativação de domínio é decisão manual do Admin.
-
-## 5. Alertas para usuários finais (empresários)
-
-Alertas aparecem no dashboard/frontend e são associados ao usuário e à oferta/produto monitorado.
-
-- **Preço alvo**: dispara no cruzamento para baixo de `preço ≤ alvo`; só rearma se o valor voltar acima do alvo.
-- **Qualquer queda**: dispara para cada preço válido estritamente menor que o anterior, respeitando cooldown configurável.
-- **Queda brusca/anomalia**: preço pelo menos 20% abaixo da mediana das últimas sete coletas válidas, com pelo menos cinco observações. É configurável pelo Admin e possui cooldown.
-
-Notificação por e-mail não é requisito inicial. Mas é uma boa ideia termos uma arquitetura de código flexível para permitir múltiplos canais de notificação através do mesmo primitivo de notificação, como e-mail, SMS, WhatsApp, Telegram, etc. A implementação inicial pode ser apenas no dashboard/frontend.
-
-## 6. Fila e processamento paralelo
-
-Usar *RabbitMQ* como fila. É necessário: Agendamento, retries e jobs únicos/transacionais sem introduzir complexidade desnecessária no MVP.
-
-- Chave única por oferta para coalescer coleta agendada, manual e descoberta de catálogo.
-- Se novos pedidos chegarem enquanto há coleta pendente, atualizar a intenção/estado canônico e manter um job pendente. Handlers continuam idempotentes, pois a entrega é *at-least-once*.
-- Até três retentativas para timeout, 5xx e rate limit, com backoff exponencial e jitter.
-- URL inválida, 404 e parser incompatível falham sem retry automático.
-- Concorrência é configurável; há limite e espaçamento por domínio.
-- O scheduler reinsere coletas periódicas respeitando os mesmos limites.
-
-Métricas mínimas: tamanho da fila, jobs pendentes/executando/falhos, jobs por minuto, taxa de sucesso, latência média/p95, retries e requisições por domínio.
-
-## 7. Identidade e autorização
-
-**Keycloak** é responsável por cadastro, login, recuperação de senha e emissão de tokens.
-Usar Keycloak Authorization Services para recursos, scopes/actions, policies e permissões.
-A API Go implementa somente o middleware/PEP fino que valida token e exige as permissões recebidas.
-
-Os grupos seguem o padrão `/org/<slug>/<perfil>`, por exemplo `/org/default/admin`, `/org/default/manager`, `/org/default/end_user` e `/org/default/entrepreneur`. Client roles correspondentes e mappers incluem grupos e roles no access token.
-
-Auto-registro no Keycloak cria, no primeiro login, perfil local como `end_user`. Apenas Admin promove perfis.
-
-Matriz inicial de permissões:
-
-| Papel | Permissões |
+| Perfil | Capacidades |
 | --- | --- |
-| Admin | Fontes, limites, usuários/grupos, auditoria, métricas, matching e todos os dados. |
-| Gestor | Catálogo, alertas, avaliação de falhas, revisão de matching, cadastro manual de produtos e leitura operacional. |
-| Usuário final | Apenas leitura de ofertas de produtos que estão em toda a plataforma (não pode cadastrar monitoramentos nem receber notificações). |
-| Empresário | Cadastro de produtos para monitoramento de ofertas, recepção de notificações. |
+| Visitante | Consultar catálogo público, comparações validadas e histórico publicado. |
+| Consumidor (`end_user`) | Mesmas consultas públicas, com conta; sem monitoramentos ou notificações pessoais. |
+| Empresário (`entrepreneur`) | Consultar catálogo e gerenciar seus monitoramentos, regras, notificações e grupos de interesse. |
+| Gestor (`manager`) | Cadastrar URLs e produtos canônicos, revisar vínculos e anomalias, acompanhar falhas e reativar coletas. |
+| Admin (`admin`) | Capacidades operacionais do Gestor, gestão de fontes e limites, auditoria e promoção de perfis pelo console do Keycloak. |
 
-## 8. Modelo de dados inicial
+Visitante é uma condição de acesso, não um quinto perfil cadastrado. As áreas pertencem à mesma aplicação; não são portais independentes.
 
-```text
-UserProfile
-├── id, keycloak_subject, name, email, timestamps (created_at, updated_at)
+Fluxos completos obrigatórios:
 
-DomainConfig
-├── id, domain, is_active, max_requests_per_minute,
-│   crawl_delay_seconds, robots_status, adapter_version, timestamps (created_at, updated_at)
+1. Visitante encontra um produto, consulta ofertas comparáveis e histórico, identifica condição de pagamento e atualidade e acessa a página da loja.
+2. Empresário seleciona um produto existente, cria monitoramento e regra, organiza seus interesses em grupos e consulta/marca notificações como lidas.
+3. Gestor cadastra uma URL de domínio aprovado ou acompanha ofertas descobertas, resolve vínculos pendentes e revisa observações suspeitas.
+4. Admin configura uma fonte, seus limites e categoria aprovada; a operação acompanha coletas, falhas e métricas.
 
-ProductIdentity
-├── id, brand, mpn, gtin, normalized_title, timestamps (created_at, updated_at)
+Empresários não cadastram URLs nem produtos canônicos. Inclusão de produtos fica a cargo da operação; não existe fluxo formal de solicitação no MVP. Um grupo reúne produtos de interesse, sem declarar substituição, calcular cesta ou comparar embalagens diferentes por unidade.
 
-Offer
-├── id, domain_config_id, url, title, image_url,
-│   current_price_cents, payment_method, availability, last_checked_at,
-│   consecutive_failures, is_paused, timestamps (created_at, updated_at)
+## 3. Fontes e descoberta
 
-OfferMatch
-├── id, offer_id, product_identity_id, method,
-│   confidence, status, reviewed_by, reviewed_at
+### 3.1. Pesquisa e validação inicial obrigatória
 
-PriceHistory
-├── id, offer_id, price_cents, payment_method, availability, collected_at,
-│   extraction_evidence, raw_data_expires_at
+Antes de desenvolver o adaptador definitivo, pesquisar uma fonte que atenda aos requisitos e comprovar:
 
-Monitoring
-├── id, user_profile_id, product_identity_id, is_active, timestamps (created_at, updated_at)
+- Acesso por cliente HTTP e extração de preço em BRL, condição de pagamento, disponibilidade e identidade do produto.
+- Descoberta de páginas por sitemap ou listagem de uma categoria delimitada.
+- Verificação de `robots.txt`, termos aplicáveis e limites, com registro da avaliação pelo Admin.
+- Possibilidade de obter fixtures e demonstrar uma coleta real sem depender de renderização por navegador.
 
-AlertRule / AlertNotification
-├── regras, cooldown, last_triggered_at, is_read, triggered_at
+Candidatas iniciais, ainda **não aprovadas**:
 
-ComparisonGroup / ComparisonGroupItem
-├── agrupamento manual de ProductIdentity (deve ser associado à um UserProfile de empresário)
+| Candidata | Categoria inicial | Validação necessária |
+| --- | --- | --- |
+| [Kalunga](https://www.kalunga.com.br/depto/informatica/mouses-wireless/1/150) | Mouses | Confirmar HTTP, regras de acesso e consistência entre HTML visível e dados estruturados de estoque. |
+| [RoboCore](https://www.robocore.net/placa-raspberry-pi) | Placas Raspberry Pi | Confirmar extração de preço na página de produto, identidade e regras de acesso. |
 
-CrawlRequest / Job
-├── Offer, motivo, agendamento, estado, tentativa, erro e timestamps
+Essas candidatas não limitam a pesquisa. Registrar a fonte escolhida, categoria, URLs de amostra, evidências de extração, limitações e resultado da avaliação. Se nenhuma for viável, continuar a pesquisa: a integração real permanece obrigatória.
 
-AuditLog
-├── organization_id, actor_id, action, entity_type, entity_id,
-│   before_data, after_data, timestamps (created_at, updated_at)
-```
+### 3.2. Política de coleta
 
-## 9. Stack e arquitetura
+- Implementação inicial por HTTP e parsing de HTML, com adaptadores versionados por domínio e fixtures. Browser fica para evolução.
+- Admin aprova domínios e configura limites; seletores e parsers são código, não configuração editável pela interface.
+- Rejeitar URLs e redirecionamentos para domínios não aprovados. Aplicar a mesma validação aos links descobertos.
+- Respeitar restrições de acesso e limites conservadores. CAPTCHA ou bloqueio exige pausa e avaliação; o MVP não prevê contorno de CAPTCHA, WAF ou rate limits.
+- Uma categoria aprovada na fonte real, descoberta diária e teto inicial configurável de **100 ofertas ativas**. Ao atingir o teto, não cadastrar novas ofertas; continuar coletando as existentes.
+- Uma requisição simultânea por domínio e intervalo mínimo inicial de **10 segundos** entre inícios de requisição. Limites mais conservadores da fonte prevalecem.
+- Descoberta, coleta periódica, solicitação operacional e retries compartilham o orçamento do domínio, mesmo com vários workers.
+- Deduplicar URLs de ofertas ao cadastrar ou descobrir novamente a mesma página.
+
+O mock-store é uma fonte controlada adicional, obrigatória para testes e demonstração.
+
+## 4. Catálogo e identidade
+
+O catálogo separa **produto canônico**, **oferta** e **vínculo de oferta**. Um produto canônico representa uma identidade com variante e embalagem específicas. Uma oferta representa uma página de venda de uma loja.
+
+O vínculo automático exige GTIN/EAN válido ou combinação exata normalizada de marca + MPN/modelo, com concordância de variante e embalagem. SKU interno de loja não identifica o produto entre lojas. Identificadores conflitantes ou atributos insuficientes para distinguir variantes exigem revisão manual do gestor.
+
+Similaridade de título produz somente sugestões. O Gestor pode vincular uma oferta a produto existente ou criar o produto canônico correto. Uma oferta tem no máximo um vínculo aprovado vigente; decisões anteriores permanecem auditáveis. Ofertas sem vínculo validado ficam na área operacional, fora da comparação e do catálogo público.
+
+Grupos de interesse são privados e pertencem a um empresário. Seus itens referenciam produtos do catálogo; não modificam vínculos, histórico nem regras de matching. Monitoramentos e regras pertencem ao empresário, independentemente dos grupos usados para organizá-los.
+
+## 5. Observações, publicação e comparação
+
+### 5.1. Preço e disponibilidade
+
+- Moeda única: BRL; valores em centavos inteiros, nunca `float`.
+- Comparar o menor preço à vista publicamente disponível, incluindo Pix. Exibir a condição de pagamento junto ao preço.
+- Excluir frete, cupons, clubes, assinaturas e preços exclusivos de login. Parcelamento não define o preço de comparação. Informar que o valor não representa o custo total entregue.
+- Disponibilidade: `available`, `unavailable` ou `unknown`. Contradição entre HTML visível e dados estruturados resulta em `unknown` e preservação da evidência.
+- Falha de coleta é estado operacional, não indisponibilidade do produto.
+
+Cada oferta é coletada a cada **6 horas**. O preço vence **24 horas** após a coleta válida que o originou. Exibir data da coleta e estado de atualidade. Uma tentativa fracassada, revisão ou leitura da página não renova essa data.
+
+O melhor preço de um produto é o menor preço publicado entre ofertas com vínculo aprovado, disponibilidade `available` e coleta ainda válida. Uma observação nova indicando indisponibilidade ou estado desconhecido retira a oferta da comparação; não reutilizar seu estoque anterior. Na ausência de oferta elegível, mostrar que não há preço atual comparável, sem fabricar preço zero.
+
+### 5.2. Observação coletada e preço publicado
+
+Guardar cada observação válida, mesmo sem mudança de preço, com data original, disponibilidade e evidência. Observações são imutáveis; decisões de revisão são registros separados. O histórico permanece durante a vida da oferta. Trechos de extração e dados brutos de depuração expiram após **30 dias**, sem apagar os fatos normalizados nem a auditoria.
+
+Uma observação não suspeita pode atualizar o estado publicado. Uma queda de **pelo menos 20%** frente à mediana das últimas **sete observações publicadas anteriores da mesma oferta**, com preço válido e ao menos **cinco observações anteriores**, gera revisão operacional. Pendentes e rejeitadas não compõem a referência; a observação em avaliação também não entra na própria mediana.
+
+- Observação suspeita permanece pendente e não altera o preço comparado nem dispara alerta pessoal. O preço anteriormente publicado só continua elegível enquanto cumprir disponibilidade e validade.
+- Aprovação permite publicar o preço e avaliar alertas se a observação ainda for atual. Aprovar não renova a coleta; dado vencido exige nova coleta.
+- Uma decisão tardia não substitui um estado publicado de coleta mais recente. Rejeição mantém o preço suspeito fora da comparação.
+- Histórico público mostra dados publicados; observações pendentes/rejeitadas e suas evidências ficam disponíveis à operação.
+- Não há digitação manual de preços no MVP.
+
+A justificativa dessa separação está no [ADR 0001](docs/adr/0001-separar-observacao-e-publicacao.md).
+
+## 6. Monitoramentos e notificações
+
+O empresário monitora um produto canônico e configura regras sobre seu **menor preço válido**, não sobre uma loja específica nem sobre a soma de um grupo. Notificações são persistidas no dashboard e têm estado de leitura. Dados pessoais de um empresário não são acessíveis a outro.
+
+| Regra | Comportamento |
+| --- | --- |
+| Preço-alvo | Avisar na primeira avaliação com preço válido se `preço ≤ alvo`, inclusive ao criar a regra. Depois, só rearmar quando um preço válido voltar acima do alvo. |
+| Qualquer queda | Exigir referência anterior válida e avisar quando o melhor preço ficar estritamente menor; cooldown de **6 horas** por regra. |
+
+Ausência de preço, vencimento ou desaparecimento de oferta não representa queda nem rearma preço-alvo. Depois de um intervalo sem preço elegível, estabelecer nova referência para qualquer queda, evitando comparar períodos sem continuidade. Recalcular o melhor preço após publicações válidas; a aprovação de uma anomalia segue as mesmas regras.
+
+Durante cooldown, atualizar a referência, mas não acumular notificações para envio posterior. O mesmo evento de publicação não pode gerar notificações duplicadas em reprocessamentos. Anomalias são sinais para Gestor/Admin, não um terceiro tipo de alerta pessoal.
+
+A implementação inicial usa apenas notificações internas, separando a regra de negócio do canal de entrega para permitir canais futuros.
+
+## 7. Fila, agendamento e falhas
+
+RabbitMQ transporta jobs; MongoDB persiste o estado canônico da coleta. A entrega é *at-least-once*: consumidores e efeitos persistidos precisam ser idempotentes.
+
+- Coalescer pedidos agendados, operacionais e de descoberta por oferta. Manter uma intenção pendente e impedir coletas simultâneas da mesma oferta.
+- Persistir a intenção antes de publicar na fila e prever recuperação/republicação de intenções não entregues. Não pressupor transação atômica entre MongoDB e RabbitMQ.
+- Confirmar a mensagem após persistir o resultado; reentrega não duplica observações, histórico ou notificações.
+- Permitir até **três retentativas**, além da tentativa inicial, para timeout, 5xx e rate limit, com backoff exponencial e jitter. Respeitar `Retry-After` quando presente e os limites globais do domínio.
+- URL inválida, 404 e parser incompatível encerram o ciclo sem retry imediato. Bloqueios seguem a política de pausa e avaliação da fonte.
+- Contar um fracasso por **ciclo encerrado**, não por tentativa. Após cinco ciclos consecutivos fracassados, pausar a oferta e sinalizar à operação. Uma coleta válida zera a sequência.
+- Gestor pode reativar a coleta após avaliar a causa; Admin controla a ativação do domínio. Pausa não apaga histórico nem prolonga validade de preço.
+- Scheduler mantém periodicidade e descoberta diária. Concorrência é configurável, com limites por domínio compartilhados entre workers.
+
+## 8. Arquitetura e autorização
 
 | Camada | Escolha |
 | --- | --- |
-| Frontend | React + Vite + TypeScript; gráficos com Recharts |
-| API | Go + Echo, REST em `/api/v1` |
-| Documentação | OpenAPI gerada usando Swaggo pela API e validada no CI |
-| Persistência e fila | MongoDB + MongoDB |
-| Identidade/autorização | Keycloak + Authorization Services |
-| Crawler | Go, HTTP + adaptadores versionados por domínio (mesmo repositório da API, em um módulo separado) |
-| Testes/demonstração | fixtures HTML + mock-store controlado |
-| Ambiente local | Docker Compose |
+| Frontend | React + Vite + TypeScript; Recharts para histórico |
+| API | Go + Echo; REST em `/api/v1` |
+| Contrato | OpenAPI gerada por Swaggo e validada no CI |
+| Persistência da aplicação | MongoDB |
+| Fila | RabbitMQ |
+| Identidade | Keycloak com roles por perfil |
+| Crawler | Go, HTTP e adaptadores por domínio, em componente separado no mesmo repositório |
+| Testes | Fixtures HTML, mock-store e containers de integração |
+| Execução | Docker Compose |
 
-Adaptadores são código versionado e coberto por fixtures; Admin ativa/desativa domínios e define limites, mas não edita seletores no MVP.
+Keycloak gerencia cadastro, login, recuperação de senha e emissão de tokens. A API valida assinatura, emissor, destinatário e expiração do token, aplica roles e verifica propriedade dos recursos pessoais. Não utilizar Keycloak Authorization Services no MVP.
 
-## 10. API, observabilidade e exportação
+Auto-registro cria conta de consumidor; o primeiro acesso autenticado cria o perfil local associado ao `subject`. Somente Admin promove perfis, pelo console do Keycloak. A aplicação não armazena senhas. O workspace único não exige entidades de organização, caminhos `/org/...` ou `organization_id` na auditoria.
 
-- Contrato REST versionado em `/api/v1`.
-- Alterações incompatíveis exigem nova versão/contrato, sem quebra silenciosa.
-- Logs estruturados em JSON.
-- Endpoint `/metrics` no formato Prometheus para API e workers; Prometheus/Grafana não entram no Compose e na infraestrutura.
-- CSV assíncrono para histórico e comparações: Gestor/Admin exportam dados de uma oferta ou produto canônico, incluindo histórico de preço e disponibilidade, comparações e alertas.
-- Auditoria de alterações em fontes, limites, decisões de matching e regras: ator, organização, ação, entidade, antes/depois e data.
+O Compose inclui frontend, API, worker/scheduler, MongoDB, RabbitMQ, Keycloak e mock-store, além da persistência necessária ao Keycloak. Contas, configurações e dados necessários à demonstração devem ser reproduzíveis; segredos não ficam versionados.
 
-## 11. Qualidade e demonstração
+## 9. Modelo de dados e interfaces
 
-Testes unitários cobrem parsing, matching, alertas, política de autorização e regras de negócio.
-Testes de integração usam containers para MongoDB, RabbitMQ e Keycloak. Fixtures por adaptador eliminam a dependência de loja externa para testes.
+Este é o modelo lógico mínimo; timestamps de criação/alteração se aplicam aos registros mutáveis. A observação mantém seu instante original de coleta.
 
-`mock-store` roda no Docker Compose, expõe páginas HTML de produto e uma API/admin restrita para alterar preço, estoque, latência e erros.
-Ele é usado para demonstrar alertas, retries e paralelismo sem alterar banco diretamente.
+| Entidade | Dados e relações principais |
+| --- | --- |
+| `UserProfile` | Identificador local, `keycloak_subject` único, nome e e-mail. |
+| `DomainConfig` | Domínio aprovado, categoria/listagem, ativação, limites, teto, avaliação de acesso e versão do adaptador. |
+| `ProductIdentity` | Marca, MPN/modelo, GTIN, título normalizado, variante e embalagem. |
+| `Offer` | Domínio, URL única normalizada, título/imagem, vínculo vigente, estado publicado, última tentativa, falhas consecutivas e pausa. |
+| `OfferMatch` | Oferta, produto, método, pontuação quando aplicável, estado e decisão de revisão com ator/data. |
+| `PriceObservation` | Oferta, ciclo de coleta, preço/condição, disponibilidade, `collected_at`, versão do adaptador, evidência e expiração dos dados brutos. |
+| `ObservationReview` | Observação, motivo da suspeita, decisão, justificativa, revisor e data. |
+| `PublishedOfferState` | Referência à observação publicada, preço, disponibilidade e instante original; projeção usada na comparação. |
+| `Monitoring` | Empresário, produto e ativação; um monitoramento por empresário/produto. |
+| `AlertRule` | Monitoramento, tipo, alvo quando aplicável, referência anterior, estado de rearme/cooldown e último disparo. |
+| `AlertNotification` | Regra, destinatário, evento causador, preço/oferta, data e leitura. |
+| `ComparisonGroup` / `ComparisonGroupItem` | Grupo privado do empresário e produtos integrantes. |
+| `CrawlRequest` / `Job` | Oferta, motivo, intenção pendente, agendamento, ciclo, tentativas, estado e erro. |
+| `AuditLog` | Ator, ação, entidade, antes/depois e data, sem organização. |
 
-Demonstração mínima:
+O histórico publicado deriva das observações e decisões; não manter um segundo histórico independente com preços divergentes. Índices e chaves de idempotência devem sustentar as unicidades e reprocessamentos descritos.
 
-1. Cadastrar ou descobrir ofertas permitidas e mostrar coletas concorrentes com respeito ao limite por domínio.
-2. Exibir matching por MPN/EAN/GTIN e uma sugestão quando não disponíveis aguardando revisão.
-3. Mostrar histórico, comparação e métricas de throughput/latência.
-4. Alterar preço/estoque no mock-store e disparar alertas/anomalia.
-5. Mostrar job com falha, retry/backoff, auditoria e permissões por papel.
+A API oferece consultas públicas de catálogo/comparação/histórico; operações pessoais de monitoramentos, grupos, regras e notificações; e operações restritas de fontes, ofertas, revisões, jobs e métricas. Documentar parâmetros, respostas, autenticação e erros na OpenAPI. Alterações incompatíveis exigem nova versão/contrato.
 
-## 12. Entrega, deploy e continuidade
+## 10. Observabilidade e auditoria
 
-O ambiente local deve ser totalmente reproduzível via Docker Compose: frontend, API, worker, MongoDB, Keycloak e mock-store.
+- Logs estruturados em JSON, com identificação de job, oferta e domínio para diagnóstico.
+- `/metrics` no formato Prometheus para API e workers. Prometheus/Grafana não são serviços obrigatórios do Compose.
+- Medir tamanho da fila, jobs pendentes/executando/falhos, jobs por minuto, taxa de sucesso, latência média/p95, retries e requisições por domínio.
+- Auditar mudanças em fontes, limites, catálogo, matching, revisões de observações e regras de alerta, com ator, ação, entidade, antes/depois e data.
+- Exibir falhas e pendências de revisão na área operacional; erros apresentados ao usuário devem explicar o problema sem expor detalhes internos.
 
-O deploy alvo é Kubernetes na AWS. MongoDB dentro do cluster também; O projeto de infraestrutura como código fica em repositório separado.
+## 11. Testes e demonstração acadêmica
 
-Pipeline de CI/CD:
+### 11.1. Cobertura funcional
 
-1. Pull requests executam lint e testes.
-2. Push na branch principal executa validações, gera imagens e publica em registry.
-3. Deploy usa terraform e modifica deployments kubernetes;
+Testes unitários cobrem parsing, identidade/variante/embalagem, matching, elegibilidade de preços, anomalias e alertas. Fixtures devem incluir conflito de estoque, preço Pix, preço restrito, página indisponível e parser incompatível.
+
+Testes de integração usam MongoDB, RabbitMQ e Keycloak em containers e verificam:
+
+- Permissões por perfil, rejeição de tokens inválidos e isolamento entre dois empresários.
+- Cadastro e descoberta deduplicados, teto de ofertas e rejeição de domínio não aprovado.
+- Reentrega e recuperação de jobs sem duplicar observações ou notificações; concorrência com limites compartilhados por domínio.
+- Retry/backoff, cinco ciclos fracassados, pausa e reativação.
+- Vencimento após 24 horas, estoque desconhecido/indisponível e ausência de melhor preço.
+- Anomalia com cinco ou mais observações anteriores; aprovação, rejeição, aprovação vencida e revisão de observação anterior ao estado atual.
+- Preço-alvo inicial, rearme, queda com cooldown e intervalos sem preço válido.
+- Persistência após reinício dos serviços e expiração das evidências sem perda do histórico normalizado.
+
+O mock-store expõe HTML de produtos e uma API administrativa restrita para alterar preço, estoque, latência e falhas, sem editar o banco da aplicação diretamente. Testes determinísticos não dependem da disponibilidade da loja externa; a integração real tem verificação própria de aceite.
+
+### 11.2. Experimento serial versus paralelo
+
+Executar o crawler real contra **100 ofertas**, distribuídas igualmente em **quatro domínios locais** do mock-store. Comparar **1 e 4 workers**, com **três repetições** por configuração.
+
+Usar a mesma carga, latência controlada, configuração de limites e ambiente. Cada repetição começa com estado equivalente, sem cache ou jobs anteriores que alterem o trabalho. Configurar o ambiente experimental para que haja trabalho independente entre domínios; seus parâmetros são registrados e não alteram os limites da fonte real.
+
+Registrar duração total, throughput, latência média/p95, erros, retries, requisições por domínio e aceleração medida. O aceite exige maior throughput com quatro workers, conclusão das 100 ofertas sem duplicação e ausência de violações de limites. Não prometer fator fixo de aceleração; explicar gargalos e resultados observados.
+
+### 11.3. Rastreabilidade com requisitos.md
+
+| Requisito acadêmico | Evidência de conclusão |
+| --- | --- |
+| Problema real e regras de negócio | Fonte real, comparação por identidade, validade de preços, revisão e alertas. |
+| Interface, backend e API | Fluxos completos pela aplicação, integrados à API REST documentada. |
+| Banco e persistência | Dados recuperáveis após reinício; testes de histórico e recursos pessoais. |
+| Autenticação e diferentes perfis | Login/cadastro Keycloak, quatro roles e testes de autorização/propriedade. |
+| Integração entre módulos | Descoberta → fila → coleta → revisão/publicação → comparação → notificação. |
+| Processamento paralelo | Experimento reproduzível com 1 e 4 workers, métricas e análise de resultados. |
+| Testes e documentação | Fixtures, testes unitários/integrados, OpenAPI, instruções de execução e roteiro da demonstração. |
+| Funcionalidades completas e apresentação | Execução do fluxo real e dos cenários controlados, com evidências de aceite. |
+| Evolução e viabilidade | Marcos abaixo, limites explícitos e funcionalidades posteriores separadas. |
+
+Histórico e dashboard são recursos opcionais no enunciado acadêmico, mas fazem parte deste MVP. Não é necessário acrescentar IA ou GPU para atender ao componente computacional escolhido.
+
+## 12. Sequência de implementação e entrega
+
+Os marcos representam fluxos de entrega, não um calendário de sprints. O prazo acordado é a primeira semana de dezembro de 2026.
+
+1. **Validar a fonte:** pesquisar candidatas, provar HTTP e descoberta, registrar condições e selecionar categoria/adaptador. Conclusão: fonte real viável documentada.
+2. **Estabelecer o ambiente:** Compose, persistência, Keycloak/roles, API e frontend; implementar cadastro operacional e consulta de catálogo. Conclusão: fluxo autenticado e consulta pública com dados persistidos.
+3. **Completar coleta e comparação:** fila, scheduler, descoberta, adaptadores real/mock, matching, histórico e revisão de anomalias. Conclusão: dados reais publicados com critérios de elegibilidade e operação de falhas.
+4. **Completar acompanhamento pessoal:** grupos, monitoramentos, regras e notificações. Conclusão: mudança controlada no mock-store percorre o fluxo até o empresário correto.
+5. **Validar e apresentar:** executar testes, experimento paralelo e demonstração; registrar resultados e atualizar instruções de execução e OpenAPI. Conclusão: todos os critérios de aceite demonstráveis.
+
+Pull requests executam lint, testes e validação de contrato. A entrega local deve poder ser preparada por outro integrante seguindo a documentação. Publicação de imagens e deploy remoto não são critérios de conclusão do MVP.
 
 ## 13. Evoluções posteriores
 
-- Outras lojas e demais fontes após análise e adaptadores.
-- Renderização com browser para fontes que a justifiquem.
+- AWS/Kubernetes/Terraform e automação de deploy remoto.
+- Outras lojas/categorias e renderização por navegador quando necessária.
+- CSV, solicitação formal de inclusão de produtos e administração de usuários dentro da aplicação.
+- Digitação manual de preços, mediante definição de procedência e precedência.
 - E-mail e outros canais de notificação.
-- Matching mais sofisticado por atributos/embeddings, preservando revisão humana.
+- Comparação de substitutos por unidade, cestas com quantidades e matching mais sofisticado.
+- Aplicativo nativo, múltiplas moedas/impostos e previsão por ML.
