@@ -1,50 +1,71 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+Version: unversioned scaffold → 1.0.0
+Modified principles: scaffold placeholders replaced by project principles
+Added sections: Architecture and Domain Constraints; Development and Evidence
+Removed sections: none
+Follow-up: confirm the original ratification date; remove this report before commit.
+-->
+# Price Crawler Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Working, Persistent Flows
+Each delivered capability MUST work end to end through the relevant interface, API and
+persistent data, including integration with other modules where required. Demonstrations
+MUST distinguish implemented behavior from prototypes and planned work.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Verification Proportionate to Risk
+Changes MUST include appropriate automated tests and verification of relevant business
+rules, persistence, failures and integration boundaries. Tests MUST cover authorization
+and ownership for protected resources. Results and unresolved failures MUST be recorded
+truthfully; fixtures and mocks do not replace required real-source evidence.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Security and Ownership
+The backend MUST validate identity and enforce roles and ownership on every protected
+operation. Personal data MUST remain inaccessible to other owners. Secrets MUST NOT be
+committed, and access to external sources MUST follow the approved collection policy.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Reproducible Operation
+The system MUST be runnable locally with Docker Compose and documented setup, including
+required services, configuration and reproducible demonstration data. Documentation and
+API contracts MUST reflect the implemented system.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Incremental, Evidence-Based Delivery
+Plans MUST deliver coherent increments within the authorized sprint scope. Future sprint
+requirements constrain design and inform the roadmap; they do not authorize early
+implementation. Sprint evidence MUST describe actual work, tests, results and outstanding
+issues without claiming unperformed work.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## Architecture and Domain Constraints
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+The approved stack and domain rules are defined in [price-crawler.md](../../price-crawler.md),
+[GLOSSARY.md](../../GLOSSARY.md), and [ADRs](../../docs/adr/). Academic requirements are
+in [requisitos.md](../../requisitos.md) and
+[requisitos-por-sprint.md](../../requisitos-por-sprint.md). Business details belong in the
+specification, not duplicated here.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+Use one modular backend, including API and worker responsibilities, and one frontend for
+all profiles, consistent with the approved deployment components. Preserve approved stack
+and domain decisions, including the separation of observations from publication. Surface
+conflicts between documents or proposed changes for resolution rather than silently
+changing an approved decision.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+## Development and Evidence
+
+Specifications and plans MUST identify the current authorized scope, dependencies,
+acceptance criteria and relevant future constraints. Reviewers MUST check integration,
+persistence, permissions, tests and reproducibility appropriate to each change. Record
+limitations and changes to scope alongside the evidence for the affected sprint.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution governs development practices; authoritative specifications and ADRs
+retain the changing business and technical decisions. When requirements conflict, record
+the conflict and obtain a decision before implementing the affected behavior. Amendments
+require a documented proposal, team approval, impact review and updates to affected
+artifacts. Reviews MUST check compliance or document an approved exception and its reason.
+Version amendments using semantic versioning: major for incompatible governance changes,
+minor for new or materially expanded rules, and patch for clarifications.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: TODO(RATIFICATION_DATE): confirm original adoption date | **Last Amended**: 2026-11-17
