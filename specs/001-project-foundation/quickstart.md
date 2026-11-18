@@ -18,11 +18,13 @@ On a fresh checkout only, without overwriting existing local configuration or cr
 ```bash
 cp .env.example .env
 mkdir -p .secrets artifacts
+chmod 700 .secrets
 umask 077
 openssl rand -hex 32 > .secrets/mongo-root-password
+chmod 444 .secrets/mongo-root-password
 ```
 
-The implemented example must contain the resolved exact MongoDB patch/digest, non-secret username and database setting. Keep `.env`, `.secrets/`, `services/` and `artifacts/` ignored. Do not generate a new password on an existing database and expect it to rotate the stored credential. Capture tool versions without printing secrets.
+The secret directory restricts host access; its file must be readable by MongoDB's unprivileged container user when mounted by local Compose. The implemented example must contain the resolved exact MongoDB patch/digest, non-secret username and database setting. Keep `.env`, `.secrets/`, `services/` and `artifacts/` ignored. Do not generate a new password on an existing database and expect it to rotate the stored credential. Capture tool versions without printing secrets.
 
 ## 2. Initialize and inspect the database
 

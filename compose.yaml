@@ -1,0 +1,27 @@
+name: price-crawler-v2
+
+services:
+  mongodb:
+    image: ${MONGO_IMAGE:?Set MONGO_IMAGE to the pinned MongoDB image}
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:-local_admin}
+      MONGO_INITDB_ROOT_PASSWORD_FILE: /run/secrets/mongo_root_password
+      MONGO_DATABASE: price_crawler
+    secrets:
+      - mongo_root_password
+    volumes:
+      - mongo_data:/data/db
+      - ./infra/mongodb:/opt/price-crawler/mongodb:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--nodb", "--quiet", "--file", "/opt/price-crawler/mongodb/healthcheck.js"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 10s
+
+volumes:
+  mongo_data:
+
+secrets:
+  mongo_root_password:
+    file: ./.secrets/mongo-root-password
