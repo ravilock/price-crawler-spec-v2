@@ -8,7 +8,7 @@ The current repository owns `compose.yaml`, `.env.example`, `scripts/db.sh` and 
 
 | Setting/material | Meaning |
 | --- | --- |
-| `MONGO_IMAGE` | Exact official mongo 8.0 patch plus immutable digest, committed in `.env.example` once resolved. No floating `latest`. |
+| `MONGO_IMAGE` | Exact official mongo 7.0 patch plus immutable digest, committed in `.env.example`. No floating `latest`. |
 | `MONGO_INITDB_ROOT_USERNAME` | Local administrative username; documented non-secret default `local_admin`. |
 | `.secrets/mongo-root-password` | Nonempty ignored local secret file, mounted as Compose secret. No committed default password. |
 | `MONGO_INITDB_ROOT_PASSWORD_FILE` | Container path `/run/secrets/mongo_root_password`, referencing that secret file. |

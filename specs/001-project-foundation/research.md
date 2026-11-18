@@ -4,7 +4,7 @@ Date: 2026-11-17. Scope: decisions needed to plan the approved increment. Offici
 
 ## 1. Initial persistence and deployment
 
-**Decision**: MongoDB 8.0 standalone, three collections and a named persistent volume. Resolve an available exact 8.0 patch plus immutable image digest during implementation; record the actual server/mongosh versions. Treat 8.0 as a chosen baseline, not a claim that it is the newest release.
+**Decision**: MongoDB 7.0 standalone, three collections and a named persistent volume. On 2026-11-18 the user selected 7.0 after the chosen 8.0 image refused to run on Linux kernel 6.19.14. Pin an exact patch and immutable digest and record actual server/mongosh versions; see `docs/local-development.md` for verification. The previous 8.0 decision is superseded.
 
 **Rationale**: MongoDB is already approved; this increment needs document persistence and constraints, not distributed transactions. The published lifecycle supports the baseline. Named volumes outlive container replacement. [MongoDB lifecycle](https://www.mongodb.com/legal/support-policy/lifecycles), [Docker volumes](https://docs.docker.com/engine/storage/volumes/).
 

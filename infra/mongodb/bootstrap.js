@@ -11,6 +11,7 @@ function authenticatedDatabase() {
 
   const connection = new Mongo("mongodb://127.0.0.1:27017/admin");
   const admin = connection.getDB("admin");
-  if (admin.auth(username, password) !== 1) throw new Error("MongoDB authentication failed");
+  const result = admin.auth(username, password);
+  if (result !== 1 && result?.ok !== 1) throw new Error("MongoDB authentication failed");
   return connection.getDB("price_crawler");
 }

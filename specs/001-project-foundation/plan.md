@@ -14,7 +14,7 @@ Use three collections, strict validators, named uniqueness indexes, explicit rer
 
 **Language/Version**: Bash and mongosh JavaScript for database operations; Go 1.26.11 baseline for the backend scaffold; Node 24 LTS for the frontend scaffold. Pin an available exact Node patch when implementing and record it. React 19.3.1, Vite 8.3.8 and TypeScript 7.0.2 are the researched starter baseline; retain exact resolved dependencies and npm lockfile. See [research.md](research.md) for sources and version policy.
 
-**Primary Dependencies**: Docker Engine/Desktop with Compose v2 supporting `up --wait`; official `mongo` 8.0 image, resolved to an exact patch and digest at implementation; bundled mongosh. Backend/frontend build tooling stays in its owning repository. Echo and Swaggo are approved API dependencies; Recharts, RabbitMQ and Keycloak remain approved future dependencies and do not authorize feature implementation now.
+**Primary Dependencies**: Docker Engine/Desktop with Compose v2 supporting `up --wait`; official `mongo` 7.0 image, resolved to an exact patch and digest at implementation; bundled mongosh. The user selected 7.0 on 2026-11-18 after the 8.0 image could not run on the local kernel. Backend/frontend build tooling stays in its owning repository. Echo and Swaggo are approved API dependencies; Recharts, RabbitMQ and Keycloak remain approved future dependencies and do not authorize feature implementation now.
 
 **Storage**: Standalone MongoDB, application database `price_crawler`, named volume `mongo_data` mounted at `/data/db`; collections `user_profiles`, `product_identities`, `monitorings`. No replica set, transactions, message broker or identity database is needed for Sprint 2 acceptance.
 

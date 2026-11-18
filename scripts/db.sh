@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+action=${1:-}
+shift || true
+
+invalid() { printf 'db: %s\n' "$*" >&2; exit 2; }
+failed() { printf 'db: %s\n' "$*" >&2; exit 1; }
+
+case "$action" in
+  up|status|stop|start|down) (($# == 0)) || invalid "unexpected arguments for $action" ;;
+  reset) (($# == 2)) && [[ $1 == --confirm && $2 == price_crawler ]] || invalid 'reset requires --confirm price_crawler' ;;
+  *) invalid 'usage: db.sh {up|status|stop|start|down|reset --confirm price_crawler}' ;;
+esac
+
+# Read literal KEY=value pairs only; never source or evaluate local configuration.
+config=$root/.env
+[[ -f $config ]] || config=$root/.env.example
+[[ -r $config ]] || invalid 'missing .env and .env.example configuration'
+image= username=local_admin database=price_crawler
+while IFS= read -r line || [[ -n $line ]]; do
+  [[ -z $line || $line =~ ^[[:space:]]*# ]] && continue
+  [[ $line =~ ^([A-Za-z_][A-Za-z0-9_]*)=([A-Za-z0-9_./:@+-]+)$ ]] || invalid 'configuration must contain literal KEY=value lines'
+  key=${BASH_REMATCH[1]} value=${BASH_REMATCH[2]}
+  case $key in
+    MONGO_IMAGE) image=$value ;;
+    MONGO_INITDB_ROOT_USERNAME) username=$value ;;
+    MONGO_DATABASE) database=$value ;;
+  esac
+done < "$config"
+[[ $image =~ ^mongo:7\.0\.[0-9]+@sha256:[0-9a-f]{64}$ ]] || invalid 'MONGO_IMAGE must specify an exact MongoDB 7.0 image and digest'
+[[ $database == price_crawler ]] || invalid 'MONGO_DATABASE must be price_crawler'
+[[ $username =~ ^[A-Za-z0-9_.-]+$ ]] || invalid 'invalid MongoDB username'
+export MONGO_IMAGE=$image MONGO_INITDB_ROOT_USERNAME=$username
+
+command -v docker >/dev/null 2>&1 || invalid 'Docker Compose is required'
+docker compose version >/dev/null 2>&1 || invalid 'Docker Compose is required'
+compose=(docker compose --env-file /dev/null --project-directory "$root" -p price-crawler-v2 -f "$root/compose.yaml")
+
+require_secret() {
+  [[ -s $root/.secrets/mongo-root-password && -r $root/.secrets/mongo-root-password ]] || invalid 'create a nonempty readable .secrets/mongo-root-password first'
+}
+
+wait_ready() {
+  local id state deadline=$((SECONDS + 120))
+  id=$("${compose[@]}" ps -q mongodb) || failed 'cannot inspect MongoDB container'
+  [[ -n $id ]] || failed 'MongoDB container does not exist'
+  while ((SECONDS < deadline)); do
+    state=$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$id") || failed 'cannot inspect MongoDB readiness'
+    case $state in healthy) return 0 ;; exited|dead|unhealthy) failed 'MongoDB is not ready; inspect container status and credentials' ;; esac
+    sleep 2
+  done
+  failed 'MongoDB did not become ready within 120 seconds'
+}
+
+printf 'db: %s\n' "$action"
+case $action in
+  up)
+    require_secret
+    "${compose[@]}" up -d --wait --wait-timeout 120 mongodb || failed 'MongoDB failed to start or authenticate within 120 seconds'
+    ;;
+  start)
+    require_secret
+    "${compose[@]}" start mongodb || failed 'could not start existing MongoDB container'
+    wait_ready
+    ;;
+  status)
+    require_secret
+    wait_ready
+    "${compose[@]}" ps mongodb || failed 'could not inspect MongoDB status'
+    docker compose version || failed 'could not inspect Compose version'
+    "${compose[@]}" exec -T mongodb mongosh --version || failed 'could not inspect mongosh version'
+    "${compose[@]}" exec -T mongodb mongosh --nodb --quiet --eval 'load("/opt/price-crawler/mongodb/bootstrap.js"); try { print("MongoDB server: " + authenticatedDatabase().version()); } catch (_) { print("MongoDB version check failed"); quit(1); }' || failed 'could not inspect MongoDB version'
+    ;;
+  stop) "${compose[@]}" stop mongodb || failed 'could not stop MongoDB' ;;
+  down) "${compose[@]}" down || failed 'could not remove MongoDB container and network' ;;
+  reset) "${compose[@]}" down --volumes || failed 'could not remove MongoDB volume' ;;
+esac
+printf 'db: %s completed\n' "$action"
