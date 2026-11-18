@@ -112,7 +112,25 @@ services/                             # ignored; neither submodules nor copied t
 
 **Structure Decision**: Backend commands share one module and future domain/persistence code through `internal/`; do not prebuild empty controller/service/repository hierarchies. Scheduler responsibility lives with the worker entry point; no extra module is needed. Go command stubs must clearly identify scaffold status and must not expose pretend functional endpoints or collection loops. Frontend is a buildable starter shell without product features. Service build files belong to their repositories, but neither service is required by the initial database Compose file. Full final topology (API/frontend/worker, RabbitMQ, Keycloak plus its persistence, mock-store) is documented as deferred.
 
-Confirm real service GitHub locations before choosing a public Go module import path. Repository names do not establish owner, URL, existence, permissions or publication. Implementation may create/clone repositories when authorized and accessible; otherwise report the missing GitHub artifacts as a delivery blocker rather than marking FR-001/FR-014 complete. Record immutable revisions for all three repositories in `docs/repositories.md`; ignored checkouts alone cannot be academic publication evidence. Reconcile project documentation with the approved separate-repository decision during implementation.
+Confirm real service GitHub locations before choosing a public Go module import path. Repository names do not establish owner, URL, existence, permissions or publication. Implementation may create/clone repositories when authorized and accessible; otherwise report the missing GitHub artifacts as a delivery blocker rather than marking FR-001/FR-014 complete. Record immutable revisions for all three repositories in `docs/repositories.md`; ignored checkouts alone cannot be academic publication evidence. Follow the explicit Documentation Reconciliation Register below; the accepted user clarification is the authority for repository ownership.
+
+### Documentation Reconciliation Register
+
+Authority: the user-approved repository and infrastructure ownership answers recorded in Spec / Clarifications. They refine repository placement without changing the approved technology stack, domain rules or final deployment components.
+
+| Target | Required disposition | Timing/evidence |
+| --- | --- | --- |
+| `price-crawler.md` §8 architecture table and repository-ownership paragraph | Name the backend as the shared API/crawler repository; distinguish the independent frontend and this coordination repository; document ignored local checkouts and shared setup ownership. | Aligned during resolution of CHK035; no repository existence/publication implied. |
+| `price-crawler.md` §12.2 README obligation | Require actual URLs/revisions for all three repositories and distinguish shared versus component setup documentation. | Aligned during resolution of CHK035. |
+| Coordination `README.md` | Replace its title-only baseline with project entry point, repository responsibility map, local checkout paths and links to shared setup/model/evidence. | Implementation deliverable; actual URLs and runnable commands only when available. |
+| `docs/local-development.md` | Document database-only setup without app checkouts, separate repository acquisition/revisions, shared Compose ownership and component-owned builds. | New implementation document; no completed setup claimed now. |
+| `docs/repositories.md` | Record all three actual remotes, immutable revisions and access/publication evidence. | New implementation document; unknown values stay pending. |
+| Backend `services/price-crawler-v2-backend/README.md` | Explain the single module, API/worker entry points, shared internals and repository-owned build commands; link to coordination setup. | Implementation in the independent backend repository. |
+| Frontend `services/price-crawler-v2-frontend/README.md` | Explain the single frontend, repository-owned build commands and coordination setup location. | Implementation in the independent frontend repository. |
+| `docs/sprints/sprint-02.md` | Record the accepted boundary change, affected documents, actual delivered revisions and remaining gaps. | Implementation evidence; follow the delivery-evidence contract. |
+| `.specify/memory/constitution.md` / Architecture and Domain Constraints | Reviewed: no change. One modular backend with API/worker and one frontend remain intact; separate Git repositories do not change that architecture. | No governance amendment or ratification-date change required. |
+| `GLOSSARY.md`, `docs/adr/0001-separar-observacao-e-publicacao.md`, `price-crawler.md` §§1 and 9 | Reviewed: no change for this decision. Application/domain identity, logical model and observation/publication separation are independent of repository placement. | Preserve approved domain content. |
+| `requisitos.md`, `requisitos-por-sprint.md` | Reviewed: no change. Preserve academic wording; the sprint report maps the distributed repository evidence to it. | Do not rewrite academic requirements. |
 
 ## Phase 0 — Research Decisions
 

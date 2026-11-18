@@ -48,7 +48,7 @@ bash scripts/db.sh assert-snapshot artifacts/rerun-before.json
 bash scripts/db.sh verify
 ```
 
-Expected: existing fixture identifiers/content/timestamps and the run-specific witness remain unchanged; fixture counts do not grow on repeated seed, and validators/indexes still match. Compare before/after fixture inventories as part of verification. A changed fixture or duplicate is failure, not justification to drop the database.
+Expected: existing fixture identifiers/content/timestamps and the run-specific witness remain unchanged; fixture counts do not grow on repeated seed, and validators/indexes still match. Compare before/after fixture inventories as part of verification. An unexpected change caused by rerun, an identity/reference collision or a duplicate is failure, not justification to drop the database. Compatible changes made before the snapshot are preserved and are not compared against original seed defaults. Include a schema-valid synthetic profile name change and monitoring activation change before the snapshot, then require successful seed with unchanged snapshot content and timestamps. Assess fixed-identity/reference collision rejection separately using isolated verification records; do not corrupt the persistent demonstration records. See [fixture compatibility rules](data-model.md#fixture-compatibility-and-reseeding-rules).
 
 ## 4. Prove persistence without reseeding
 

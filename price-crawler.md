@@ -156,9 +156,11 @@ RabbitMQ transporta jobs; MongoDB persiste o estado canônico da coleta. A entre
 | Persistência da aplicação | MongoDB |
 | Fila | RabbitMQ |
 | Identidade | Keycloak com roles por perfil |
-| Crawler | Go, HTTP e adaptadores por domínio, em componente separado no mesmo repositório |
+| Crawler | Go, HTTP e adaptadores por domínio, em componente separado no mesmo repositório do backend/API |
 | Testes | Fixtures HTML, mock-store e containers de integração |
 | Execução | Docker Compose |
+
+A organização dos repositórios foi esclarecida pela equipe na especificação da Sprint 2: `price-crawler-v2-backend` e `price-crawler-v2-frontend` são repositórios Git/GitHub independentes. API e crawler/worker/scheduler compartilham um módulo Go no backend; o frontend permanece uma aplicação única para todos os perfis. Este repositório de especificação e coordenação mantém o Compose compartilhado, a inicialização/verificação do banco e as instruções entre repositórios. Para desenvolvimento local, os checkouts podem ficar em `./services/price-crawler-v2-backend` e `./services/price-crawler-v2-frontend`, com `./services/` ignorado pelo Git deste repositório, sem submódulos. Os nomes não comprovam criação, publicação nem URLs; os endereços reais e revisões serão registrados nas evidências da entrega.
 
 O uso de MongoDB e modelagem documental foi esclarecido e autorizado pelo professor, conforme confirmação da equipe em 17/11/2026. As referências a modelo relacional, tabelas e chaves no roteiro acadêmico serão atendidas pela documentação e implementação de coleções, documentos, referências, índices e validações correspondentes; não exigem troca de banco.
 
@@ -274,7 +276,7 @@ Pull requests executam lint, testes e validação de contrato. Publicação de i
 
 ### 12.2. Documentação obrigatória
 
-- **README:** nome, problema e objetivo, tecnologias, pré-requisitos, instalação/configuração, banco e serviços, comandos de execução, estrutura do projeto, link do repositório e identificação dos integrantes. Outro integrante deve conseguir preparar o ambiente seguindo essas instruções.
+- **README:** nome, problema e objetivo, tecnologias, pré-requisitos, instalação/configuração, banco e serviços, comandos de execução, estrutura do projeto, links reais e revisões dos três repositórios e identificação dos integrantes. O README de coordenação orienta o ambiente compartilhado e os checkouts locais; os READMEs do backend e do frontend documentam a construção e a configuração de seus próprios componentes. Outro integrante deve conseguir preparar o ambiente seguindo essas instruções.
 - **Manual do usuário:** público-alvo, acesso, telas com imagens, passos dos fluxos principais, cadastros/consultas/relatórios e explicação de mensagens e situações comuns.
 - **Manual técnico:** arquitetura, módulos, modelo documental, dependências e ambiente, variáveis sem segredos, instalação, execução, APIs, manutenção e descrição do processamento paralelo com reprodução do experimento.
 - **Documentação consolidada:** requisitos e casos de uso, diagramas de arquitetura e fluxos, modelo de dados, regras e funcionalidades efetivamente implementadas, OpenAPI com exemplos, relatórios de sprint e resultados de testes/benchmark. Manter referências entre documentos e atualizar divergências com o código.

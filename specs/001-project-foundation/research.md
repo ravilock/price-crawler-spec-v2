@@ -28,7 +28,7 @@ Date: 2026-11-17. Scope: decisions needed to plan the approved increment. Offici
 
 ## 4. Explicit initialization and separate fixtures
 
-**Decision**: A rerunnable authenticated mongosh command creates missing collections, reconciles validators and ensures expected indexes. Separate fixture insertion uses fixed ObjectIds and `$setOnInsert`; verification never invokes seed implicitly. Initialization fails on incompatible existing structure/data with remediation guidance, without dropping records or indexes automatically.
+**Decision**: A rerunnable authenticated mongosh command creates missing collections, reconciles validators and ensures expected indexes. Separate fixture insertion uses fixed ObjectIds and `$setOnInsert`; verification never invokes seed implicitly. The data model fixes manifest identity/reference fields while allowing schema-valid descriptive/activation edits and preserving timestamps; incompatible manifest records or reserved-key collisions fail preflight without repair. Initialization fails on incompatible existing structure/data with remediation guidance, without dropping records or indexes automatically.
 
 **Rationale**: The official image's first-run initialization is skipped for existing database storage. Explicit operations are needed to reproduce and verify schema setup independently of first container creation. Insert-only upserts preserve existing fixture state. [Official mongo image](https://hub.docker.com/_/mongo), [official entrypoint source](https://raw.githubusercontent.com/docker-library/mongo/master/docker-entrypoint.sh), [$setOnInsert](https://www.mongodb.com/docs/v8.0/reference/operator/update/setoninsert/).
 

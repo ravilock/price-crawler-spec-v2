@@ -80,9 +80,27 @@ No general-purpose tool protects arbitrary manual database edits from orphaning 
 - Two synthetic profiles with fixed ObjectIds, distinct fixture subjects and example emails.
 - Two products with fixed ObjectIds, normalized titles, meaningful brand/model, explicit variants and packaging; omit GTIN where a verified value is unavailable.
 - Two monitorings with fixed ObjectIds, different owners and the same first product, showing that cross-owner tracking is allowed. The second product supports later selection without requiring collection.
-- Seed uses insert-only upserts and does not overwrite modifications/timestamps on rerun. Detect incompatible existing fixture IDs/content and report it rather than silently repairing by deletion.
+- Seed uses insert-only upserts and never overwrites existing records or timestamps. Fixture compatibility is determined by the rules below, not by full equality with the original seeded document.
 - Verification creates run-scoped temporary records in these same collections to test duplicate subject, duplicate pair (including inactive), missing fields, wrong reference/date types and non-boolean activation; expected validation errors and duplicate errors must be distinguished from unrelated failures. Clean up only records created by that run; never clear collections.
 - The persistence witness is a run-specific synthetic profile and monitoring referencing a seeded product. Snapshot records all three linked documents in canonical Extended JSON, then comparison after restart requires the same identities and contents. No seed or init is permitted between snapshot and comparison.
+
+## Fixture compatibility and reseeding rules
+
+The seed manifest fixes each demonstration record's ObjectId and the identity/reference fields listed below. A missing manifest record may be inserted only when its reserved unique key is not occupied by a different ObjectId.
+
+| Entity | Fixed manifest identity/reference fields | Compatible edits preserved on rerun |
+| --- | --- | --- |
+| Profile | `_id`, `keycloak_subject` | Schema-valid synthetic `name` and `email` changes; fixture emails remain example addresses. |
+| Product | `_id`, `brand`, `model`, `gtin`, `variant`, `packaging`, including the manifest's presence/absence of optional identity fields | Schema-valid normalized `title_normalized` changes. Canonical identity changes require a deliberate fixture/model revision. |
+| Monitoring | `_id`, `owner_id`, `product_id` | Any schema-valid boolean `active` value, including false. |
+
+Existing `created_at` and `updated_at` values are preserved for all entities and are not compared to generated seed timestamps; they must remain valid dates with `updated_at` no earlier than `created_at`. No additional record fields become allowed by this rule.
+
+- **Compatible existing record**: it satisfies the current schema, timestamp rule and fixed manifest identity/reference values. Seed succeeds without modifying it. A changed profile name or inactive monitoring is not fixture corruption.
+- **Incompatible existing record**: invalid schema/timestamps, a fixed field mismatch, a different ObjectId occupying a reserved subject or owner/product pair, or a missing reference required by a fixture after considering the complete manifest. Seed fails nonzero, identifies the collection/record and conflicting field or key without exposing personal values, and preserves existing records. It must not relink, overwrite, delete or silently accept the collision.
+- Preflight all existing manifest records and reserved unique keys before inserting missing fixtures. A preflight incompatibility causes no fixture writes. A later operational error may leave some newly inserted records; report failure without destructive rollback and permit a safe retry. No transaction or concurrent-seeding guarantee is introduced.
+- Unrelated records and run-specific persistence witnesses are outside the fixed manifest and remain untouched. General-purpose protection against arbitrary orphaning remains out of scope.
+- Verification distinguishes a compatible modified fixture from a collision. Rerun evidence must include preservation of a changed activation/name and timestamps, plus explicit rejection without repair of a fixed-identity/reference collision in isolated verification data. Full content equality is required only against a snapshot captured immediately before a rerun/restart, not against original seed defaults.
 
 ## Future lifecycle compatibility, not Sprint 2 functionality
 

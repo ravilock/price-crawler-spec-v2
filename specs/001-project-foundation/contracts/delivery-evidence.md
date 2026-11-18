@@ -20,7 +20,7 @@ Repository revisions plus exact tool/image pins reproduce the delivered incremen
 - Explicit results for collection inventory, validators, indexes, valid and invalid writes, sample references, duplicate subject/pair checks including inactive records, cross-owner acceptance, repeat initialization/seed preservation and restart recovery without reseeding.
 - Actual independent reproduction: performer, environment/versions, dates, commands, result and corrections. If not performed, record pending; do not mark SC-001 satisfied.
 - Initial real-source findings and remaining risks, linked to the investigation record below.
-- Bugs, corrections and retest outcomes; unresolved limitations with owner and next action; justified scope changes. Include accepted separate-repository clarification and reconciliation of architecture/setup documentation.
+- Bugs, corrections and retest outcomes; unresolved limitations with owner and next action; justified scope changes. Include the accepted separate-repository clarification and the target-by-target disposition from Plan / Documentation Reconciliation Register, including reviewed no-change documents and any pending implementation documentation.
 - Pre-board feedback only if received; otherwise explicitly state none was available. Include a milestone acceptance decision that does not mark missing database evidence as passing.
 
 Raw local artifacts may remain ignored, but report references must resolve to retained, sanitized evidence in the repository or an actual accessible evidence location. Capture command results and screenshots only from execution. Remove credentials and unrelated personal data before retaining evidence. Clearly distinguish expected outcomes in this design from observed implementation results.
