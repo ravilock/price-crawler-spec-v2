@@ -9,9 +9,9 @@ invalid() { printf 'db: %s\n' "$*" >&2; exit 2; }
 failed() { printf 'db: %s\n' "$*" >&2; exit 1; }
 
 case "$action" in
-  up|status|stop|start|down) (($# == 0)) || invalid "unexpected arguments for $action" ;;
+  up|status|init|stop|start|down) (($# == 0)) || invalid "unexpected arguments for $action" ;;
   reset) (($# == 2)) && [[ $1 == --confirm && $2 == price_crawler ]] || invalid 'reset requires --confirm price_crawler' ;;
-  *) invalid 'usage: db.sh {up|status|stop|start|down|reset --confirm price_crawler}' ;;
+  *) invalid 'usage: db.sh {up|status|init|stop|start|down|reset --confirm price_crawler}' ;;
 esac
 
 # Read literal KEY=value pairs only; never source or evaluate local configuration.
@@ -72,6 +72,11 @@ case $action in
     docker compose version || failed 'could not inspect Compose version'
     "${compose[@]}" exec -T mongodb mongosh --version || failed 'could not inspect mongosh version'
     "${compose[@]}" exec -T mongodb mongosh --nodb --quiet --eval 'load("/opt/price-crawler/mongodb/bootstrap.js"); try { print("MongoDB server: " + authenticatedDatabase().version()); } catch (_) { print("MongoDB version check failed"); quit(1); }' || failed 'could not inspect MongoDB version'
+    ;;
+  init)
+    require_secret
+    wait_ready
+    "${compose[@]}" exec -T mongodb mongosh --nodb --quiet --file /opt/price-crawler/mongodb/init.js || failed 'initialization failed; existing data was not removed'
     ;;
   stop) "${compose[@]}" stop mongodb || failed 'could not stop MongoDB' ;;
   down) "${compose[@]}" down || failed 'could not remove MongoDB container and network' ;;
