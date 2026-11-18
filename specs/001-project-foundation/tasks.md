@@ -24,9 +24,9 @@
 
 **Purpose**: Preserve repository boundaries and resolve reproducible execution inputs.
 
-- [ ] T001 Add `/services/`, `/.env`, `/.secrets/` and `/artifacts/` exclusions in `.gitignore`, preserving any intervening edits; inspect existing application Git roots without staging their contents, and create planned `infra/mongodb/`, `scripts/`, `tests/integration/` and documentation directories only as needed.
-- [ ] T002 Inventory actual coordination/backend/frontend origins and current commit identifiers in `docs/repositories.md`; preserve the existing independent service checkouts and record remote accessibility/publication as unverified until T030 rather than inventing repository locations or completed evidence.
-- [ ] T003 Resolve an available exact MongoDB 8.0 patch/image digest, Go 1.26.11 and an exact Node 24/npm patch baseline from `research.md`, recording available versions and documented compatibility adjustments in `.env.example` and `docs/local-development.md`; keep example settings non-secret and distinguish selected versions from successfully tested versions.
+- [X] T001 Add `/services/`, `/.env`, `/.secrets/` and `/artifacts/` exclusions in `.gitignore`, preserving any intervening edits; inspect existing application Git roots without staging their contents, and create planned `infra/mongodb/`, `scripts/`, `tests/integration/` and documentation directories only as needed.
+- [X] T002 Inventory actual coordination/backend/frontend origins and current commit identifiers in `docs/repositories.md`; preserve the existing independent service checkouts and record remote accessibility/publication as unverified until T030 rather than inventing repository locations or completed evidence.
+- [X] T003 Resolve an available exact MongoDB 8.0 patch/image digest, Go 1.26.11 and an exact Node 24/npm patch baseline from `research.md`, recording available versions and documented compatibility adjustments in `.env.example` and `docs/local-development.md`; keep example settings non-secret and distinguish selected versions from successfully tested versions.
 
 **Checkpoint**: Application source cannot accidentally enter the coordination Git index; actual repository and version inputs are recorded.
 
