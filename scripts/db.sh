@@ -9,9 +9,10 @@ invalid() { printf 'db: %s\n' "$*" >&2; exit 2; }
 failed() { printf 'db: %s\n' "$*" >&2; exit 1; }
 
 case "$action" in
-  up|status|init|stop|start|down) (($# == 0)) || invalid "unexpected arguments for $action" ;;
+  up|status|init|seed|verify|stop|start|down) (($# == 0)) || invalid "unexpected arguments for $action" ;;
+  snapshot|assert-snapshot) (($# == 1)) || invalid "one snapshot path is required" ;;
   reset) (($# == 2)) && [[ $1 == --confirm && $2 == price_crawler ]] || invalid 'reset requires --confirm price_crawler' ;;
-  *) invalid 'usage: db.sh {up|status|init|stop|start|down|reset --confirm price_crawler}' ;;
+  *) invalid 'usage: db.sh {up|status|init|seed|verify|snapshot PATH|assert-snapshot PATH|stop|start|down|reset --confirm price_crawler}' ;;
 esac
 
 # Read literal KEY=value pairs only; never source or evaluate local configuration.
@@ -77,6 +78,31 @@ case $action in
     require_secret
     wait_ready
     "${compose[@]}" exec -T mongodb mongosh --nodb --quiet --file /opt/price-crawler/mongodb/init.js || failed 'initialization failed; existing data was not removed'
+    ;;
+  seed|verify)
+    require_secret
+    wait_ready
+    "${compose[@]}" exec -T mongodb mongosh --nodb --quiet --file "/opt/price-crawler/mongodb/$action.js" || failed "$action failed"
+    ;;
+  snapshot|assert-snapshot)
+    require_secret
+    wait_ready
+    mkdir -p "$root/artifacts"
+    snapshot_dir=$(realpath -m -- "$(dirname -- "$1")")
+    [[ $snapshot_dir == "$root/artifacts" || $snapshot_dir == "$root/artifacts/"* ]] || invalid 'snapshot path must be under artifacts/'
+    path=$snapshot_dir/$(basename -- "$1")
+    if [[ $action == snapshot ]]; then
+      [[ ! -e $path && ! -L $path ]] || invalid 'snapshot path already exists'
+      [[ -d $snapshot_dir ]] || invalid 'snapshot parent directory does not exist'
+      ( set -o noclobber; umask 077; : > "$path" ) 2>/dev/null || invalid 'cannot create new snapshot path'
+      if ! "${compose[@]}" exec -T -e PERSISTENCE_MODE=snapshot mongodb mongosh --nodb --quiet --file /opt/price-crawler/mongodb/persistence.js > "$path"; then
+        rm -f -- "$path"
+        failed 'snapshot failed; witness insertion may be incomplete'
+      fi
+    else
+      [[ -f $path && -r $path && ! -L $path ]] || invalid 'snapshot path must be a readable regular file'
+      "${compose[@]}" exec -T -e PERSISTENCE_MODE=assert mongodb mongosh --nodb --quiet --file /opt/price-crawler/mongodb/persistence.js < "$path" || failed 'snapshot comparison failed'
+    fi
     ;;
   stop) "${compose[@]}" stop mongodb || failed 'could not stop MongoDB' ;;
   down) "${compose[@]}" down || failed 'could not remove MongoDB container and network' ;;
