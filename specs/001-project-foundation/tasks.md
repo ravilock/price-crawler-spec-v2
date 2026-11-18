@@ -3,7 +3,7 @@
 **Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/](contracts/) and [quickstart.md](quickstart.md).
 **Prerequisites**: Approved four clarifications and resolved CHK027/CHK035; constitution and requirements-quality checklists reviewed. Their checked state is not implementation evidence.
 **Tests**: Included because FR-007–FR-010 and the acceptance scenarios explicitly require database verification, failure checks, rerun preservation and restart evidence. Scaffold checks use build/vet/lint, not bespoke tests of placeholder text. No application CRUD/authentication tests are introduced.
-**Organization**: Shared setup/foundation first, then one phase per prioritized user story, followed by cross-cutting review. All task markers begin unchecked.
+**Organization**: Shared setup/foundation first, then one phase per prioritized user story, followed by cross-cutting CI/review. There are 36 tasks: US1 9, US2 4, US3 5, US4 4, and shared/final work 14. All task markers begin unchecked. Explicit dependencies take precedence over numeric order: T019 follows T023, and CI tasks may start at their stated prerequisite gates.
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -52,7 +52,7 @@
 
 ### Verification Definition
 
-- [ ] T011 [US1] Define the database lifecycle acceptance harness in `tests/integration/db-lifecycle.sh` from `contracts/local-database.md` and quickstart steps 1–5 before implementing story-specific seed/snapshot behavior: assert actionable missing-config/unready-database failures, repeated setup preservation, changed-name/activation preservation, unchanged restart witness and volume retention; use isolated test records/configuration and never reset an existing teammate database.
+- [ ] T011 [US1] Define the database lifecycle acceptance harness in `tests/integration/db-lifecycle.sh` from `contracts/local-database.md` and quickstart steps 1–5 before implementing story-specific seed/snapshot behavior: assert actionable missing-config/unready-database failures, repeated setup preservation, changed-name/activation preservation, unchanged restart witness and volume retention; use isolated test records/configuration and never reset an existing teammate database. Include a deterministic partial-initialization case in an isolated test environment: prepare one expected collection with a valid sentinel record while leaving other required structures absent, run initialization, inspect all completed collections/validators/indexes, confirm the sentinel is unchanged, and repeat initialization to prove safe retry without destructive repair.
 
 ### Implementation
 
@@ -63,9 +63,9 @@
 - [ ] T016 [P] [US1] Build the approved React/Vite/TypeScript starter in the existing `services/price-crawler-v2-frontend/` checkout, including `package.json`, `package-lock.json`, `index.html`, `src/`, `public/`, TypeScript/Vite configuration, `Dockerfile`, `.dockerignore` and `README.md`; pin the researched baseline and exact Node/npm version, provide build/lint commands and a clearly labeled starter shell without product features or API calls.
 - [ ] T017 [US1] Complete the coordination entry point in `README.md` and runnable instructions in `docs/local-development.md`: include actual team information when available, prerequisite/version/secret handling, database-only setup independent of app checkouts, independent repository acquisition and builds, six responsibility areas, ordinary restart/retry versus destructive reset, and links to model/provenance/evidence; treat missing identities as pending rather than invented.
 - [ ] T018 [US1] Run `tests/integration/db-lifecycle.sh`, backend build/vet, frontend locked install/build/lint and both repository-owned Dockerfile build checks; record actual dates, versions, commands, snapshots, retained volume identity and failures/corrections in `docs/sprints/evidence/sprint-02/foundation.md`, retaining sanitized evidence rather than references to ignored local artifacts alone.
-- [ ] T019 [US1] Arrange and record reproduction by a real team member other than the setup author in `docs/sprints/evidence/sprint-02/reproduction.md`, following quickstart steps 1–4 and scaffold inspection from a clean checkout/fresh storage; apply documented setup corrections and retain actual results, leaving this task and SC-001 pending if no independent run occurred.
+- [ ] T019 [US1] After T023 passes, arrange and record reproduction by a real team member other than the setup author in `docs/sprints/evidence/sprint-02/reproduction.md`, following the corrected quickstart steps 1–4 and scaffold inspection from a clean checkout/fresh storage using recorded revisions; apply documented setup corrections and retain actual results, leaving this task and SC-001 pending if no independent run occurred.
 
-**Checkpoint**: First demonstrable increment: real local foundation and scaffold evidence. Full negative model verification remains US2; US1 alone is not full Sprint 2 academic acceptance.
+**Checkpoint**: T018 provides the first demonstrable local foundation and scaffold evidence. Full negative/compatibility verification completes in US2; independent reproduction T019 must wait for T023. US1 is not fully accepted until T019, and this demonstration alone is not full Sprint 2 academic acceptance.
 
 ## Phase 4: User Story 2 — Understand the Model for the First Functional Increment (Priority: P1)
 
@@ -81,7 +81,7 @@
 ### Documentation and Integration
 
 - [ ] T022 [P] [US2] Produce implemented-model documentation in `docs/data-model.md` from the actual schema/index definitions and design, mapping logical entities to collections, all fields/types/optionality, cardinalities, named indexes and fixture rules; explain sample versus application enforcement and trace Sprint 3 create/list-detail/activation/delete operations plus later rule termination, retained notification/history/audit and new identity on recreation, preserving ADR 0001 without implementing future collections.
-- [ ] T023 [US2] Run the completed `verify` command and `tests/integration/fixture-rerun.sh` after T012/T014 and T020–T022; record actual collection/index definitions, all six SC-003 categories, insert/update errors, compatibility outcomes and reference/lifecycle review in `docs/sprints/evidence/sprint-02/model.md`, correcting/retesting failures and keeping full database contract acceptance pending until these pass.
+- [ ] T023 [US2] Run the completed `verify` command and `tests/integration/fixture-rerun.sh` after T012/T014, T018 and T020–T022; record actual collection/index definitions, all six SC-003 categories, insert/update errors, compatibility outcomes and reference/lifecycle review in `docs/sprints/evidence/sprint-02/model.md`, correcting/retesting failures and keeping full database contract acceptance pending until these pass.
 
 **Checkpoint**: The first increment's persistence/model contract is supported by actual evidence, including the resolved CHK027 rules. No authenticated CRUD functionality is claimed.
 
@@ -118,10 +118,12 @@
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-**Purpose**: Keep the final increment internally consistent and inspectable without broadening scope.
+**Purpose**: Add proportionate pull-request validation and keep the final increment internally consistent and inspectable without broadening scope. CI authoring/runs may start once the relevant implementation/verification prerequisites are complete; final reconciliation and review follow evidence assembly.
 
-- [ ] T033 Reconcile `README.md`, `price-crawler.md` §§8/12.2, `docs/local-development.md`, `docs/repositories.md`, both service `README.md` files and `docs/sprints/sprint-02.md` against Plan / Documentation Reconciliation Register; preserve the already-aligned architecture text, record reviewed no-change constitution/glossary/ADR/academic documents, remove stale placeholders and validate retained evidence links without inventing URLs or results.
-- [ ] T034 Review the delivered increment against `specs/001-project-foundation/quickstart.md` and record final relevant check outcomes in `docs/sprints/sprint-02.md`; rerun affected checks only when changes/failures warrant them, inspect all three repositories for accidental secrets, tracked service copies/submodules and out-of-scope features, and retain unresolved limitations/task state instead of claiming full completion.
+- [ ] T033 [P] Add pull-request validation in `.github/workflows/foundation.yml` after T018/T023, covering shell lint and the database lifecycle, constraint and fixture-compatibility suites through the same local command contract; generate temporary credentials on an isolated runner, pin workflow/tool dependencies, retain sanitized failure output, require no application checkout and no live-store probes, and record actual workflow outcomes or pending status in `docs/sprints/evidence/sprint-02/foundation-ci.md`.
+- [ ] T034 [P] Add repository-owned pull-request workflows in `services/price-crawler-v2-backend/.github/workflows/validate.yml` and `services/price-crawler-v2-frontend/.github/workflows/validate.yml` after T015/T016/T018, covering backend formatting/vet/build and frontend locked installation/lint/build with the recorded toolchain versions; pin workflow dependencies, retain actual results or pending status in `docs/sprints/evidence/sprint-02/application-ci.md`, explicitly defer OpenAPI validation until an API contract exists, and never claim nonexistent application tests passed.
+- [ ] T035 Reconcile `README.md`, `price-crawler.md` §§8/12.2, `docs/local-development.md`, `docs/repositories.md`, both service `README.md` files and `docs/sprints/sprint-02.md` against Plan / Documentation Reconciliation Register; preserve the already-aligned architecture text, record reviewed no-change constitution/glossary/ADR/academic documents, remove stale placeholders and validate retained evidence links without inventing URLs or results.
+- [ ] T036 Review the delivered increment against `specs/001-project-foundation/quickstart.md` and record final relevant check outcomes in `docs/sprints/sprint-02.md`; rerun affected checks only when changes/failures warrant them, inspect all three repositories for accidental secrets, tracked service copies/submodules and out-of-scope features, and retain unresolved limitations/task state instead of claiming full completion. Include actual T033/T034 workflow outcomes, recheck the final acceptance decision and update reviewed repository revisions if CI/documentation changes occurred after T030; workflow creation alone is not evidence of a passing remote run.
 
 ## Dependencies & Execution Order
 
@@ -131,44 +133,51 @@
 2. Foundation: T004 → T005; then T006/T007/T008/T009 are independent file work; T010 integrates all four.
 3. Every story starts after T001–T010. Shared entities are foundational because both P1 stories require them; no API/authentication framework is a hidden prerequisite.
 4. US1 and US2 can overlap after foundation under the task dependencies below. US3 is independent of US1/US2 database execution. US4 can prepare the report contract early, but consolidation depends on all stories' actual evidence.
-5. Final review T033–T034 follows story evidence assembly. Pending external/human steps remain pending even when independent tasks continue.
+5. CI tasks T033/T034 may begin when their specific prerequisites are complete, independently of source investigation and human reproduction. T035–T036 follow evidence assembly and the CI task outcomes or explicit pending records; missing required validation prevents a complete final acceptance decision. Pending external/human steps remain pending even when independent tasks continue.
 
 ### Story and Task Graph
 
 ```mermaid
 flowchart TD
     S[Setup T001–T003] --> F[Foundation T004–T010]
-    F --> U1[US1 T011–T019]
-    F --> U2[US2 T020–T023]
+    F --> U1[US1 implementation and demonstration T011–T018]
+    F --> U2[US2 authoring T020–T022]
+    U1 --> V[US2 complete verification T023]
+    U2 --> V
+    V --> I[US1 independent reproduction T019]
     F --> U3[US3 T024–T028]
     F --> R[US4 report definition T029]
-    U1 --> C[US4 provenance and consolidation T030–T032]
-    U2 --> C
+    V --> CI1[Foundation CI T033]
+    U1 --> CI2[Application CI T034]
+    I --> C[US4 provenance and consolidation T030–T032]
+    V --> C
     U3 --> C
     R --> C
-    C --> P[Final review T033–T034]
+    CI1 --> C
+    CI2 --> C
+    C --> P[Final reconciliation and review T035–T036]
 ```
 
 Specific dependencies beyond the graph:
 
-- T011 is authored before the US1 behaviors it exercises. T012 and T013 depend on the common initialized structures. T014 integrates T011–T013; T018 runs after T014–T017, and T019 follows corrected setup/build documentation and T018.
+- T011 is authored before the US1 behaviors it exercises. T012 and T013 depend on the common initialized structures. T014 integrates T011–T013; T018 runs after T014–T017, and T019 follows corrected setup/build documentation, T018 and successful T023; it must not reproduce a partial `verify` implementation.
 - T015 and T016 are independent after foundation/T002–T003 and may run alongside database implementation. Their build checks in T018 require the owning files and locks to be complete.
-- T020–T022 are separate-file work; author the T020/T021 verification cases before completing their story integration. T021 relies on T012's reusable seed/preflight routines, using injected run-scoped test manifests rather than changing the production manifest. T023 requires T012/T014 and T020–T022. Database-mutating acceptance runs in T018/T019/T023 are serialized.
+- T020–T022 are separate-file work; author the T020/T021 verification cases before completing their story integration. T021 relies on T012's reusable seed/preflight routines, using injected run-scoped test manifests rather than changing the production manifest. T023 requires T012/T014, successful T018 and T020–T022. T019 then follows successful T023. Database-mutating acceptance runs in T018/T019/T023 are serialized.
 - T024 → T025 → T026 → T027 → T028. If policy blocks later probing, record the actual blocked/failed/unresolved dimensions instead of making prohibited requests; follow-up remains required. All source requests share one domain budget.
-- T029 may follow foundation while implementation proceeds. T030 needs actual delivered scaffold/build artifacts and available revisions; T031 needs T018/T019/T023/T028/T030 results or explicit pending outcomes; T032 then assesses whether Sprint 2 is complete.
-- T033 → T034. New fixes that affect evidence require targeted retesting and report/revision updates.
+- T029 may follow foundation while implementation proceeds. T030 needs actual delivered scaffold/build artifacts and available revisions; T031 needs T018/T019/T023/T028/T030/T033/T034 results or explicit pending outcomes; T032 then assesses whether Sprint 2 is complete.
+- T033 follows T018/T023; T034 follows T015/T016/T018. They may run in parallel in separate repositories/runners and write separate evidence files. Their workflow outcomes feed T031 and final acceptance. T035 → T036; new fixes that affect evidence require targeted retesting and report/revision updates.
 
 ### Parallel Opportunities
 
-`[P]` marks T006, T007, T008, T009, T015, T016, T020, T021 and T022. Respect prerequisites and never mistake independent file authoring for concurrent database test execution. Do not dispatch multiple writers to `scripts/db.sh`, `infra/mongodb/verify.js`, `docs/repositories.md` or `docs/sprints/sprint-02.md` at the same time.
+`[P]` marks T006, T007, T008, T009, T015, T016, T020, T021, T022, T033 and T034. Respect prerequisites and never mistake independent file authoring for concurrent database test execution. Do not dispatch multiple writers to `scripts/db.sh`, `infra/mongodb/verify.js`, `docs/repositories.md` or `docs/sprints/sprint-02.md` at the same time.
 
 ### Parallel Example: User Story 1
 
-After foundation: T015 backend scaffold and T016 frontend scaffold can proceed together, alongside sequential T011–T014 database work. They affect independent Git repositories. T018 waits for all required files and documentation.
+After foundation: T015 backend scaffold and T016 frontend scaffold can proceed together, alongside sequential T011–T014 database work. They affect independent Git repositories. T018 waits for all required files and documentation; independent reproduction T019 waits additionally for T023.
 
 ### Parallel Example: User Story 2
 
-After T012/T014 provide seed/core verification integration: T020 can extend `infra/mongodb/verify.js`, T021 can author `tests/integration/fixture-rerun.sh`, and T022 can document `docs/data-model.md` in parallel. T023 executes the completed suites serially against shared local data.
+After T012/T014 provide seed/core verification integration: T020 can extend `infra/mongodb/verify.js`, T021 can author `tests/integration/fixture-rerun.sh`, and T022 can document `docs/data-model.md` in parallel. T023 executes the completed suites serially against shared local data after T018; T019 may proceed only once T023 passes.
 
 ### Parallel Example: User Story 3
 
@@ -178,34 +187,39 @@ While T025 handles the policy evidence for the selected domain, US1/US2 may proc
 
 T029 can define the report while US1–US3 produce separate evidence files. Once T030 records revisions, a reviewer may inspect model/source evidence while the report author performs T031; any findings return to that single report writer. Report consolidation itself is not parallelized across competing writers.
 
+### Parallel Example: CI and Final Review
+
+After T018/T023, T033 can add coordination CI while T034 adds component CI in the independent service repositories. They use separate runner environments and evidence files. Never run these suites concurrently against the same local development database. T035/T036 consolidate their actual outcomes without claiming remote runs that have not occurred.
+
 ## Requirement and Contract Coverage
 
 | Requirement/contract | Primary tasks |
 | --- | --- |
-| FR-001–FR-003: structure, entry point, approved persistence | T001–T005, T015–T017, T022, T030, T033 |
+| FR-001–FR-003: structure, entry point, approved persistence | T001–T005, T015–T017, T022, T030, T035 |
 | FR-004–FR-008: bounded model, identity, constraints and integrity | T006–T010, T012, T020–T023 |
 | FR-009–FR-010: reproducibility, modified fixtures and persistence | T004–T005, T010–T014, T017–T021, T023 |
-| FR-011: Sprint 3/future compatibility | T022, T033 |
+| FR-011: Sprint 3/future compatibility | T022, T035 |
 | FR-012–FR-013: actual initial source investigation and limits | T024–T028 |
-| FR-014–FR-015: truthful academic report and acceptance | T018–T019, T023, T028–T034 |
+| FR-014–FR-015: truthful academic report and acceptance | T018–T019, T023, T028–T036 |
 | Local database command contract | T004–T014, T020–T023 |
-| Delivery evidence contract | T002, T018–T019, T023–T034 |
+| Delivery evidence contract | T002, T018–T019, T023–T036 |
 | SC-001 / SC-002 / SC-003 / SC-004 | T019 / T023 / T023 / T018 |
-| SC-005 / SC-006 / SC-007 | T022–T023 / T030–T032 / T028 |
+| SC-005 / SC-006 / SC-007 | T022–T023 / T030–T032, T036 / T028 |
+| Project §12.1 pull-request validation | T033–T034; final outcome/revision review in T036. OpenAPI validation is deferred until an API contract exists. |
 
 ## Implementation Strategy
 
 ### MVP First
 
-Complete setup and shared foundation, then US1 for the first independently demonstrable environment. US2 can be prepared concurrently and completes the P1 model/constraint evidence. Do not declare Sprint 2 accepted from the MVP alone: initial source research, real GitHub evidence, independent reproduction and the report remain mandatory.
+Complete setup and shared foundation, then T011–T018 for the first demonstrable environment. US2 authoring can proceed concurrently; T023 completes the P1 model/constraint verification, then T019 provides independent reproduction. Do not describe the earlier demonstration as independently accepted US1. Do not declare Sprint 2 accepted from the MVP alone: initial source research, real GitHub evidence, independent reproduction and the report remain mandatory.
 
 ### Incremental Delivery
 
 1. Establish repository boundaries and shared schemas without introducing application features.
-2. Deliver a working local foundation and run-specific persistence evidence (US1).
-3. Complete model documentation and negative/compatibility verification (US2).
+2. Deliver a working local foundation and run-specific persistence demonstration (T011–T018).
+3. Complete model documentation and negative/compatibility verification (T020–T023), then independent reproduction (T019).
 4. Conduct source investigation early alongside local work; preserve unresolved findings under the accepted feasibility boundary (US3).
-5. Assemble all actual evidence and make an honest milestone decision (US4), then complete the documentation/targeted-check review.
+5. Add proportionate CI once its prerequisites pass, assemble actual evidence and assess the milestone (US4), then reconcile final revisions/documentation and validation outcomes (T035–T036).
 
 ### External Inputs and Completion Discipline
 

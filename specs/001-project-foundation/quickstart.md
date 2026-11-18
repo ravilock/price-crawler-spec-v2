@@ -68,7 +68,7 @@ If snapshot comparison fails, preserve the failure evidence and diagnose; do not
 
 ## 5. Verify failures and recovery
 
-On a clean uninitialized environment, missing local secrets must produce a nonzero, actionable configuration failure. With the database stopped, verification must fail visibly rather than report success or seed data. Restart and repeat verification. Record an interrupted initialization/retry if encountered; reinitialization must safely complete or identify the remaining conflict without deleting records. Do not deliberately corrupt a teammate's existing environment.
+On a clean uninitialized environment, missing local secrets must produce a nonzero, actionable configuration failure. With the database stopped, verification must fail visibly rather than report success or seed data. Restart and repeat verification. The lifecycle harness must also include a deterministic partial-initialization recovery scenario in an isolated test environment: one expected collection contains a valid sentinel while other required structures are absent. Initialization and a repeated retry must complete the expected collections/validators/indexes without changing the sentinel. Record these outcomes; reinitialization must safely complete or identify any remaining conflict without deleting records. Do not deliberately corrupt a teammate's existing environment.
 
 ## 6. Obtain and verify independent application scaffolds
 

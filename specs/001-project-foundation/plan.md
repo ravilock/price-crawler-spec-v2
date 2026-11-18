@@ -18,7 +18,7 @@ Use three collections, strict validators, named uniqueness indexes, explicit rer
 
 **Storage**: Standalone MongoDB, application database `price_crawler`, named volume `mongo_data` mounted at `/data/db`; collections `user_profiles`, `product_identities`, `monitorings`. No replica set, transactions, message broker or identity database is needed for Sprint 2 acceptance.
 
-**Testing**: Container-backed database inspection, positive/negative write checks, sample-reference checks, rerun preservation and restart persistence. Backend build/vet for scaffold commands; frontend locked install/build/template lint. No tests merely asserting placeholder text or duplicating a directory tree. An independent team member follows the quickstart and records their actual result.
+**Testing**: Container-backed database inspection, positive/negative write checks, sample-reference checks, rerun preservation and restart persistence. Backend build/vet for scaffold commands; frontend locked install/build/template lint. No tests merely asserting placeholder text or duplicating a directory tree. Include an isolated deterministic partial-initialization recovery scenario with a preserved sentinel and complete structure inspection after retry. An independent team member follows the corrected full quickstart only after the negative and fixture-compatibility suites pass (T023 → T019), recording the actual result. Pull requests validate coordination shell tooling and database suites through `.github/workflows/foundation.yml`; component-owned `validate.yml` workflows cover backend formatting/vet/build and frontend locked installation/lint/build. Resolve and pin workflow/tool dependencies during implementation; use isolated CI environments, temporary credentials and sanitized evidence, with no application checkouts needed by coordination CI. OpenAPI validation is explicitly deferred until an API contract exists. Record actual remote workflow outcomes or pending status rather than treating workflow files as proof of passing checks.
 
 **Target Platform**: Local Linux containers through Docker Compose, Bash host tooling, Git; no production deployment. MongoDB has no published host port by default; database operations run inside its container.
 
@@ -63,13 +63,14 @@ specs/001-project-foundation/
     └── delivery-evidence.md
 ```
 
-The dependency-ordered implementation breakdown is in [tasks.md](tasks.md), generated separately by the task workflow.
+The implementation breakdown is in [tasks.md](tasks.md): 36 tasks (US1 9, US2 4, US3 5, US4 4, shared/final 14). Explicit prerequisites govern the cross-story T023 → T019 ordering; task numbering preserves story grouping. T033/T034 add proportionate CI, and T035/T036 perform final reconciliation/review.
 
 ### Source Code (repository root)
 
 The following is the planned implementation layout, not a claim these files exist:
 
 ```text
+.github/workflows/foundation.yml      # coordination pull-request lint/database suites
 compose.yaml                         # Sprint 2: mongodb only
 .env.example                         # non-secret settings and version pins
 .gitignore                           # services/, .env, .secrets/, artifacts/
@@ -90,6 +91,7 @@ artifacts/                            # ignored raw verification output; curate 
 .secrets/                             # ignored local database credentials
 services/                             # ignored; neither submodules nor copied tracked source
 ├── price-crawler-v2-backend/           # independent Git/GitHub repository
+│   ├── .github/workflows/validate.yml # backend pull-request checks
 │   ├── go.mod
 │   ├── cmd/api/main.go
 │   ├── cmd/worker/main.go             # crawler + scheduler boundary
@@ -99,6 +101,7 @@ services/                             # ignored; neither submodules nor copied t
 │   ├── .dockerignore
 │   └── README.md
 └── price-crawler-v2-frontend/          # independent Git/GitHub repository
+    ├── .github/workflows/validate.yml # frontend pull-request checks
     ├── package.json
     ├── package-lock.json
     ├── index.html
@@ -152,9 +155,9 @@ Implementation order: establish repository/configuration boundaries and exact ve
 | --- | --- |
 | FR-001–FR-003 | Independent repository checks, README/model review, ignored service paths, actual remotes and revisions. |
 | FR-004–FR-008 | Three-collection inventory, strict validators, named indexes, duplicate/invalid rejection, fixture reference checks; no implied cross-document or role enforcement. |
-| FR-009–FR-010 | Fresh setup, rerun without data loss, run-specific restart witness, missing-secret/unready-database failure and independent teammate execution. |
+| FR-009–FR-010 | Fresh setup, rerun without data loss, run-specific restart witness, missing-secret/unready-database failure, deterministic partial-initialization recovery and independent teammate execution after full verification. |
 | FR-011 | Model review traces all four future monitoring operations and deletion/recreation contract without implementing them. |
 | FR-012–FR-013 | Dated source matrix, HTTP artifacts or failures, payment/identity/stock/discovery checks, terms/robots/limits, Admin status and risk follow-up. |
 | FR-014–FR-015 | Two academic requirement mappings, actual evidence, all repository revisions, limitations and truthful acceptance decision. |
 
-Post-design constitution gate: PASS. Runtime verification, source investigation and GitHub publication are still implementation deliverables. No application code, containers, migrations, task list or later-sprint specification is generated by this plan.
+Post-design constitution gate: PASS. Runtime verification, pull-request workflow outcomes, source investigation and GitHub publication are still implementation deliverables. No application code, containers, migrations, task list or later-sprint specification is generated by this plan.
