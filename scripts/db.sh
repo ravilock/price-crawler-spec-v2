@@ -44,7 +44,7 @@ require_secret() {
 
 wait_ready() {
   local id state deadline=$((SECONDS + 120))
-  id=$("${compose[@]}" ps -q mongodb) || failed 'cannot inspect MongoDB container'
+  id=$("${compose[@]}" ps --all -q mongodb) || failed 'cannot inspect MongoDB container'
   [[ -n $id ]] || failed 'MongoDB container does not exist'
   while ((SECONDS < deadline)); do
     state=$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$id") || failed 'cannot inspect MongoDB readiness'
