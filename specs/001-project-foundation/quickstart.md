@@ -1,6 +1,6 @@
 # Sprint 2 Validation Quickstart
 
-Status: planned commands and expected outcomes for the future implementation. The scripts, Compose file and service scaffolds described here have not been created or executed by this planning workflow. Run this guide after implementation; retain actual outcomes, not this guide as proof of passing tests.
+Status: runnable acceptance guide. The local foundation and model checks have been executed; see [foundation evidence](../../docs/sprints/evidence/sprint-02/foundation.md) and [model evidence](../../docs/sprints/evidence/sprint-02/model.md). Independent teammate reproduction remains pending. Retain actual outcomes; this guide itself is not proof of a run.
 
 ## Prerequisites
 

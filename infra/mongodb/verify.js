@@ -19,18 +19,51 @@ try {
     }
     print("verify: " + name + " validator and indexes OK: " + indexes.map((index) => index.name).join(", "));
   }
+  const referencesResolve = (m) => !!(d.user_profiles.findOne({ _id: m.owner_id }) && d.product_identities.findOne({ _id: m.product_id }));
   for (const number of ["1", "2"]) {
     const profile = d.user_profiles.findOne({ _id: ObjectId("65000000000000000000000" + number) });
     const product = d.product_identities.findOne({ _id: ObjectId("66000000000000000000000" + number) });
     const monitoring = d.monitorings.findOne({ _id: ObjectId("67000000000000000000000" + number) });
-    if (!profile || !product || !monitoring || !d.user_profiles.findOne({ _id: monitoring.owner_id }) || !d.product_identities.findOne({ _id: monitoring.product_id })) throw new Error("fixture inventory or references incomplete");
+    if (!profile || !product || !monitoring || !referencesResolve(monitoring)) throw new Error("fixture inventory or references incomplete");
   }
   const now = new Date(), ownerId = ObjectId(), productId = ObjectId(), monitoringId = ObjectId();
   try {
     d.user_profiles.insertOne({ _id: ownerId, keycloak_subject: "fixture:verify:" + ownerId, name: "Verification", email: "verify@example.com", created_at: now, updated_at: now });
     d.product_identities.insertOne({ _id: productId, title_normalized: "verification", variant: { description: "Standard" }, packaging: { description: "One", unit_count: NumberInt(1) }, created_at: now, updated_at: now });
     d.monitorings.insertOne({ _id: monitoringId, owner_id: ownerId, product_id: productId, active: true, created_at: now, updated_at: now });
-    print("verify: valid writes, optional identifiers, and fixture references OK");
+    const expectError = (label, code, operation) => {
+      try { operation(); } catch (error) {
+        if (error.code !== code) throw new Error(label + ": unexpected error code " + error.code);
+        print("verify: " + label + " rejected with code " + code);
+        return;
+      }
+      throw new Error(label + ": unexpectedly accepted");
+    };
+    const profile = { _id: ObjectId(), keycloak_subject: "fixture:verify:" + ObjectId(), name: "Test", email: "test@example.com", created_at: now, updated_at: now };
+    const product = { _id: ObjectId(), title_normalized: "test", variant: { description: "Standard" }, packaging: { description: "One", unit_count: NumberInt(1) }, created_at: now, updated_at: now };
+    const monitoring = { _id: ObjectId(), owner_id: ownerId, product_id: productId, active: true, created_at: now, updated_at: now };
+    for (const [name, record, missing, wrong] of [
+      ["user_profiles", profile, "name", { created_at: "invalid" }],
+      ["product_identities", product, "variant", { packaging: { description: "One", unit_count: "1" } }],
+      ["monitorings", monitoring, "active", { owner_id: "invalid" }],
+    ]) {
+      const c = d.getCollection(name), absent = { ...record }; delete absent[missing];
+      expectError(name + " missing " + missing, 121, () => c.insertOne(absent));
+      expectError(name + " wrong type", 121, () => c.insertOne({ ...record, ...wrong }));
+      expectError(name + " undeclared field", 121, () => c.insertOne({ ...record, unexpected: true }));
+    }
+    expectError("monitoring nonboolean", 121, () => d.monitorings.insertOne({ ...monitoring, active: "true" }));
+    expectError("invalid update", 121, () => d.monitorings.updateOne({ _id: monitoringId }, { $set: { active: "true" } }));
+    expectError("duplicate subject", 11000, () => d.user_profiles.insertOne({ ...profile, keycloak_subject: "fixture:verify:" + ownerId }));
+    expectError("duplicate inactive pair", 11000, () => d.monitorings.insertOne({ ...monitoring, active: false }));
+    const secondOwner = ObjectId(), secondMonitoring = ObjectId();
+    try {
+      d.user_profiles.insertOne({ ...profile, _id: secondOwner });
+      d.monitorings.insertOne({ ...monitoring, _id: secondMonitoring, owner_id: secondOwner });
+      print("verify: cross-owner pair accepted");
+    } finally { d.monitorings.deleteOne({ _id: secondMonitoring }); d.user_profiles.deleteOne({ _id: secondOwner }); }
+    if (referencesResolve({ owner_id: ObjectId(), product_id: productId })) throw new Error("broken reference was not detected");
+    print("verify: valid writes, optional identifiers, sample references and broken-reference detection OK");
   } finally {
     d.monitorings.deleteOne({ _id: monitoringId });
     d.user_profiles.deleteOne({ _id: ownerId });

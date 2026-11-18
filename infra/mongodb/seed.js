@@ -5,6 +5,7 @@ try {
   load(base + "schemas/user-profile.js");
   load(base + "schemas/product-identity.js");
   load(base + "schemas/monitoring.js");
+  load(base + "fixture-seed.js");
   const d = authenticatedDatabase();
   const now = new Date();
   const id = (value) => ObjectId(value);
@@ -23,35 +24,7 @@ try {
       { _id: id("670000000000000000000002"), owner_id: id("650000000000000000000002"), product_id: id("660000000000000000000001"), active: true, ...dates },
     ],
   };
-  const schemas = { user_profiles: userProfileSchema, product_identities: productIdentitySchema, monitorings: monitoringSchema };
-  const fixed = { user_profiles: ["keycloak_subject"], product_identities: ["brand", "model", "gtin", "variant", "packaging"], monitorings: ["owner_id", "product_id"] };
-  const canonical = (value) => EJSON.stringify(value, { relaxed: false });
-  for (const [name, records] of Object.entries(manifest)) {
-    const c = d.getCollection(name);
-    if (!d.getCollectionInfos({ name }).length) throw new Error(name + ": missing collection; run init");
-    for (const expected of records) {
-      const current = c.findOne({ _id: expected._id });
-      const label = name + "/" + expected._id.toString();
-      if (current) {
-        if (!c.findOne({ _id: expected._id, $jsonSchema: schemas[name] })) throw new Error(label + ": invalid schema");
-        if (current.updated_at < current.created_at) throw new Error(label + ": invalid timestamps");
-        for (const field of fixed[name]) {
-          if (canonical(current[field]) !== canonical(expected[field])) throw new Error(label + ": incompatible " + field);
-        }
-        if (name === "user_profiles" && !/^[^@]+@(?:[a-z0-9-]+\.)*example\.(?:com|org|net)$/i.test(current.email)) throw new Error(label + ": email must use a reserved example domain");
-        if (name === "product_identities" && current.title_normalized !== current.title_normalized.trim().replace(/\s+/g, " ").toLowerCase()) throw new Error(label + ": title is not normalized");
-      }
-      const key = name === "user_profiles" ? { keycloak_subject: expected.keycloak_subject } : name === "monitorings" ? { owner_id: expected.owner_id, product_id: expected.product_id } : null;
-      if (key) {
-        const collision = c.findOne(key);
-        if (collision && !collision._id.equals(expected._id)) throw new Error(label + ": reserved unique key collision");
-      }
-    }
-  }
-  for (const [name, records] of Object.entries(manifest)) {
-    for (const record of records) d.getCollection(name).updateOne({ _id: record._id }, { $setOnInsert: record }, { upsert: true });
-    print("seed: " + name + " fixtures ready");
-  }
+  seedFixtures(d, manifest);
 } catch (error) {
   // Errors generated above contain only collection names, fixture IDs, and field names.
   const message = /^(user_profiles|product_identities|monitorings)[/:]/.test(error.message) ? error.message : "operation failed; fixture insertion may be incomplete and can be retried";

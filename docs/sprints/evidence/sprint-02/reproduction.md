@@ -1,0 +1,13 @@
+# Independent reproduction
+
+**T019 closed by user waiver on 2026-11-18.** The original acceptance condition requires a real team member other than the setup author to run the corrected [quickstart](../../../../specs/001-project-foundation/quickstart.md) steps 1–4 and inspect both application scaffolds from clean checkouts and fresh storage. Phase 4 model verification is recorded in [model.md](model.md). No independent human run has been reported, and SC-001 remains unverified. The user authorized closing T019 based on the partial agent dry run below; this does not change what was actually tested.
+
+Before the run, record accessible immutable revisions of the coordination, backend and frontend repositories, including these Phase 4 changes. The teammate should record their name, date, environment and tool versions, revisions, commands, actual results, retained volume identity, and any corrections and retest outcomes here. Do not include credentials or personal data. Use a new snapshot path and compare after container recreation before initialization or seeding; do not reset existing teammate storage. Record any access or setup failure as observed.
+
+## Preliminary agent dry run — 2026-11-18
+
+A fresh-context agent copied the working tree to `/tmp`, excluding Git metadata, credentials and artifacts. This was an agent dry run, not the independent human reproduction required by T019. The coordination base was `ce153dd37c979c43c5898b520f2b531ef9f3eb99` plus staged changes, not a published immutable revision.
+
+The documented configuration, `up`, `status`, `init`, `seed`, `verify`, rerun snapshot/initialization/seed/comparison and restart snapshot/down/up/comparison passed. Linux 6.19.14, Docker 29.5.3, Compose 5.1.4, MongoDB 7.0.48 and mongosh 2.14.2 were observed. The run did not perform the changed-fixture edits required by quickstart step 3, and did not build the application scaffolds or test remote cloning.
+
+Isolation required changing `scripts/db.sh` in the temporary copy because it fixes the Compose project name and ignores `COMPOSE_PROJECT_NAME`. The first attempt created default-named resources; Docker reported them as newly created, and the agent removed those resources. The subsequent isolated project's container, network and volume were also removed. Local backend `dd99550` and frontend `f016654` differed from the baseline revisions in the repository inventory; those inventory revisions are explicitly baseline rather than final delivery revisions. Host Go 1.26.11 was unavailable, and Node/npm versions differed from the documented pins. `.env.example` still describes database runtime as untested despite the recorded successful runs. These observations should be considered before the human reproduction.
