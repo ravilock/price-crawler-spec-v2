@@ -1,0 +1,12 @@
+# RoboCore access-policy investigation
+
+2026-11-18, researcher Codex (AI assistant). Direct HTTPS GET using curl 8.11.1, no automatic redirect following, no cookies sent. Times below are server Date headers (UTC). The first sandboxed request failed DNS resolution; an authorized network retry returned the result below.
+
+| URL | Time | Result | Observation |
+| --- | --- | --- | --- |
+| https://www.robocore.net/robots.txt | 23:13:48 | 200; no redirect | Wildcard disallows `/admin/`, `/blocks/`, `/carrinho/`; several named bots are disallowed entirely. No crawl-delay or sitemap directive was present. This does not grant permission to collect or reuse content. |
+| https://www.robocore.net/privacidade | 23:14:50 | 200; no redirect | Privacy policy discusses collection/use of information and references terms of service and other usage guidelines. It does not establish permission for automated collection or redistribution. Response cookies are excluded from this evidence. |
+
+A search for site terms found the [store homepage](https://www.robocore.net/) and the privacy policy, but did not identify an applicable automation/reuse terms document. This is a search limitation, not evidence that no terms exist. The privacy page links a category at https://www.robocore.net/placa-arduino; this is a navigation link, not a checked category listing or product discovery result. No redirected domain or source-specific rate limit was assessed. The project minimum is one stream per domain and ten seconds between starts, with stricter limits taking precedence; it is not a source permission.
+
+On 2026-11-18 the project user reported reviewing robots.txt and the privacy policy, judged crawling acceptable, requested a very slow responsible investigation, and supplied the kits category and TriceraBOT product URLs. This is the user's decision for the bounded investigation, not a documented source-owner license or an identified Admin's operational approval. The automation/reuse terms, source-specific limits, sharing permission and redirected domains remain unresolved; retain only minimal factual observations pending a sharing decision. The subsequent two requests and their timing are recorded in the extraction and discovery evidence. No CAPTCHA or block was observed. Follow-up: the project Admin (individual unassigned) should assess applicable terms, retention/sharing and limits before an operational adapter is approved.
