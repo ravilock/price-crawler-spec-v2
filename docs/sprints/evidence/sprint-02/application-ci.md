@@ -1,0 +1,7 @@
+# Application CI evidence
+
+2026-11-19, Codex: backend and frontend workflows are authored in their respective independent checkouts. The backend uses Go 1.26.11 for formatting, vet and scaffold builds. The frontend uses Node 24.11.1 and npm 11.19.1 for locked install, lint and build. Action versions resolve to commits in each repository’s generated workflow lockfile. GitHub retains each job's command output, including failures; no application tests are claimed. OpenAPI validation is deferred until an API contract exists.
+
+Local results: backend formatting, `go vet ./...`, and `go build ./cmd/api ./cmd/worker` passed using Go 1.26.11 and temporary caches. Frontend `npm ci`, `npm run lint`, and `npm run build` passed with the pinned Node/npm versions. The 2026-11-19 install reported zero audit vulnerabilities; npm also reported that ESLint 9.39.2 is unsupported. The earlier 11 high development dependency advisories remain a historical observation in foundation evidence, not a claim that they are still reported now.
+
+On 2026-11-19, after approval, the backend workflow was pushed at `607d705ce614662e93f94d3336ec4ca026a4ca0e` and the frontend workflow at `7afb661a28a585a3fbcec18bb22fb1b08524e348`. No GitHub workflow run has been verified. Record each workflow run URL and actual outcome after execution. Previous published scaffold revisions are listed in [repository inventory](../../../repositories.md); the workflow changes are not part of those revisions.

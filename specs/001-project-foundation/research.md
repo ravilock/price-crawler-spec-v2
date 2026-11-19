@@ -36,7 +36,7 @@ Date: 2026-11-17. Scope: decisions needed to plan the approved increment. Offici
 
 ## 5. Readiness, credentials and recovery
 
-**Decision**: MongoDB healthcheck plus bounded readiness wait; no default host-published port. Use an ignored local root-password file mounted through Compose secrets and official-image `_FILE` configuration. Database shell helpers read the mounted credential without logging it. Root is used only for local administration/verification, not as a proposed application account. Changing a file does not rotate an existing database credential.
+**Decision**: MongoDB healthcheck plus bounded readiness wait; initially no host-published port; the user later added host port 27017 publication. Use an ignored local root-password file mounted through Compose secrets and official-image `_FILE` configuration. Database shell helpers read the mounted credential without logging it. Root is used only for local administration/verification, not as a proposed application account. Changing a file does not rotate an existing database credential.
 
 **Rationale**: Running containers are not necessarily ready; secret files avoid copying credentials into tracked files and ordinary command output. [Compose readiness](https://docs.docker.com/compose/how-tos/startup-order/), [Compose secrets](https://docs.docker.com/compose/how-tos/use-secrets/).
 

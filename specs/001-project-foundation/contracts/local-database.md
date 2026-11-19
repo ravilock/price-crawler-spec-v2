@@ -15,7 +15,7 @@ The current repository owns `compose.yaml`, `.env.example`, `scripts/db.sh` and 
 | `MONGO_DATABASE` | Fixed initial database name `price_crawler`; commands reject accidental alternate targets. |
 | `artifacts/` | Ignored snapshots and raw verification output; retained evidence is curated into the sprint documentation. |
 
-Mount schema/seed/verification scripts read-only into the database container. Shell operations authenticate using a helper reading the mounted secret. Do not place passwords in printed command arguments, logs or committed files. These credentials administer local MongoDB; they are not Keycloak credentials or application users. No host port is published by default. Future application services join the shared Compose network when implemented.
+Mount schema/seed/verification scripts read-only into the database container. Shell operations authenticate using a helper reading the mounted secret. Do not place passwords in printed command arguments, logs or committed files. These credentials administer local MongoDB; they are not Keycloak credentials or application users. The user later added host port 27017 publication on all interfaces; the isolated test harness disables it in its temporary copy. Future application services join the shared Compose network when implemented.
 
 Healthcheck performs an authenticated ping. Up/start waits for readiness with a bounded 120-second deadline, then fails nonzero if unavailable. Container running status alone is not success. Changing bootstrap credentials after initialization does not update the stored account: diagnose credential mismatch without automatically erasing storage.
 

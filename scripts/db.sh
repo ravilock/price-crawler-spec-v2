@@ -11,7 +11,7 @@ failed() { printf 'db: %s\n' "$*" >&2; exit 1; }
 case "$action" in
   up|status|init|seed|verify|stop|start|down) (($# == 0)) || invalid "unexpected arguments for $action" ;;
   snapshot|assert-snapshot) (($# == 1)) || invalid "one snapshot path is required" ;;
-  reset) (($# == 2)) && [[ $1 == --confirm && $2 == price_crawler ]] || invalid 'reset requires --confirm price_crawler' ;;
+  reset) if (($# != 2)) || [[ $1 != --confirm || $2 != price_crawler ]]; then invalid 'reset requires --confirm price_crawler'; fi ;;
   *) invalid 'usage: db.sh {up|status|init|seed|verify|snapshot PATH|assert-snapshot PATH|stop|start|down|reset --confirm price_crawler}' ;;
 esac
 
@@ -19,7 +19,7 @@ esac
 config=$root/.env
 [[ -f $config ]] || config=$root/.env.example
 [[ -r $config ]] || invalid 'missing .env and .env.example configuration'
-image= username=local_admin database=price_crawler
+image='' username=local_admin database=price_crawler
 while IFS= read -r line || [[ -n $line ]]; do
   [[ -z $line || $line =~ ^[[:space:]]*# ]] && continue
   [[ $line =~ ^([A-Za-z_][A-Za-z0-9_]*)=([A-Za-z0-9_./:@+-]+)$ ]] || invalid 'configuration must contain literal KEY=value lines'

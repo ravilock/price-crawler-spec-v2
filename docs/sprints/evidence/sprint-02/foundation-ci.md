@@ -1,0 +1,7 @@
+# Foundation CI evidence
+
+2026-11-19, Codex: `.github/workflows/foundation.yml` defines pull-request and manual validation using Ubuntu 24.04, ShellCheck 0.9.0 verified by SHA-256 and action versions resolved to commits in the generated workflow lockfile. The isolated lifecycle harness runs initialization, validator/index/constraint verification, fixture compatibility, rerun and restart checks without an application checkout or source probes. It generates its own temporary password and removes its own Compose project and volume. The test copy disables host port publication to avoid collisions with a developer's database.
+
+Locally, ShellCheck 0.9.0 passed on all three shell scripts; `bash -n` and invalid reset argument checks passed. The combined lifecycle and fixture harness passed twice using Docker Engine 29.5.3 and the pinned MongoDB image. The second run followed the ShellCheck corrections and retained volume identity `pc-lifecycle-pricecrawlerlifecyclemlocmlic_mongo_data` across recreation before cleaning its temporary volume. Expected missing-secret and stopped-database failures were observed. No credentials were retained in evidence.
+
+The GitHub workflow has not been published or run yet. A local run is not evidence of a passing GitHub Actions run. Review and publish the change, then record the actual run URL, revision and outcome. Test output is uploaded only on failure; scripts use temporary credentials without printing them.

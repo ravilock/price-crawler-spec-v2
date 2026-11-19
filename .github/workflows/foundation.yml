@@ -1,0 +1,33 @@
+name: Foundation validation
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  foundation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Install pinned ShellCheck
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/shellcheck.tar.xz" https://github.com/koalaman/shellcheck/releases/download/v0.9.0/shellcheck-v0.9.0.linux.x86_64.tar.xz
+          echo "700324c6dd0ebea0117591c6cc9d7350d9c7c5c287acbad7630fa17b1d4d9e2f  $RUNNER_TEMP/shellcheck.tar.xz" | sha256sum --check
+          tar -xf "$RUNNER_TEMP/shellcheck.tar.xz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/shellcheck-v0.9.0" >> "$GITHUB_PATH"
+      - name: Check shell scripts
+        run: shellcheck scripts/db.sh tests/integration/db-lifecycle.sh tests/integration/fixture-rerun.sh
+      - name: Run isolated database acceptance
+        shell: bash
+        run: |
+          set -o pipefail
+          bash tests/integration/db-lifecycle.sh 2>&1 | tee "$RUNNER_TEMP/foundation-test.log"
+      - name: Retain test output on failure
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: foundation-failure-output
+          path: ${{ runner.temp }}/foundation-test.log
+          if-no-files-found: ignore
+          retention-days: 7

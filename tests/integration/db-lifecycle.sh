@@ -14,8 +14,13 @@ cleanup() {
 }
 trap cleanup EXIT
 cp -R "$root/infra" "$root/scripts" "$root/compose.yaml" "$root/.env.example" "$tmp/"
+cp -R "$root/tests" "$tmp/"
+# The test never needs a host port; avoid colliding with a developer's database.
+sed -i '/^    ports:$/,+1d' "$tmp/compose.yaml"
 sed -i "s/-p price-crawler-v2/-p $project/" "$tmp/scripts/db.sh"
-export MONGO_IMAGE=$(sed -n 's/^MONGO_IMAGE=//p' "$tmp/.env.example") MONGO_INITDB_ROOT_USERNAME=local_admin
+sed -i "s/-p price-crawler-v2/-p $project/" "$tmp/tests/integration/fixture-rerun.sh"
+MONGO_IMAGE=$(sed -n 's/^MONGO_IMAGE=//p' "$tmp/.env.example")
+export MONGO_IMAGE MONGO_INITDB_ROOT_USERNAME=local_admin
 mkdir -p "$tmp/.secrets" "$tmp/artifacts"
 if bash "$tmp/scripts/db.sh" up; then echo 'missing secret unexpectedly accepted' >&2; exit 1; fi
 umask 077
@@ -29,6 +34,7 @@ db init
 db init
 db seed
 db verify
+bash "$tmp/tests/integration/fixture-rerun.sh"
 docker compose --env-file /dev/null --project-directory "$tmp" -p "$project" -f "$tmp/compose.yaml" exec -T mongodb mongosh --nodb --quiet --eval 'load("/opt/price-crawler/mongodb/bootstrap.js"); const d=authenticatedDatabase(); const sentinel=d.user_profiles.findOne({_id:ObjectId("650000000000000000000099")}); const original={_id:ObjectId("650000000000000000000099"),keycloak_subject:"test:sentinel",name:"Sentinel",email:"sentinel@example.com",created_at:new Date("2024-01-01"),updated_at:new Date("2024-01-01")}; if(EJSON.stringify(sentinel,{relaxed:false})!==EJSON.stringify(original,{relaxed:false})) quit(1); d.user_profiles.updateOne({_id:ObjectId("650000000000000000000001")},{$set:{name:"Changed fixture"}}); d.monitorings.updateOne({_id:ObjectId("670000000000000000000001")},{$set:{active:false}});'
 db snapshot "$tmp/artifacts/rerun.json"
 db init
