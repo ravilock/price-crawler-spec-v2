@@ -1,0 +1,17 @@
+# Creality filament identity cross-check
+
+Researcher: Codex (AI assistant), 2026-11-18. The project user selected a second product to investigate identity. One direct HTTPS GET with curl 8.11.1 of [RoboCore's filament page](https://www.robocore.net/filamentos-impressao-3d-pla/filamento-hyper-pla-rfid-stardust-creality-rosa-estelar) returned HTTP 200 at 23:53:44 UTC, without redirect, CAPTCHA or block. No cookies were sent, redirects followed, or browser rendering used. This was a single RoboCore request, over 21 minutes after the previous product response. HTML and headers were temporary, not retained as fixtures. External pages below were accessed through web search, not by a production collector.
+
+| Attribute | RoboCore observation | Cross-check |
+| --- | --- | --- |
+| Product and brand | Creality Hyper PLA RFID Stardust | [Creality's own store](https://store.creality.com/eu/products/hyper-pla-rfid-stardust) lists this product line and a Stardust Pink option. |
+| Variant | Stardust Pink / Rosa Estelar, PLA, 1.75 mm | [DesignAxis](https://designaxis.co.za/product/creality-hyper-pla-rfid-1kg-stardust-pink/) lists the same color, material and diameter with SKU 3301010570. |
+| Quantity and packaging | One 1 kg net filament spool; package dimensions 21 × 21 × 7 cm and 1.29 kg gross | DesignAxis lists a 1 kg spool. [Techstores](https://www.techstores.gr/en/creality-3d-printer-filament-hyper-pla-rfid-stardust-pink-1-kg-175-mm.html) lists a 1 kg spool but also calls 1290 g net and 1.38 kg gross; [shop-24](https://shop-24.cc/produkt/creality-filament-pla-rfid-stardust-pink-1-75-mm-1-29-kg/) calls the product 1.29 kg. These weight labels conflict and require clarification; do not equate gross weight with net filament. |
+| Manufacturer part number | 3301010570, visibly identified as manufacturer code | DesignAxis lists the same SKU; Techstores labels it model/MPN. |
+| GTIN-13 / EAN | `6977905743216`, in `itemprop="gtin13"` metadata | Techstores labels the same number EAN alongside MPN 3301010570. [Cellshop](https://cellshop.com.py/6136185-filamento-hyper-pla-rfid-3d-creality-1-75mm-1kg-stardust-pink-1) also associates it as barcode with the pink 1 kg, 1.75 mm product. These listings may share upstream catalog data. |
+
+The GTIN-13 check digit passes: the weighted sum of the first 12 digits is 114 and the expected final digit is 6. This proves structural consistency only, not GS1 assignment or product ownership. The manufacturer page corroborates the product family and pink 1 kg option, but the inspected search result did not establish that it publishes this GTIN or MPN for that option. No GS1 lookup, packaging inspection or manufacturer confirmation was performed.
+
+Assessment: this is substantially stronger evidence for the *specific product identity* than a name or metadata alone: multiple independently operated listings associate the same GTIN and/or part number with the same brand, product line, pink variant, 1.75 mm diameter and 1 kg spool. It is not proof of independent data provenance or a guarantee of future matching. The net/gross weight conflict and exact packaging details remain follow-up items. This is research evidence, not an automatic matching rule or production adapter.
+
+The project user selected RoboCore's stated dimensions and weights as working values for this investigation: 1 kg net, 1.29 kg gross, and package 21 × 21 × 7 cm. The other retailer's differing labels remain recorded as a source discrepancy; the decision does not independently verify the physical package.
