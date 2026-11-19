@@ -27,7 +27,7 @@ bash scripts/db.sh seed
 bash scripts/db.sh verify
 ```
 
-The credential is local database administration material, not an application user. Never replace it to rotate an existing database: the stored credential will remain unchanged. The database runs without a published host port. Run `bash scripts/db.sh status` to inspect readiness and versions.
+The credential is local database administration material, not an application user. Never replace it to rotate an existing database: the stored credential will remain unchanged. Compose publishes MongoDB on host port 27017 on all host interfaces. Access requires the local database credentials; use a host firewall or restrict the Compose binding if access from other machines is not intended. Run `bash scripts/db.sh status` to inspect readiness and versions.
 
 ## Rerun and restart
 

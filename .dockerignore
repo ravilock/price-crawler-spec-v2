@@ -1,0 +1,10 @@
+.git/
+services/
+node_modules/
+Dockerfile*
+.dockerignore
+*.log*
+.env*
+.secrets/
+artifacts/
+coverage/
