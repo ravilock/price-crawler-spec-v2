@@ -30,6 +30,8 @@ For multiple explicitly granted roles, apply only the capabilities granted by th
 
 Monitoring response fields are `id`, `productId`, `active`, `createdAt` and `updatedAt`. Product selection and monitoring lists cover the small demonstration dataset without paging. Browser code can resolve product labels from the selector. Authenticate and authorize first. Provision the profile idempotently on the first authorized application request, including direct access to an entrepreneur route.
 
+A valid first create request can provision the profile and then create the monitoring. If the requested product does not exist, return `404`. If a dependency outage prevents profile provisioning, return `503` before writing any monitoring.
+
 ## Errors and readiness
 
 - `400` for invalid IDs, missing fields, malformed JSON, incorrect types or other request fields. Owner and role fields are never accepted.

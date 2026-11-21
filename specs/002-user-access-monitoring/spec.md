@@ -53,7 +53,9 @@ An entrepreneur tracks an existing canonical product, sees their own monitorings
 2. **Given** a monitoring, **When** its owner changes activation, **Then** the new state persists and is visible after reopening the application.
 3. **Given** an existing monitoring, **When** its owner deletes it, **Then** it is absent from their active records and its product and other owners' records remain available.
 4. **Given** an existing owner/product pair, including an inactive monitoring, **When** the same owner tries to create it again, **Then** no duplicate is created; another entrepreneur may monitor the same product.
-5. **Given** a missing product or profile, **When** creation is attempted, **Then** the operation fails without leaving an invalid monitoring.
+5. **Given** an authenticated entrepreneur's first application request and an existing product, **When** they submit a valid create request, **Then** the application provisions one profile and creates the monitoring for that profile.
+6. **Given** a valid product ID with no matching canonical product, **When** an entrepreneur submits a create request, **Then** the application reports that the product was not found and creates no monitoring.
+7. **Given** a dependency outage prevents first-access profile provisioning, **When** an authenticated entrepreneur submits a create request, **Then** the application reports a temporary outage and creates no monitoring.
 
 ### User Story 4 - Demonstrate the connected local system (Priority: P2)
 
@@ -74,7 +76,7 @@ A team member follows the project instructions to start the local application an
 - Duplicate or invalid registration details are rejected by the identity service without creating a second local profile; credentials and sensitive details are not exposed in errors.
 - Concurrent attempts to create the same owner/product monitoring yield at most one record, including when the existing record is inactive.
 - A user cannot select another owner or gain permissions by changing client-supplied data; roles and identity are verified for protected operations.
-- Missing or deleted references and unavailable dependencies cause a clear failure without partial successful results; retry must not create duplicate profiles or monitorings.
+- Missing or deleted product references and unavailable dependencies cause a clear failure. Retry must not create duplicate profiles or monitorings.
 - Deletion preserves the shared product and price history; future associated rules terminate, issued notifications and audit remain identifiable, and recreation starts with a new monitoring and new rule/evaluation state.
 
 ## Requirements *(mandatory)*
@@ -86,7 +88,7 @@ A team member follows the project instructions to start the local application an
 - **FR-003**: On first authenticated access the system MUST create a local profile associated uniquely with the identity subject, containing the approved name and email; later access MUST reuse that profile. The application MUST NOT store passwords.
 - **FR-004**: Only an administrator may promote roles through the identity administration console; the application MUST NOT provide self-promotion. Visitor is an unauthenticated access condition, not an account role.
 - **FR-005**: The system MUST validate identity credentials for protected operations, including authenticity, issuer, intended recipient and expiration, and enforce effective roles and ownership on the server for every protected operation.
-- **FR-006**: Consumers have public consultation access but no personal monitoring privileges; entrepreneurs may manage their own monitorings. Manager and administrator operational roles MUST NOT imply access to another person's private monitoring data. Privileged catalog/source capabilities remain governed by the approved project specification.
+- **FR-006**: Authenticated users with a project role may read their own profile. The Sprint 3 product selector and monitoring operations require the entrepreneur role, and monitorings are private to their owner. Consumer, manager and administrator roles alone grant no monitoring access. Public catalog consultation remains an MVP entitlement delivered in Sprint 4. Privileged catalog and source capabilities remain governed by the approved project specification.
 - **FR-007**: An entrepreneur MUST be able through the application interface and service to create a monitoring for an existing canonical product, list and inspect their own records, change activation and delete their own monitoring, with each change persisted.
 - **FR-008**: Each monitoring MUST have one existing owner and one existing canonical product. The system MUST enforce one monitoring per owner/product pair regardless of activation, while allowing different owners to monitor the same product.
 - **FR-009**: The owner MUST be derived from the authenticated identity, and attempts to read or modify another owner's monitoring MUST be denied without revealing its contents or changing it.
@@ -107,7 +109,7 @@ A team member follows the project instructions to start the local application an
 ### Measurable Outcomes
 
 - **SC-001**: A new user can complete registration and first sign-in in under 5 minutes with valid details, and repeat sign-in yields exactly one local profile.
-- **SC-002**: In a recorded role and ownership matrix, all tested allowed operations succeed and all tested visitor, consumer, invalid-credential and cross-owner attempts are denied; no unauthorized record changes occur.
+- **SC-002**: In a recorded matrix, each project role can read its own profile with valid credentials. Visitors and requests with invalid credentials are denied all protected operations. Consumer, manager and administrator roles alone are denied selector and monitoring operations. Entrepreneurs can use the selector and manage their own records. Cross-owner attempts reveal no private data and cause no unauthorized changes.
 - **SC-003**: An entrepreneur completes all four monitoring operations through the application, including both activation states; a second owner can track the same product, while duplicate owner/product creation is rejected in every tested attempt.
 - **SC-004**: One profile and one changed monitoring are retrieved unchanged after a normal stop and restart without reseeding; a deleted monitoring remains absent and its shared product remains available.
 - **SC-005**: A team member can follow the documented local setup and demonstrate a real connected registration and monitoring flow without undocumented steps; record the actual result and any corrections.
@@ -120,4 +122,5 @@ A team member follows the project instructions to start the local application an
 - Keycloak owns registration, login, password recovery, role assignment and credentials; the application links identity to its local profile. Password recovery is an existing identity-provider responsibility, not a new application-managed flow in this sprint.
 - Minimal canonical product data may be prepared by the operation for demonstration. Entrepreneurs do not create canonical products or store URLs. Full catalog management, collection, alert rules, notifications, dashboards and reports are outside this sprint unless needed as existing dependencies; no crawler or public catalog completion is implied.
 - The approved separate backend and frontend repositories, shared coordination setup, approved stack and local Compose execution remain binding. Exact implementation and identity-provider configuration belong to planning. Reproducible demonstration accounts must not expose committed secrets.
+- Shared runtime and test tooling uses capability-based names so later increments can extend the same configuration, scripts and suites. Feature specifications and their evidence carry the milestone labels.
 - Academic and product delivery require actual implementation and evidence after this specification; authoring this document alone is not Sprint 3 acceptance.

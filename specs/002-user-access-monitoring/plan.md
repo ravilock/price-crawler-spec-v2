@@ -13,7 +13,7 @@ Connect the real application to the initialized Sprint 2 MongoDB database. Use K
 | Languages and platform | Existing Go 1.26.11 backend and React/Vite/TypeScript frontend on Node 24.11.1 with npm 11.19.1. Modern browsers, GNU Make, Docker Engine and Docker Compose. |
 | Dependencies | Echo, official MongoDB Go driver, Keycloak, a maintained Go JWT verifier, Keycloak browser adapter, Swaggo and an OpenAPI validator. Pin resolved dependencies, tool versions and service images during implementation and verify them in the local deployment and CI. |
 | Storage | Existing MongoDB 7.0.48 service, data volume, validators and indexes. Keycloak uses a separate persistent PostgreSQL service. The API uses a database account limited to the application collections and operations it needs. |
-| Tests | Go unit and container integration tests, browser flow validation, frontend lint and build, generated OpenAPI validation with contract drift checks, and retained Sprint 2 database regression checks. |
+| Tests | Go unit tests and a Go HTTP integration suite against a running API, Keycloak and MongoDB. Use manual browser acceptance for hosted registration, console promotion and frontend CRUD. Retain frontend lint and build, generated OpenAPI validation with contract drift checks, and Sprint 2 database regression checks. |
 | Performance and scale | One local academic workspace with small demonstration data. Use bounded dependency calls and indexed ownership queries. Demonstrate registration and first sign-in in under five minutes per SC-001. |
 | Scope | Deliver initial role controls, local profiles and one end-to-end CRUD. Prepare canonical products through the existing initialization and operational fixture process. The catalog and comparison module starts with Sprint 4 acceptance, while collection, notifications and the parallel-processing experiment remain later milestones. |
 
@@ -41,11 +41,11 @@ Connect the real application to the initialized Sprint 2 MongoDB database. Use K
 
 | Repository | Existing entry points and planned work |
 | --- | --- |
-| Coordination | Rename and extend `compose.yaml` into the sole tracked `docker-compose.yaml`. Keep the Sprint 2 MongoDB service, named volume and initialization logic under `infra/mongodb/`. Add the root `Makefile`, realm configuration under `infra/keycloak/` and cross-repository tests under `tests/integration/`. Reconcile active CI, database helpers, setup instructions and the README with the new entry points. |
+| Coordination | Rename and extend `compose.yaml` into the sole tracked `docker-compose.yaml`. Keep the Sprint 2 MongoDB service, named volume and initialization logic under `infra/mongodb/`. Add the root `Makefile`, realm configuration under `infra/keycloak/` and shared integration orchestration in `tests/integration/stack-lifecycle.sh`. Reconcile active CI, database helpers, setup instructions and the README with the new entry points. |
 | Backend | Extend `cmd/api/`. Add identity verification, profile provisioning, monitoring behavior, MongoDB adapters and HTTP handlers under `internal/`. Keep a single Go module with the worker entry point. Generate and validate the Swaggo contract in backend CI. |
 | Frontend | Extend `src/` and its build with Keycloak sign-in and the monitoring list, detail and form. The frontend image serves the single application and proxies `/api` to the API service. Keep frontend component checks in the frontend repository. |
 
-The two independently versioned service repositories remain under ignored `services/` checkouts for local Compose builds. Record all three exact revisions and actual repository links in the Sprint 3 report.
+The two independently versioned service repositories remain under ignored `services/` checkouts for local Compose builds. Record all three exact revisions and actual repository links in this feature’s `delivery-evidence.md`.
 
 ## Local Command Contract
 
@@ -60,13 +60,31 @@ Run these targets from the coordination checkout. Make invokes the single Compos
 | `make seed-db` | Load the existing canonical product and database fixtures using the Sprint 2 seed rules. |
 | `make verify-db` | Verify authenticated connectivity, initialized schema and indexes, and expected database fixture and constraint checks. |
 | `make test` | Run component unit tests, lint and frontend build checks, and validate the generated API contract and drift without starting the integrated stack. |
-| `make test-integration` | Run the Sprint 2 database regression and Sprint 3 container integration suites in an isolated Compose project with separate data and test ports. Use the shared manifest and limit cleanup to test resources. |
+| `make test-integration` | Run the Sprint 2 database regression and the Go API integration suite from the host against ready API, Keycloak and MongoDB services in isolated Compose test projects. Use the shared manifest, separate loopback ports and data, and test-only cleanup. The Go suite signs in through Keycloak's hosted flow with PKCE and requires no frontend container. See the runner contract below. |
 | `make run-api` | Start the API, MongoDB, Keycloak and its PostgreSQL dependency. Wait for readiness. Use an initialized application database and prepared local secrets. |
 | `make run-frontend` | Start the frontend and its API and identity dependencies. Wait for readiness and report the local browser URL. |
 | `make run-all` | Start and wait for the complete Sprint 3 stack through the shared manifest. Use existing initialized storage on every restart. |
 | `make stop-all` | Stop Sprint 3 services while retaining the MongoDB and identity volumes. Use with `make run-all` for persistence verification. |
 
 Keep database-only targets and their CI checks usable without application checkouts or application credentials. Compose parses the shared manifest even when starting a single service, so validate app-only inputs at the application entry points. The application targets report missing configuration or initialization. Start targets never seed or reset storage. Scope any retained MongoDB maintenance helper to MongoDB resources so it cannot remove identity storage.
+
+### Go integration runner
+
+Run `go test -count=1 -tags=integration ./tests/integration` from the backend checkout on the host. The shared `tests/integration/stack-lifecycle.sh` helper uses a unique Compose project named `price-crawler-integration-<run-id>` and configures distinct loopback ports for the isolated API, Keycloak and MongoDB before startup. Use the Keycloak loopback URL to set the realm's canonical issuer before importing it. The API validates that exact issuer and retrieves signing keys through the configured internal Keycloak endpoint. Keep the SPA callback registered in the isolated realm so the Go client can stop at the callback without loading it.
+
+Use capability-based names for shared settings, scripts, Compose resources, fixtures and test suites. Later increments extend the same suite, helper and `INTEGRATION_TEST_` contract. Keep milestone labels in the spec artifacts, including delivery evidence.
+
+After the services are ready, the helper passes configuration only to the Go test process:
+
+| Setting | Value |
+| --- | --- |
+| `INTEGRATION_TEST_API_URL` | Host URL for the isolated API, without the `/api/v1` path. |
+| `INTEGRATION_TEST_KEYCLOAK_ISSUER` | Exact host-reachable issuer for the isolated realm, including its realm path. |
+| `INTEGRATION_TEST_MONGO_URI` | Authenticated URI for assertions against the isolated application database. Use it only for reads from the Go suite. |
+| `INTEGRATION_TEST_OIDC_CLIENT_ID`, `INTEGRATION_TEST_OIDC_REDIRECT_URI` | Client and exact SPA callback registered in the isolated realm. |
+| `INTEGRATION_TEST_KEYCLOAK_ADMIN_FILE` | Path to a temporary owner-only file containing isolated Keycloak admin credentials for fixture setup. |
+
+Fail the test run if required settings are absent, a port cannot bind or readiness fails. Never default to a developer stack. Keep credentials and authenticated URIs out of command arguments and logs. Remove temporary fixture credentials with the isolated stack's cleanup.
 
 ## Requirements Traceability
 
@@ -84,6 +102,6 @@ The general `requisitos.md` deliverables for UI, backend, API, persistence, busi
 ## Delivery Sequence
 
 1. Verify the three checkouts and Sprint 2 storage. Consolidate Compose and add the Make targets. Preserve the MongoDB project and volume while adding identity persistence, realm bootstrap and API readiness. Provision the restricted MongoDB account as part of `make init-db` using administrator credentials. Give the API account profile read and insert, product read, and monitoring read and write permissions. Use lookup, insert and duplicate-subject recovery for profile provisioning. Update the existing database harness and CI references to the new manifest and verify the old data and database-only workflow.
-2. Configure Keycloak registration and role mappings. Add server token verification and idempotent first-access profile creation. Connect and verify the browser sign-in flow.
+2. Complete the realm configuration in the foundation before the first application startup checkpoint. Import it on fresh identity storage with hosted registration, the SPA and API clients, the API audience, four roles and the default consumer grant. Retain accounts and assignments on restart. Report missing required configuration in existing realms and document corrections through the Keycloak console. Then implement token verification and first-access profile provisioning. Complete the timed browser registration and profile reuse checkpoint before US2.
 3. Implement owner-scoped CRUD, the minimal product selector and role-aware navigation. Generate the REST contract and check the browser and service behavior against it.
 4. Exercise the complete role, ownership and persistence matrix on the running stack. Record findings, fixes, retests and limitations in the Sprint 3 report. Each mandatory obligation requires passing evidence for Sprint 3 acceptance.
