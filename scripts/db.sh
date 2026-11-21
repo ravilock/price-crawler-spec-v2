@@ -37,7 +37,7 @@ export MONGO_IMAGE=$image MONGO_INITDB_ROOT_USERNAME=$username
 
 command -v docker >/dev/null 2>&1 || invalid 'Docker Compose is required'
 docker compose version >/dev/null 2>&1 || invalid 'Docker Compose is required'
-compose=(docker compose --env-file /dev/null --project-directory "$root" -p price-crawler-v2 -f "$root/compose.yaml")
+compose=(docker compose --env-file /dev/null --project-directory "$root" -p price-crawler-v2 -f "$root/docker-compose.yaml")
 
 require_secret() {
   [[ -s $root/.secrets/mongo-root-password && -r $root/.secrets/mongo-root-password ]] || invalid 'create a nonempty readable .secrets/mongo-root-password first'

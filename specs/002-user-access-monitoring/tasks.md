@@ -12,10 +12,10 @@ description: "Implementation tasks for Sprint 3 User Access and Monitoring"
 
 ## Phase 1: Setup
 
-- [ ] T001 Verify the three checkouts and Go, Node, npm, Make and Compose prerequisites against `docs/repositories.md` and `.tool-versions`. Capture a sanitized Sprint 2 data witness for later comparison before changing the manifest.
-- [ ] T002 [P] Pin backend dependencies for Echo, MongoDB, JWT verification and contract generation in `services/price-crawler-v2-backend/go.mod` and `services/price-crawler-v2-backend/go.sum`.
-- [ ] T003 [P] Pin the Keycloak browser adapter and preserve locked install in `services/price-crawler-v2-frontend/package.json` and `services/price-crawler-v2-frontend/package-lock.json`.
-- [ ] T004 Rename `compose.yaml` to the sole `docker-compose.yaml`. Retain project `price-crawler-v2`, service `mongodb`, volume key `mongo_data`, MongoDB image, existing admin credential file and MongoDB mount.
+- [X] T001 Verify the three checkouts and Go, Node, npm, Make and Compose prerequisites against `docs/repositories.md` and `.tool-versions`. Capture a sanitized Sprint 2 data witness for later comparison before changing the manifest.
+- [X] T002 [P] Pin backend dependencies for Echo, MongoDB, JWT verification and contract generation in `services/price-crawler-v2-backend/go.mod` and `services/price-crawler-v2-backend/go.sum`.
+- [X] T003 [P] Pin the Keycloak browser adapter and preserve locked install in `services/price-crawler-v2-frontend/package.json` and `services/price-crawler-v2-frontend/package-lock.json`.
+- [X] T004 Rename `compose.yaml` to the sole `docker-compose.yaml`. Retain project `price-crawler-v2`, service `mongodb`, volume key `mongo_data`, MongoDB image, existing admin credential file and MongoDB mount.
 
 ## Phase 2: Foundational Prerequisites
 
