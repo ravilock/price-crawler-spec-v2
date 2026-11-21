@@ -1,0 +1,69 @@
+{
+  "realm": "price-crawler",
+  "displayName": "Price Crawler",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "defaultSignatureAlgorithm": "RS256",
+  "defaultRole": { "name": "default-roles-price-crawler", "composite": true },
+  "roles": {
+    "realm": [
+      {
+        "name": "default-roles-price-crawler",
+        "composite": true,
+        "composites": { "client": { "price-crawler-api": ["end_user"] } }
+      }
+    ],
+    "client": {
+      "price-crawler-api": [
+        { "name": "end_user" },
+        { "name": "entrepreneur" },
+        { "name": "manager" },
+        { "name": "admin" }
+      ]
+    }
+  },
+  "clients": [
+    {
+      "clientId": "price-crawler-spa",
+      "protocol": "openid-connect",
+      "enabled": true,
+      "publicClient": true,
+      "fullScopeAllowed": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["${FRONTEND_ORIGIN}/"],
+      "webOrigins": ["${FRONTEND_ORIGIN}"],
+      "attributes": { "pkce.code.challenge.method": "S256" },
+      "defaultClientScopes": ["basic", "profile", "email", "roles"],
+      "protocolMappers": [
+        {
+          "name": "Price Crawler API audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "price-crawler-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "price-crawler-api",
+      "protocol": "openid-connect",
+      "enabled": true,
+      "bearerOnly": true,
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false
+    }
+  ]
+}

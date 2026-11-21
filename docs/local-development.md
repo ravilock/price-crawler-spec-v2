@@ -45,22 +45,45 @@ bash scripts/db.sh assert-snapshot artifacts/before-restart.json
 bash scripts/db.sh verify
 ```
 
-`down` retains the volume; `stop` and `start` retain the container and volume. Do not seed or initialize between restart and comparison. If comparison fails, investigate without resetting data. The separate destructive `bash scripts/db.sh reset --confirm price_crawler` removes the local volume and all its data; use only when deliberately discarding it. The isolated acceptance harness `bash tests/integration/db-lifecycle.sh` uses a separate temporary Compose project, disables host port publishing in its temporary copy, runs the fixture compatibility suite, and removes only its own volume.
+`down` removes the MongoDB container and retains its volume. `stop` and `start` retain both. Compare snapshots before seeding or initializing again. If comparison fails, investigate before proceeding. The separate destructive `bash scripts/db.sh reset --confirm price_crawler` removes the selected project's MongoDB volume and its data. `make test-db` uses a temporary Compose project, an automatically assigned loopback port, and its own volume. It runs the fixture compatibility suite and cleans up its project.
 
 ## Application checkouts
 
-Acquire the two independent repositories using their actual origins in [repositories.md](repositories.md); inspect an existing checkout before cloning. The local `services/` directory is ignored by this coordination repository. Use the recorded revisions for published scaffolds; later workflow changes remain local until reviewed and published.
+Acquire the two independent repositories using their origins in [repositories.md](repositories.md). The local `services/` directory is ignored by the coordination repository. Keep existing independent checkouts and set `BACKEND_DIR` and `FRONTEND_DIR` in `.env` if they use other paths. The defaults are:
 
 ```sh
-git clone git@github.com:ravilock/price-crawler-v2-backend.git services/price-crawler-v2-backend
-git clone git@github.com:ravilock/price-crawler-v2-frontend.git services/price-crawler-v2-frontend
-cd services/price-crawler-v2-backend
-go build ./cmd/api ./cmd/worker
-go vet ./...
-cd ../price-crawler-v2-frontend
-npm ci
-npm run build
-npm run lint
+git clone git@github.com:ravilock/price-crawler-v2-backend.git services/backend
+git clone git@github.com:ravilock/price-crawler-v2-frontend.git services/frontend
 ```
 
-See each checkout's README for Docker builds. The researched TypeScript 7.0.2 baseline conflicts with the available `typescript-eslint` peer dependency; the scaffold selects TypeScript 6.0.3 with typescript-eslint 8.73.0 instead. Runtime/build evidence and outstanding limitations are recorded in [foundation evidence](sprints/evidence/sprint-02/foundation.md). Full negative database verification passed as recorded in [model evidence](sprints/evidence/sprint-02/model.md); this foundation does not claim authenticated CRUD or complete sprint acceptance.
+The frontend uses TypeScript 6.0.3 with typescript-eslint 8.73.0. The researched TypeScript 7.0.2 version conflicts with the available typescript-eslint peer dependency. See the [Sprint 2 foundation evidence](sprints/evidence/sprint-02/foundation.md) and [model evidence](sprints/evidence/sprint-02/model.md) for earlier runtime and database checks.
+
+## Start the local foundation
+
+With the pinned Go, Node, and npm versions selected, install GNU Make, Docker Engine with Compose, Bash, OpenSSL, and Python 3. Run from the coordination checkout:
+
+```sh
+make setup
+make build
+make run-db
+make init-db
+make seed-db
+make verify-db
+make run-all
+```
+
+`make setup` prepares missing local files and installs dependencies and CLI tools. It preserves existing password files, and it requires the original credentials when storage already exists. `make init-db` uses the MongoDB administrator credential to apply the existing schema and provision a restricted application account when `.secrets/mongo-app-password` is present. For an existing database with a recorded witness, run `bash scripts/db.sh assert-snapshot artifacts/sprint-02-before-compose-rename.json` after `make run-db` and before seeding.
+
+Use `make run-api` to start the API and its dependencies, then `make run-frontend` for the browser. The default frontend, Keycloak, and API URLs are `http://127.0.0.1:8080`, `http://127.0.0.1:8081`, and `http://127.0.0.1:8082`. The API readiness endpoint is `/readyz`. `make stop-all` stops the stack and retains the MongoDB and identity data. Use `COMPOSE_PROJECT_NAME` and the host port settings in `.env` to select a separate workspace and bindings.
+
+## Keycloak administration and existing realms
+
+Open `http://127.0.0.1:8081/admin/` and sign into the `master` realm with `KEYCLOAK_ADMIN_USERNAME` and the password stored in `.secrets/keycloak-admin-password`. This account has console authority. The application client role `admin` grants only application permissions. Use a console administrator to assign roles under **Users → Role mapping → Assign role → Filter by clients → price-crawler-api**.
+
+On fresh identity storage Keycloak imports `infra/keycloak/price-crawler-realm.json`. The startup check reads the existing realm settings and reports any differences before the API or frontend starts. Use the `price-crawler` realm in the admin console to correct the reported settings:
+
+- Under **Realm settings**, enable user registration, use email as username, disallow duplicate emails, and select RS256. Require first name, last name, and email for users under **User profile**.
+- Under **Clients**, configure `price-crawler-spa` as a public client with standard flow and S256 PKCE. Disable implicit flow, direct access grants, and service accounts. Set the exact frontend origin and its `/` callback as the web origin and redirect URI. Keep `basic`, `profile`, `email`, and `roles` as default scopes with their access-token mappers. The `basic` scope supplies the stable `sub` claim. Add an Audience mapper to the SPA's dedicated scope with `price-crawler-api` as the included client audience and access-token inclusion enabled.
+- For `price-crawler-api`, grant no login flows or service account and keep the client bearer-only. Define `end_user`, `entrepreneur`, `manager`, and `admin` as client roles. Under **Realm roles**, assign only `end_user` from the API client to `default-roles-price-crawler`. Review **Groups → Default groups** for any default assignments that could add roles.
+
+Use `make check-realm` to verify a correction. Existing accounts and individual role assignments stay in PostgreSQL across restarts.

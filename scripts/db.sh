@@ -19,7 +19,7 @@ esac
 config=$root/.env
 [[ -f $config ]] || config=$root/.env.example
 [[ -r $config ]] || invalid 'missing .env and .env.example configuration'
-image='' username=local_admin database=price_crawler
+image='' username=local_admin database=price_crawler app_username=price_crawler_app project=price-crawler-v2
 while IFS= read -r line || [[ -n $line ]]; do
   [[ -z $line || $line =~ ^[[:space:]]*# ]] && continue
   [[ $line =~ ^([A-Za-z_][A-Za-z0-9_]*)=([A-Za-z0-9_./:@+-]+)$ ]] || invalid 'configuration must contain literal KEY=value lines'
@@ -28,16 +28,25 @@ while IFS= read -r line || [[ -n $line ]]; do
     MONGO_IMAGE) image=$value ;;
     MONGO_INITDB_ROOT_USERNAME) username=$value ;;
     MONGO_DATABASE) database=$value ;;
+    MONGO_APP_USERNAME) app_username=$value ;;
+    COMPOSE_PROJECT_NAME) project=$value ;;
   esac
 done < "$config"
+image=${MONGO_IMAGE:-$image}
+username=${MONGO_INITDB_ROOT_USERNAME:-$username}
 [[ $image =~ ^mongo:7\.0\.[0-9]+@sha256:[0-9a-f]{64}$ ]] || invalid 'MONGO_IMAGE must specify an exact MongoDB 7.0 image and digest'
 [[ $database == price_crawler ]] || invalid 'MONGO_DATABASE must be price_crawler'
 [[ $username =~ ^[A-Za-z0-9_.-]+$ ]] || invalid 'invalid MongoDB username'
 export MONGO_IMAGE=$image MONGO_INITDB_ROOT_USERNAME=$username
+app_username=${MONGO_APP_USERNAME:-$app_username}
+project=${COMPOSE_PROJECT_NAME:-$project}
+[[ $project =~ ^[a-z0-9][a-z0-9_-]*$ ]] || invalid 'invalid COMPOSE_PROJECT_NAME'
 
 command -v docker >/dev/null 2>&1 || invalid 'Docker Compose is required'
 docker compose version >/dev/null 2>&1 || invalid 'Docker Compose is required'
-compose=(docker compose --env-file /dev/null --project-directory "$root" -p price-crawler-v2 -f "$root/docker-compose.yaml")
+compose=(docker compose --env-file "$root/.env.example")
+[[ ! -f $root/.env ]] || compose+=(--env-file "$root/.env")
+compose+=(--project-directory "$root" -p "$project" -f "$root/docker-compose.yaml")
 
 require_secret() {
   [[ -s $root/.secrets/mongo-root-password && -r $root/.secrets/mongo-root-password ]] || invalid 'create a nonempty readable .secrets/mongo-root-password first'
@@ -78,6 +87,14 @@ case $action in
     require_secret
     wait_ready
     "${compose[@]}" exec -T mongodb mongosh --nodb --quiet --file /opt/price-crawler/mongodb/init.js || failed 'initialization failed; existing data was not removed'
+    app_secret=$root/.secrets/mongo-app-password
+    if [[ -e $app_secret || -L $app_secret ]]; then
+      [[ $app_username =~ ^[A-Za-z0-9_.-]+$ && $app_username != "$username" ]] || invalid 'choose a distinct MongoDB application username'
+      [[ -f $app_secret && -s $app_secret && -r $app_secret ]] || invalid 'MongoDB application password file must be nonempty and readable'
+      "${compose[@]}" exec -T -e "MONGO_APP_USERNAME=$app_username" mongodb mongosh --nodb --quiet --file /opt/price-crawler/mongodb/init-app-user.js < "$app_secret" || failed 'MongoDB application-account provisioning failed'
+    else
+      printf 'db: application-account provisioning skipped (database-only mode)\n'
+    fi
     ;;
   seed|verify)
     require_secret
@@ -105,7 +122,16 @@ case $action in
     fi
     ;;
   stop) "${compose[@]}" stop mongodb || failed 'could not stop MongoDB' ;;
-  down) "${compose[@]}" down || failed 'could not remove MongoDB container and network' ;;
-  reset) "${compose[@]}" down --volumes || failed 'could not remove MongoDB volume' ;;
+  down|reset)
+    "${compose[@]}" stop mongodb || failed 'could not stop MongoDB container'
+    "${compose[@]}" rm --force mongodb || failed 'could not remove MongoDB container'
+    if [[ $action == reset ]]; then
+      volume=${project}_mongo_data
+      existing=$(docker volume ls --filter "name=^${volume}$" --format '{{.Name}}') || failed 'could not inspect MongoDB volume'
+      if [[ $existing == "$volume" ]]; then
+        docker volume rm "$volume" || failed 'could not remove MongoDB volume'
+      fi
+    fi
+    ;;
 esac
 printf 'db: %s completed\n' "$action"

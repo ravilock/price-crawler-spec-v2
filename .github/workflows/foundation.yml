@@ -18,12 +18,12 @@ jobs:
           tar -xf "$RUNNER_TEMP/shellcheck.tar.xz" -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/shellcheck-v0.9.0" >> "$GITHUB_PATH"
       - name: Check shell scripts
-        run: shellcheck scripts/db.sh tests/integration/db-lifecycle.sh tests/integration/fixture-rerun.sh
+        run: shellcheck scripts/db.sh scripts/setup-local.sh tests/integration/db-lifecycle.sh tests/integration/fixture-rerun.sh
       - name: Run isolated database acceptance
         shell: bash
         run: |
           set -o pipefail
-          bash tests/integration/db-lifecycle.sh 2>&1 | tee "$RUNNER_TEMP/foundation-test.log"
+          make test-db 2>&1 | tee "$RUNNER_TEMP/foundation-test.log"
       - name: Retain test output on failure
         if: failure()
         uses: actions/upload-artifact@v7.0.2

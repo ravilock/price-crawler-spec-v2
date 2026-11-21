@@ -1,0 +1,57 @@
+.PHONY: setup build run-db init-db seed-db verify-db run-api run-frontend run-all stop-all test-db check-realm
+
+compose = docker compose --env-file .env.example $(if $(wildcard .env),--env-file .env) -f docker-compose.yaml
+setup_local = bash scripts/setup-local.sh
+db = bash scripts/db.sh
+tools_dir = $(CURDIR)/artifacts/bin
+golangci_version = v2.15.0
+swagger_version = v0.36.8
+
+setup:
+	$(setup_local) prepare
+	dir=$$($(setup_local) path api) && cd "$$dir" && go mod download && go tool swag --version
+	dir=$$($(setup_local) path frontend) && cd "$$dir" && npm ci
+	GOBIN="$(tools_dir)" go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(golangci_version)
+	GOBIN="$(tools_dir)" go install github.com/go-swagger/go-swagger/cmd/swagger@$(swagger_version)
+	$(compose) pull mongodb identity-db keycloak
+	@set -e; for service in api frontend; do \
+		dir=$$($(setup_local) path "$$service"); \
+		for image in $$(awk '$$1 == "FROM" && $$2 != "scratch" {print $$2}' "$$dir/Dockerfile"); do docker pull "$$image"; done; \
+	done
+
+build:
+	$(compose) build api frontend
+
+run-db:
+	$(db) up
+
+init-db:
+	$(db) init
+
+seed-db:
+	$(db) seed
+
+verify-db:
+	$(db) verify
+
+check-realm:
+	@set -e; config=$$($(compose) config --format json); printf '%s\n' "$$config" | python3 scripts/check-local-realm.py
+
+run-api:
+	$(setup_local) check api
+	$(compose) up -d --wait --wait-timeout 300 keycloak
+	$(MAKE) check-realm
+	$(compose) up -d --wait --wait-timeout 120 api || { echo 'API startup failed. Check service logs and make sure make init-db completed.' >&2; exit 1; }
+
+run-frontend run-all:
+	$(setup_local) check frontend
+	$(compose) up -d --wait --wait-timeout 300 keycloak
+	$(MAKE) check-realm
+	$(compose) up -d --wait --wait-timeout 120 frontend || { echo 'Application startup failed. Check service logs and make sure make init-db completed.' >&2; exit 1; }
+	@binding=$$($(compose) port frontend 80) && printf 'Frontend available at http://%s\n' "$$binding"
+
+stop-all:
+	$(compose) stop
+
+test-db:
+	bash tests/integration/db-lifecycle.sh
