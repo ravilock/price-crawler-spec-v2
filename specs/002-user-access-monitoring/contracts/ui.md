@@ -1,0 +1,7 @@
+# Sprint 3 Browser Flow Contract
+
+The single frontend exposes a public entry surface with sign-in and registration links. Both open hosted Keycloak screens. After successful authentication, load the persisted profile and token-derived roles through `/api/v1/me`. Keep tokens in memory and refresh through the identity adapter. On expiry or failed refresh, clear local session state and offer sign-in. On a failed profile load, show a retryable error and keep private views unavailable.
+
+Entrepreneurs see a monitoring list and a create action. The form selects a persisted canonical product by its identifying label. List and detail show activation and provide explicit activate/deactivate controls. Confirm deletion, then return to the list after success. Inactive records remain visible with their state. Represent the empty list, empty product selection, loading, duplicate conflict, unavailable record and failed operation distinctly. A failed mutation must not appear successful. After an uncertain write, reload the affected record or list before retrying.
+
+Visitors and users without the entrepreneur role cannot enter private monitoring routes by using a direct link. A visitor is offered sign-in. An authenticated user without access sees an access message. Manager and administrator sessions may sign in and view their own profile. Administrator promotion is demonstrated in the Keycloak console. Access gained there is visible when the affected user signs in with a fresh token. The API remains the enforcement point for every protected action.

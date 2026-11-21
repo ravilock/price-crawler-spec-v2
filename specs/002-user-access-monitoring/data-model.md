@@ -1,0 +1,14 @@
+# Sprint 3 Data Model
+
+The [implemented Sprint 2 model](../../docs/data-model.md) remains the storage contract. Reuse its strict validators and indexes. MongoDB IDs are BSON ObjectIds and mutable records use BSON dates for `created_at` and `updated_at`. Serialize public IDs as hexadecimal strings and timestamps as UTC ISO 8601.
+
+| Entity | Fields and invariants | Lifecycle |
+| --- | --- | --- |
+| Keycloak account | Stable `sub` from the configured realm, required first and last name, email, credentials and roles under Keycloak management. | Self-registration assigns `end_user`. The Admin changes privileges through the console. A fresh token reflects the assignment. |
+| `user_profiles` | `_id`, unique nonblank `keycloak_subject`, nonblank `name` and `email`, timestamps. Name and email come from trusted identity claims. | On first authenticated application access, look up the verified subject and insert the profile if missing. Concurrent first accesses return the same profile, using the existing unique index and re-reading after a duplicate-subject race. Later sign-ins retain the local ID and initial profile. Profile editing and synchronization are outside this increment. |
+| `product_identities` | `_id`, normalized title, optional brand/model/GTIN, variant, packaging and timestamps per Sprint 2. | Provision canonical products through the operation/development setup. Sprint 3 reads them for monitoring selection and validates the referenced ID on creation. |
+| `monitorings` | `_id`, `owner_id` referencing the authenticated local profile, `product_id` referencing a canonical product, boolean `active`, timestamps. Unique `(owner_id, product_id)` across both activation states. | Create active. Change only activation and modification time. Delete the owner-scoped record and free the pair for recreation with a new ID. |
+
+One owner can track many products, and one product can be tracked by many owners. Derive the owner from the authenticated subject. Filter detail, update and delete by both owner and monitoring ID; filter lists by owner. Use atomic owner-filtered update and delete. Concurrent activation writes use the last successful persisted value. Reference checks are application responsibilities because MongoDB does not enforce cross-collection references. A missing local profile after a failed bootstrap prevents creation. Owner and product deletion are outside the Sprint 3 application.
+
+Roles and credentials are stored only by Keycloak. Synthetic Sprint 2 subjects remain fixtures with no connection to real Keycloak accounts. Deleting a monitoring preserves the owner and canonical product. When later milestones add linked rules, notification and audit records, preserve the historical references and enforce the deletion behavior in project §6, with a fresh rule and evaluation state on recreation.
