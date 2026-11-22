@@ -108,6 +108,8 @@ services:
   frontend:
     build:
       context: ${FRONTEND_DIR:-./services/frontend}
+    environment:
+      KEYCLOAK_HOST_PORT: ${KEYCLOAK_HOST_PORT:-8081}
     ports:
       - "127.0.0.1:${FRONTEND_HOST_PORT:-8080}:80"
     depends_on:

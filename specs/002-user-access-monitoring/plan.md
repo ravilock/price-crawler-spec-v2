@@ -82,7 +82,7 @@ After the services are ready, the helper passes configuration only to the Go tes
 | `INTEGRATION_TEST_KEYCLOAK_ISSUER` | Exact host-reachable issuer for the isolated realm, including its realm path. |
 | `INTEGRATION_TEST_MONGO_URI` | Authenticated URI for assertions against the isolated application database. Use it only for reads from the Go suite. |
 | `INTEGRATION_TEST_OIDC_CLIENT_ID`, `INTEGRATION_TEST_OIDC_REDIRECT_URI` | Client and exact SPA callback registered in the isolated realm. |
-| `INTEGRATION_TEST_KEYCLOAK_ADMIN_FILE` | Path to a temporary owner-only file containing isolated Keycloak admin credentials for fixture setup. |
+| `INTEGRATION_TEST_KEYCLOAK_ADMIN_FILE` | Path to a temporary owner-only JSON file with `username` and `password` for isolated Keycloak fixture setup. |
 
 Fail the test run if required settings are absent, a port cannot bind or readiness fails. Never default to a developer stack. Keep credentials and authenticated URIs out of command arguments and logs. Remove temporary fixture credentials with the isolated stack's cleanup.
 
