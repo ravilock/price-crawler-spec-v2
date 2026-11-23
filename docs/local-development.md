@@ -78,7 +78,7 @@ Use `make run-api` to start the API and its dependencies, then `make run-fronten
 
 ## Keycloak administration and existing realms
 
-Open `http://127.0.0.1:8081/admin/` and sign into the `master` realm with `KEYCLOAK_ADMIN_USERNAME` and the password stored in `.secrets/keycloak-admin-password`. This account has console authority. The application client role `admin` grants only application permissions. Use a console administrator to assign roles under **Users → Role mapping → Assign role → Filter by clients → price-crawler-api**.
+Open `http://127.0.0.1:8081/admin/` and sign into the `master` realm with `KEYCLOAK_ADMIN_USERNAME` and the password stored in `.secrets/keycloak-admin-password`. This account has console authority. The application client role `admin` grants only application permissions. Use a console administrator to open **Users → Role mapping → Assign role → Client roles**. Select the desired role from the `price-crawler-api` client, using the search or pagination controls to find it, then choose **Assign**.
 
 On fresh identity storage Keycloak imports `infra/keycloak/price-crawler-realm.json`. The startup check reads the existing realm settings and reports any differences before the API or frontend starts. Use the `price-crawler` realm in the admin console to correct the reported settings:
 
