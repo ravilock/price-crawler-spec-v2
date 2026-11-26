@@ -1,10 +1,14 @@
 <!--
 Sync Impact Report
-Version: unversioned scaffold → 1.0.0
-Modified principles: scaffold placeholders replaced by project principles
-Added sections: Architecture and Domain Constraints; Development and Evidence
+Version: 1.0.0 → 1.1.0
+Modified principles: none
+Added principle: VI. Readable and Maintainable Code
+Updated sections: Development and Evidence (implementation and review checks)
 Removed sections: none
-Follow-up: confirm the original ratification date; remove this report before commit.
+Impact: coordination, backend and frontend changes follow Article VI. Spec Kit planning,
+implementation and analysis already read this constitution. No template changes are required.
+Follow-up: complete team review, confirm the original ratification date, and remove this
+report before committing the amendment.
 -->
 # Price Crawler Constitution
 
@@ -37,6 +41,34 @@ requirements constrain design and inform the roadmap; they do not authorize earl
 implementation. Sprint evidence MUST describe actual work, tests, results and outstanding
 issues without claiming unperformed work.
 
+### VI. Readable and Maintainable Code
+
+These rules apply to new and changed code in the coordination, backend and frontend
+repositories, including tests and scripts and regardless of who authored the change.
+
+- **Names.** Names MUST convey what a value represents or what an operation does. When
+  the distinction matters, name the kind of value, such as `backend_checkout_dir` or
+  `api_base_url`. Conventional short names are acceptable when their meaning is clear
+  in the immediate scope.
+- **Control flow and effects.** A reviewer MUST be able to trace the main path and
+  relevant failure paths from the entry point. Make inputs, dependencies and material
+  effects evident at the point of use or at the function boundary. In code that creates
+  temporary resources, make ownership, cleanup and failure handling traceable together.
+- **Complexity.** Use direct control flow and handle errors at a point where their effect
+  is clear. Code MUST NOT introduce abstraction or configuration for hypothetical use
+  cases, or split logic solely to satisfy a metric. Investigate applicable cyclomatic or
+  cognitive complexity findings and resolve violations or document an approved exception.
+  Each owning repository defines its tool settings and thresholds.
+- **Comments and checks.** Implementation comments MUST add context, such as the reason
+  for a constraint or a surprising behavior. When a comment only restates hard-to-read
+  code, simplify the code. Changed code MUST follow the owning repository's language
+  conventions and pass its applicable formatting, lint, and static analysis checks.
+  Any new suppression MUST be narrowly scoped and explain why it is needed.
+
+Guidance: [Google's code review guide](https://google.github.io/eng-practices/review/reviewer/looking-for.html),
+[Go style guide](https://google.github.io/styleguide/go/guide.html), and
+[project readability research](../../docs/research/code-readability.md).
+
 ## Architecture and Domain Constraints
 
 The approved stack and domain rules are defined in [price-crawler.md](../../price-crawler.md),
@@ -58,6 +90,13 @@ acceptance criteria and relevant future constraints. Reviewers MUST check integr
 persistence, permissions, tests and reproducibility appropriate to each change. Record
 limitations and changes to scope alongside the evidence for the affected sprint.
 
+Before handing off implementation, authors MUST inspect the changed code against Article VI
+and record which applicable checks passed, failed, or could not run. The handoff MUST state
+what changed and why. For a change that adds or changes control flow or side effects, it MUST
+point reviewers to the entry point and relevant failure handling in a suggested reading order.
+Reviewers MUST verify that these paths are traceable from the code itself and resolve material
+readability findings before acceptance unless an exception is approved under Governance.
+
 ## Governance
 
 This constitution governs development practices; authoritative specifications and ADRs
@@ -68,4 +107,4 @@ artifacts. Reviews MUST check compliance or document an approved exception and i
 Version amendments using semantic versioning: major for incompatible governance changes,
 minor for new or materially expanded rules, and patch for clarifications.
 
-**Version**: 1.0.0 | **Ratified**: TODO(RATIFICATION_DATE): confirm original adoption date | **Last Amended**: 2026-11-17
+**Version**: 1.1.0 | **Ratified**: TODO(RATIFICATION_DATE): confirm original adoption date | **Last Amended**: 2026-11-26
