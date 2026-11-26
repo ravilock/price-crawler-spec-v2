@@ -1,4 +1,4 @@
-.PHONY: setup build run-db init-db seed-db verify-db run-api run-frontend run-all stop-all test-db check-realm
+.PHONY: setup build run-db init-db seed-db verify-db run-api run-frontend run-all stop-all test-db test-integration check-realm
 
 compose = docker compose --env-file .env.example $(if $(wildcard .env),--env-file .env) -f docker-compose.yaml
 setup_local = bash scripts/setup-local.sh
@@ -55,3 +55,6 @@ stop-all:
 
 test-db:
 	bash tests/integration/db-lifecycle.sh
+
+test-integration: test-db
+	bash tests/integration/stack-lifecycle.sh

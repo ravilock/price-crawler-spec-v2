@@ -87,3 +87,9 @@ On fresh identity storage Keycloak imports `infra/keycloak/price-crawler-realm.j
 - For `price-crawler-api`, grant no login flows or service account and keep the client bearer-only. Define `end_user`, `entrepreneur`, `manager`, and `admin` as client roles. Under **Realm roles**, assign only `end_user` from the API client to `default-roles-price-crawler`. Review **Groups → Default groups** for any default assignments that could add roles.
 
 Use `make check-realm` to verify a correction. Existing accounts and individual role assignments stay in PostgreSQL across restarts.
+
+## Isolated integration checks
+
+Run `make test-integration` from the coordination checkout. It runs the database regression and starts a separate Compose project for MongoDB, Keycloak, PostgreSQL and the API, then runs the backend Go integration suite on the host. The runner selects loopback ports, creates temporary credentials and removes its containers, volumes and credentials on exit. It does not start the frontend or use the development database. Port conflicts or readiness failures fail the run; rerun after resolving the conflict. Docker daemon access, the backend checkout, Go, Python and OpenSSL are required.
+
+The lifecycle test stops dependencies and restarts the isolated stack without reinitializing storage. It checks recovery, retained identity and monitoring data, deletion and duplicate protection. For the browser-based clean setup and persistence demonstration, follow the [validation guide](../specs/002-user-access-monitoring/quickstart.md); automated checks do not replace that checkpoint.

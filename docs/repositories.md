@@ -11,3 +11,7 @@ Checked on 2026-11-18 by Codex using authenticated SSH `git ls-remote origin ref
 Clone the coordination origin, then follow [local development](local-development.md) to configure the database independently and clone the service origins into ignored `services/`. Check out the listed immutable revisions to reproduce the reviewed scaffolds. These are separate Git roots, not submodules. The Phase 7 changes require their own reviewed publication and must not be attributed to these earlier SHAs.
 
 Phase 7 component changes were committed and pushed on 2026-11-19: backend `607d705ce614662e93f94d3336ec4ca026a4ca0e` and frontend `7afb661a28a585a3fbcec18bb22fb1b08524e348`. The table retains the earlier independently checked scaffold baseline; the new component revisions include their workflows and documentation. The coordination Phase 7 revision must be identified after this report is committed.
+
+## Current local checkouts
+
+Clone the backend and frontend origins above into `services/backend` and `services/frontend`, respectively. These are independent Git repositories, not submodules; update and review each checkout separately. Override `BACKEND_DIR` and `FRONTEND_DIR` in `.env` for other locations. The immutable revisions above document earlier foundation evidence; use the revisions recorded in the current [delivery evidence](../specs/002-user-access-monitoring/delivery-evidence.md) when reproducing current acceptance results.

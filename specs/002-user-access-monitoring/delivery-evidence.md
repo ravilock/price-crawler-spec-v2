@@ -62,3 +62,11 @@ On 2026-11-22 local time, verification used working-tree changes on coordination
 - **Component checks.** Go 1.26.11 module verification, `go test -race ./...`, integration-tagged vet, golangci-lint 2.12.2, frontend lint and production build, and both Compose image builds passed. Normal full-stack restart persistence remains open under SC-004.
 
 On 2026-11-23 local time, the Phase 5 review revision reorganized the backend monitoring code by handler, request, response, assembler, model, service and repository. Echo binding and validator v10 enforce the existing request contract, and token verification and profile authorization run in separate Echo middleware. On the revised working tree, backend race tests, integration-tagged vet and lint, the API image build, the live Keycloak and MongoDB suite with the race detector, and the two-owner Chrome walkthrough passed.
+
+## Phase 6 connected local system
+
+On 2026-11-24, validation used working-tree changes on coordination `51f87f2d9e8746361fedcfe9417e8e1c55fa1dd8`, backend `e6a8f5b1ad1258c714be123682be3761b96fcf03`, and frontend `632bff3d09c4bfa8d8c94519caff67202b84b06e`.
+
+- `make test-integration` passed the isolated database regression and the host Go integration suite, including MongoDB write failure and recovery, identity outage, and restart persistence of the account, role, profile and monitoring. The test checked deletion, product retention and duplicate prevention; the runner removed its isolated containers, volumes, image and temporary credentials.
+- A fresh temporary coordination workspace using the service checkouts and pinned tool versions passed `make setup`, `make build`, `make run-db`, `make init-db`, `make seed-db`, `make verify-db`, staged `make run-api` and `make run-frontend`, then `make stop-all` and `make run-all` without reseeding. All services reached healthy status; temporary containers and volumes were removed. The initial setup attempt detected the host's npm 11.6.2 mismatch; the passing run used npm 11.19.1 installed under `/tmp`.
+- This validates automated and service-startup checkpoints only. The teammate reproduction and full acceptance evidence remain part of the final phase.

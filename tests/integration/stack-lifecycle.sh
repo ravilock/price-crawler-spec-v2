@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Disposable stack for the host integration suite. Never use the developer project.
+set -euo pipefail
+
+repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
+
+select_loopback_ports() {
+  # Keep the sockets open while selecting distinct ports; Compose reports later conflicts.
+  read -r MONGO_HOST_PORT KEYCLOAK_HOST_PORT API_HOST_PORT FRONTEND_HOST_PORT < <(python3 -c 'import socket
+sockets = [socket.socket() for _ in range(4)]
+for listener in sockets: listener.bind(("127.0.0.1", 0))
+print(*(listener.getsockname()[1] for listener in sockets))')
+  export MONGO_HOST_PORT KEYCLOAK_HOST_PORT API_HOST_PORT FRONTEND_HOST_PORT
+}
+
+configure_isolated_project() {
+  backend_checkout_dir=$(bash "$repo_root/scripts/setup-local.sh" path api)
+  test_workspace_dir=$(mktemp -d "${TMPDIR:-/tmp}/price-crawler-integration.XXXXXXXX")
+  compose_project_name=price-crawler-integration-$(basename "$test_workspace_dir" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9')
+  export COMPOSE_PROJECT_NAME=$compose_project_name BACKEND_DIR=$backend_checkout_dir MONGO_BIND_ADDRESS=127.0.0.1
+  export MONGO_INITDB_ROOT_USERNAME=local_admin MONGO_APP_USERNAME=price_crawler_app KEYCLOAK_ADMIN_USERNAME=local_identity_admin
+  export MONGO_IMAGE
+  MONGO_IMAGE=$(sed -n 's/^MONGO_IMAGE=//p' "$repo_root/.env.example")
+  select_loopback_ports
+  compose_command=(docker compose --env-file "$test_workspace_dir/.env.example" --project-directory "$test_workspace_dir" -p "$compose_project_name" -f "$test_workspace_dir/docker-compose.yaml")
+}
+
+cleanup_isolated_project() {
+  local test_exit_status=$?
+  trap - EXIT
+  if "${compose_command[@]}" down --volumes --remove-orphans --rmi local; then
+    rm -rf -- "$test_workspace_dir"
+  else
+    printf 'Cleanup failed for %s; retained %s\n' "$compose_project_name" "$test_workspace_dir" >&2
+    test_exit_status=1
+  fi
+  exit "$test_exit_status"
+}
+
+prepare_test_workspace() {
+  local secret_name keycloak_admin_password
+  cp -R "$repo_root/infra" "$repo_root/scripts" "$repo_root/docker-compose.yaml" "$repo_root/.env.example" "$test_workspace_dir/"
+  mkdir -m 700 "$test_workspace_dir/.secrets"
+  for secret_name in mongo-root-password mongo-app-password identity-db-password keycloak-admin-password; do
+    (umask 0333; openssl rand -hex 32 > "$test_workspace_dir/.secrets/$secret_name")
+  done
+  keycloak_admin_password=$(<"$test_workspace_dir/.secrets/keycloak-admin-password")
+  (umask 077; printf '{"username":"local_identity_admin","password":"%s"}\n' "$keycloak_admin_password" > "$test_workspace_dir/admin.json")
+}
+
+start_test_stack() {
+  bash "$test_workspace_dir/scripts/db.sh" up
+  bash "$test_workspace_dir/scripts/db.sh" init
+  bash "$test_workspace_dir/scripts/db.sh" seed
+  "${compose_command[@]}" up -d --wait --wait-timeout 300 --build api
+}
+
+run_host_integration_suite() {
+  local mongo_app_password
+  mongo_app_password=$(<"$test_workspace_dir/.secrets/mongo-app-password")
+  export INTEGRATION_TEST_API_URL="http://127.0.0.1:$API_HOST_PORT"
+  export INTEGRATION_TEST_KEYCLOAK_ISSUER="http://127.0.0.1:$KEYCLOAK_HOST_PORT/realms/price-crawler"
+  export INTEGRATION_TEST_MONGO_URI="mongodb://price_crawler_app:$mongo_app_password@127.0.0.1:$MONGO_HOST_PORT/price_crawler?authSource=price_crawler"
+  export INTEGRATION_TEST_OIDC_CLIENT_ID=price-crawler-spa
+  export INTEGRATION_TEST_OIDC_REDIRECT_URI="http://127.0.0.1:$FRONTEND_HOST_PORT/"
+  export INTEGRATION_TEST_KEYCLOAK_ADMIN_FILE="$test_workspace_dir/admin.json"
+  export INTEGRATION_TEST_STACK_DIR="$test_workspace_dir"
+  cd "$backend_checkout_dir"
+  go test -count=1 -tags=integration ./tests/integration
+}
+
+configure_isolated_project
+trap cleanup_isolated_project EXIT
+prepare_test_workspace
+start_test_stack
+run_host_integration_suite
