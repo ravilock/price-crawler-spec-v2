@@ -1,4 +1,4 @@
-.PHONY: setup build run-db init-db seed-db verify-db run-api run-frontend run-all stop-all test-db test-integration check-realm
+.PHONY: setup build run-db init-db seed-db verify-db run-api run-frontend run-all stop-all test test-db test-integration check-realm
 
 compose = docker compose --env-file .env.example $(if $(wildcard .env),--env-file .env) -f docker-compose.yaml
 setup_local = bash scripts/setup-local.sh
@@ -58,3 +58,7 @@ test-db:
 
 test-integration: test-db
 	bash tests/integration/stack-lifecycle.sh
+
+test:
+	dir=$$($(setup_local) path api) && cd "$$dir" && go test ./... && "$(tools_dir)/golangci-lint" run ./... && SWAGGER_BIN="$(tools_dir)/swagger" bash scripts/check-contract.sh
+	dir=$$($(setup_local) path frontend) && cd "$$dir" && npm run lint && npm run build
