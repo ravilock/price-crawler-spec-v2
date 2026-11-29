@@ -1,0 +1,61 @@
+# Sprint 4 Phase 0 Research for Catalog and Comparison
+
+The plan uses the local checkouts and the existing source records. The planning team made no requests to RoboCore.
+
+## R1. Real source selection and approval
+
+First, build the collection path without a live source. Use a controlled test source that gives repeatable results. An adapter reads data from a specific source. The work on the final adapter and live tests requires an Admin decision.
+
+The decision gives the domain, product category, permitted paths, and sample URL. It also identifies the applicable rules for robots and terms of use. It gives the limits for data use, retention, redirects, request rate, and action after a block. The application keeps live collection off until the approval record is in place. The research record names Ravi Menezes as the contact for source policy. The Admin selects RoboCore or another source that meets the same requirements.
+
+The RoboCore kits test recorded a Pix price and a stock signal at the time of the test. The user approved use for academic work. The records give no approval for operational use or license from the source owner.
+
+The check digit for the TriceraBOT identifier is correct. A check digit helps detect errors in an identifier. The identity evidence still needs to connect the identifier to the exact kit and package. The Creality filament test gives stronger evidence for the identifier. Its package weight is still in question, and it is in a different category.
+
+Packaging, the manufacturer, or an official product record can give the identity evidence. Evidence from multiple sources can also establish the exact variant and package. The Admin makes the decision before the team selects the source. Test data alone cannot meet the real-source requirement. [Feasibility](../../docs/research/real-source-feasibility.md), [access policy](../../docs/research/evidence/sprint-02/access-policy.md), [kit extraction](../../docs/research/evidence/sprint-02/http-extraction.md), [filament identity](../../docs/research/evidence/sprint-02/filament-identity.md).
+
+## R2. Collection entry point and network guard
+
+The backend collects one page within the API request when an operator requests it. It uses the Go HTTP client, a source-specific HTML parser, and the existing API entry point. A parser reads facts from the page. The collection has a time limit. The API does not retry automatically. During the interval before the next permitted request, it rejects new requests and gives the next start time.
+
+The plan uses one active API instance. The application saves source request permissions and blocks across restart. The API disables redirects by default. A redirect sends a request to a different URL. If the Admin approves redirects, the API applies the source rules and request limits to each redirect. If a redirect requires a wait longer than the request limit, the API stops and gives a recovery action. The controlled source uses a test policy in a separate Compose project.
+
+The existing authorization layer gives the request handler seven seconds. The backend HTTP server has a ten-second write timeout. The API uses a shorter limit for collection so that it has time to record the result. It accepts no request while the source policy requires a wait.
+
+For RoboCore, the plan keeps the recorded 30-second interval and the rule to stop and review blocks. Other sources use at least ten seconds or a longer interval if their policy requires it. For live collection, the API limits the URL authority, paths, and query parameters. It disallows embedded credentials and ports outside the source rules. It makes sure that the resolved address is an approved public address before it connects. It limits request time and response size. It sends no application credentials or ambient cookies to stores.
+
+The API normalizes host case and default ports and removes the browser fragment. After normalization, it makes sure that the URL is within the approved category. It keeps path case and approved query values that identify the product or variant. A URL in page metadata gives no proof of equivalence or permission to make a request. The approved adapter determines the exact URL forms in use.
+
+A background queue or scheduler adds work from Sprint 5. Automatic browser rendering goes beyond the approved method. A rate limit in process memory loses its state at restart. [Project policy](../../price-crawler.md#32-política-de-coleta), [API timeouts](../../services/backend/cmd/api/main.go), [middleware](../../services/backend/internal/identity/middleware.go).
+
+## R3. Identity intake and public projection
+
+The application keeps canonical products in the existing collection. A canonical product identifies the exact variant and package. Operators can register an offer privately before they approve its product link. The application stores evidence from a verified GTIN or an exact match of normalized brand and model or MPN. Both methods require the same variant and package. A GTIN is a global product identifier. An MPN is a manufacturer part number.
+
+At collection, the application examines the identity data from the source again. If the data conflict, the application stops publication until an operator corrects the evidence or the target. The API uses accepted publication decisions for current prices and published history. It orders them by the original collection time.
+
+Canonical products already support private monitoring. The application uses one approved link per offer and a separate publication decision for each observation. An observation is a record of facts from one collection. This separation supports comparison and future review. The application keeps separate collections of the same price as separate observations. An offer for a different variant cannot win. A pending price or an expired or unavailable offer cannot win. The API compares exact integer cents. It uses exact arithmetic for the median threshold when the number of prices is even.
+
+A title match or store SKU alone cannot establish product identity. A SKU is a stock identifier for a store. Data from the latest raw collection can disclose pending data or show a false price. A separate cache for the latest price duplicates publication state and requires separate repairs. [Implemented model](../../docs/data-model.md), [publication decision record](../../docs/adr/0001-separar-observacao-e-publicacao.md), [comparison rules](../../price-crawler.md#5-observações-publicação-e-comparação).
+
+## R4. Persistence and upgrade on standalone MongoDB
+
+The plan keeps the current standalone MongoDB 7.0.48 and its volume. The application uses single-document writes and waits for MongoDB to report the result. Each collection request has a unique key. The application writes the attempt, the evidence, the observation, and the separate publication decision in that order. It does not change a saved observation. It uses saved records to recover an interrupted attempt before the next collection for that offer.
+
+The application stores raw evidence in a separate collection with a TTL index. TTL means time to live. The application stops returning raw evidence when it expires. MongoDB can remove the record later.
+
+The new initialization process adds only the necessary privileges to the exact Sprint 3 application role. It rejects unexpected differences and keeps the existing user and password. The current initialization process rejects differences in privileges and indexes. This includes an unexpected TTL index.
+
+A public request needs a saved publication record that points to an existing observation. If a collection stops before the decision, the application can recover the attempt without another source request.
+
+A replica set extends the upgrade to the database configuration. A single document for all offer history increases in size and ties observations to decisions. Without the role comparison, the restrictions on privileges become weaker. [MongoDB atomicity and transactions](https://www.mongodb.com/docs/v7.0/core/transactions/), [MongoDB TTL behavior](https://www.mongodb.com/docs/manual/core/index-ttl/), [role grants](https://www.mongodb.com/docs/manual/reference/command/grantprivilegestorole/), [existing initialization](../../infra/mongodb/init.js), [application role](../../infra/mongodb/init-app-user.js).
+
+## R5. API-only development and partner evidence
+
+The public catalog accepts anonymous API requests. Operator endpoints use existing token verification and require the manager or admin role. An endpoint is an address for an API operation. The API keeps the identity test in `/readyz`. Compose uses a MongoDB-only readiness test for API startup. The API can start while Keycloak is unavailable. Normal authenticated startup still includes the realm test.
+
+The partner uses the public and operator contracts for the frontend. Browser evidence remains a requirement for integrated acceptance.
+
+The current `make setup`, `make build`, and `make test` commands use the frontend. The plan adds commands that operate on the API and share logic with the existing commands. The existing commands remain available for both components. The integration test suite already starts the backend and uses Keycloak authorization code flow with a test client. The test suite can use protected API endpoints without a frontend process. Existing monitoring tests make sure that earlier behavior still works.
+
+If backend tests require a frontend checkout, the two parts cannot proceed independently. A profile lookup on public routes makes the catalog depend on identity services. A shared response format for public and operator requests makes it harder to examine access and data disclosure. [API wiring](../../services/backend/cmd/api/main.go), [Makefile](../../Makefile), [isolated integration runner](../../tests/integration/stack-lifecycle.sh), [Compose](../../docker-compose.yaml).

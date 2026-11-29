@@ -1,14 +1,13 @@
 <!--
 Sync Impact Report
-Version: 1.0.0 → 1.1.0
+Version: 1.1.0 to 1.2.0
 Modified principles: none
-Added principle: VI. Readable and Maintainable Code
-Updated sections: Development and Evidence (implementation and review checks)
+Added principle: VII. Documentation and Specification Language
 Removed sections: none
-Impact: coordination, backend and frontend changes follow Article VI. Spec Kit planning,
-implementation and analysis already read this constitution. No template changes are required.
-Follow-up: complete team review, confirm the original ratification date, and remove this
-report before committing the amendment.
+Impact: Spec Kit documents and analysis reports require an ASD-STE100 check.
+Follow-up: confirm the original ratification date.
+Follow-up: make the required linter available at the specified path.
+Follow-up: remove this report before the amendment commit.
 -->
 # Price Crawler Constitution
 
@@ -69,6 +68,29 @@ Guidance: [Google's code review guide](https://google.github.io/eng-practices/re
 [Go style guide](https://google.github.io/styleguide/go/guide.html), and
 [project readability research](../../docs/research/code-readability.md).
 
+### VII. Documentation and Specification Language (Non-Negotiable)
+
+Authors MUST write prose in specifications, plans, tasks, and checklists in strict
+ASD-STE100 Simplified Technical English. Instruction sentences MUST contain no more
+than 20 words. Description sentences MUST contain no more than 25 words. Authors MUST
+use active voice and simple tenses. Authors MUST use one term for each concept. Authors
+MUST keep code blocks, file paths, and identifiers unchanged.
+
+Before completing `/speckit.specify`, `/speckit.plan`, `/speckit.tasks`, or
+`/speckit.analyze`, authors MUST operate the linter through the terminal. Authors MUST
+operate this command for each generated file or report:
+
+```sh
+python3 ~/.codex/plugins/cache/simple-english/simple-english/2.1.2/evals/ste_lint.py <generated-file>
+```
+
+For `/speckit.analyze`, authors MUST save the report to a temporary file for this check.
+Authors MUST rewrite flagged prose until the linter reports zero violations. Authors MUST
+also examine instructional sentences against the 20-word limit. The linter uses the
+25-word description limit by default. If the linter is unavailable, authors MUST report
+the error and MUST NOT claim that the check passed. The linter does not guarantee
+ASD-STE100 compliance. Authors MUST also examine the text against the standard.
+
 ## Architecture and Domain Constraints
 
 The approved stack and domain rules are defined in [price-crawler.md](../../price-crawler.md),
@@ -107,4 +129,4 @@ artifacts. Reviews MUST check compliance or document an approved exception and i
 Version amendments using semantic versioning: major for incompatible governance changes,
 minor for new or materially expanded rules, and patch for clarifications.
 
-**Version**: 1.1.0 | **Ratified**: TODO(RATIFICATION_DATE): confirm original adoption date | **Last Amended**: 2026-11-26
+**Version**: 1.2.0 | **Ratified**: TODO(RATIFICATION_DATE): confirm original adoption date | **Last Amended**: 2026-11-28
