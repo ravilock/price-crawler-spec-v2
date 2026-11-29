@@ -1,35 +1,38 @@
 # Specification Quality Checklist for Sprint 4 Catalog and Comparison
 
-**Purpose**: Validate specification completeness and quality before planning  
-**Created**: 2026-11-26  
-**Feature**: [Sprint 4 Catalog and Comparison](../spec.md)
+Purpose. Examine the specification before planning.
+
+Date. 2026-11-26.
+
+Feature. [Sprint 4 Catalog and Comparison](../spec.md).
 
 ## Content Quality
 
-- [x] No implementation details such as languages, frameworks or interface designs
-- [x] Focused on user value and business needs
-- [x] Written for non-technical stakeholders
-- [x] All mandatory sections completed
+- [x] The specification omits implementation details such as languages, frameworks, or interface designs.
+- [x] The specification states the value to users and the business needs.
+- [x] Non-technical stakeholders can read the specification.
+- [x] The specification contains all required sections.
 
 ## Requirement Completeness
 
-- [x] No unresolved clarification markers remain
-- [x] Requirements are testable and unambiguous
-- [x] Success criteria are measurable
-- [x] Success criteria are technology-agnostic
-- [x] All acceptance scenarios are defined
-- [x] Edge cases are identified
-- [x] Scope is clearly bounded
-- [x] Dependencies and assumptions identified
+- [x] The specification contains no unresolved clarification markers.
+- [x] Each requirement has one clear meaning and can undergo a test.
+- [x] The success criteria give measurable results.
+- [x] The success criteria do not depend on a specific technology.
+- [x] The specification defines all acceptance scenarios.
+- [x] The specification describes edge cases.
+- [x] The specification gives the limits of the scope.
+- [x] The specification states the dependencies and assumptions.
 
 ## Feature Readiness
 
-- [x] All functional requirements have clear acceptance criteria
-- [x] User scenarios cover primary flows
-- [x] Feature meets measurable outcomes defined in Success Criteria at the specification level
-- [x] No implementation design is prescribed by the specification
+- [x] Each functional requirement has clear acceptance criteria.
+- [x] The scenarios cover the main user flows.
+- [x] The specification states the measurable results that the feature must meet.
+- [x] The specification leaves the implementation design to the plan.
 
 ## Notes
 
-- Specification review maps all six Sprint 4 obligations to observable outcomes and prospective evidence. It also traces the broader requirements in `requisitos.md` to the approved staged delivery. Checkmarks record specification quality only.
-- The documented operational source decision is a dependency for definitive adapter work and live acceptance. The proposed initiation and public listing choices remain identified as assumptions.
+The specification maps all six Sprint 4 obligations to measurable results and the evidence to collect. It links the broader requirements in `requisitos.md` to the approved delivery sequence. The marks record the results of the specification review.
+
+The Admin must record the source decision before work on the definitive adapter or live acceptance. The proposed start of collection and the proposed rules for the public list remain assumptions.

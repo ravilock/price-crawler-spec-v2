@@ -15,7 +15,7 @@ Use this guide after the backend implementation. The procedure covers the API an
 
 A canonical product identifies the exact variant and package. A controlled offer uses a test source. The Keycloak test client can do protected API tests without a browser at the redirect URL. The live API procedure requires an Admin approval record and evidence for the exact offer identity. [Local setup](../../docs/local-development.md), [repository inventory](../../docs/repositories.md).
 
-The Sprint 4 plan includes `make setup-api`, `make build-api`, and `make test-api`. It also includes `make configure-catalog-sources SOURCE_FILE=<approved-local-file>`. That command uses administrative access to apply the approved source record.
+The Sprint 4 plan includes `make setup-api`, `make build-api`, and `make test-api`. It also includes `make configure-catalog-sources SOURCE_FILE=<approved-local-file>`. A project Admin uses local administrative access to apply the source configuration. Keep the approval record separate from the configuration. [Source approval procedure](research.md#apply-a-source-approval).
 
 ## Start and Verify
 
@@ -69,11 +69,12 @@ docker compose --env-file .env.example --env-file .env -f docker-compose.yaml st
 docker compose --env-file .env.example --env-file .env -f docker-compose.yaml up -d --wait api
 ```
 
-4. Make sure that `/readyz/public` reports that MongoDB is ready.
-5. Make sure that anonymous requests return comparison and history.
-6. Make sure that the existing authorization rules still protect writes.
-7. Make sure that `/readyz` reports the Keycloak error.
-8. Restore Keycloak with `make run-api`.
+4. Make sure that Keycloak stays stopped after the API starts.
+5. Make sure that `/readyz/public` reports that MongoDB is ready.
+6. Make sure that anonymous requests return comparison and history.
+7. Make sure that the existing authorization rules still protect writes.
+8. Make sure that `/readyz` reports the Keycloak error.
+9. Restore Keycloak with `make run-api`.
 
 ### Controlled Comparison and Recovery
 
@@ -93,8 +94,11 @@ Use API responses and stored records for these tests.
 | Two controlled offers, ties, and product identity | The comparison gives the correct lowest price and payment condition. If prices tie, the comparison identifies both offers. It excludes a cheaper offer for a different variant or package. |
 | Age, stock, and anomalies | Do tests for expiry at exactly 24 hours and for no current price. Publish unknown or unavailable stock after available stock. Do a test for a failed collection. Use sets of four, five, and seven valid earlier prices. Include a set with an even number of prices. Do tests for an exact 20% decrease, held prices, repeat prices, and late results. |
 | Validation and permissions | Examine the codes and fields for missing inputs and limits on quantity and GTIN. Examine the codes and fields for malformed or disallowed URLs and redirects, and incorrect identity. The API permits the manager and admin to do operator actions. It denies those actions to anonymous callers, consumers, and entrepreneurs. Each entrepreneur can access only their own monitorings. The manager and admin roles alone give no monitoring access. |
-| Source limits and duplicates | If concurrent requests use the same URL, the API creates one offer. If requests use different URLs at the limit, the API does not exceed the limit. Do tests for one request at a time, spacing across restart, redirects, and a source pause. The API can still collect eligible existing offers at the limit. |
-| Errors and recovery | Make sure that the API distinguishes empty, missing, and unavailable results. Examine recovery instructions for source and storage errors. Correct one invalid request. Submit the corrected request. Recover one operation with a temporary error by reading its status and submitting the same key. Interrupt one response. Interrupt one write after observation and before publication. Make sure that public output shows only prices with stored observations. When the result already exists, the same key produces no second observation or store request. |
+| Source limits and duplicates | If concurrent requests use the same URL, the API creates one offer. If requests use different URLs at the limit, the API does not exceed the limit. Do tests for one request at a time, spacing across restart, redirects, and a source pause. Use a controlled resolver to return a disallowed address for an initial request and a redirect. Make sure that the transport makes no connection to either address. The API can still collect eligible existing offers at the limit. |
+| Errors and recovery | Make sure that the API distinguishes empty, missing, and unavailable results. Examine recovery instructions for source and storage errors. Correct one invalid request. Submit the corrected request. Recover one operation with a temporary error by reading its status and submitting the same key. Interrupt one response. Interrupt one write after observation and before publication. Make sure that public output shows only prices with stored observations. If the result already exists, the same key produces no second observation or store request. During a pause or cooldown, read status and finish the missing decision from a saved observation. Make sure that recovery makes no store request. Make sure that denial of a new request leaves its key unused. |
+| Status after restart | Start with two saved attempts that say `processing`. Keep an observation without a decision for one attempt only. Restart the API. Read both statuses during a source pause. Expect `200 interrupted` with `publication_pending` and the original `collectedAt` for the saved observation. Expect `200 interrupted` with `collection_interrupted` for the other attempt. Make sure that GET changes no records and makes no store request. Use the same key to finish the missing decision. For another collection without a saved observation, use a new key only under the current source policy. |
+| Source approval | Try the provisioning command without approval and with approval for a different source or scope. Make sure that the command makes no changes. Try with the runtime account. Make sure that it cannot write policy. |
+| Offer identity | Submit a link with only an evidence reference. Submit one with a conflicting identifier or package. Make sure that the API refuses both. During collection, give the adapter a missing or conflicting source identifier. Make sure that the last publication stays the same. |
 | Retention | Use controlled dates. Make sure that expired evidence is unavailable to readers. Make sure that the expiry index can remove that evidence. Make sure that normalized observations and public history remain. |
 
 ### Live API Walkthrough
@@ -102,7 +106,7 @@ Use API responses and stored records for these tests.
 1. Make sure that the Admin approval record specifies permitted use, the category, and the limits.
 2. Make sure that the evidence identifies the product, variant, and exact package.
 3. If the source does not meet the requirements, correct the problem or examine a different source.
-4. In a separate demonstration project, apply only the approved configuration for the real source.
+4. In a separate demonstration project, apply only the approved configuration for the real source as the project Admin.
 5. Use a manager or admin access token.
 6. Select or create the canonical product.
 7. Register the offer URL.
@@ -126,4 +130,6 @@ Use API responses and stored records for these tests.
 | 5. Navigation | Record the resource IDs and store URLs from the API. When the partner gives browser evidence for navigation, record it. Until then, mark it as pending. |
 | 6. Organized commits | Record at least three development increments that passed their checks. Include repository links and the accepted backend and coordination SHAs. The combined delivery records the frontend revision of the partner. |
 
-Record the commands, environment, revisions, results, corrections, and tests after corrections. Name the teammate who gives evidence. Identify the checks that are pending. Give the code review order for constitution Article VI. Include the entry point, changes in state, and error handling. Record the applicable checks for format, lint, static analysis, and the API contract. [Frontend handoff](contracts/ui.md).
+Record the commands, environment, revisions, results, corrections, and tests after corrections. Name the teammate who gives evidence. Identify the checks that are pending.
+
+Give the code review order for constitution Article VI. Include the entry point, changes in state, and error handling. Record the applicable checks for format, lint, static analysis, and the API contract. [Frontend handoff](contracts/ui.md).

@@ -1,42 +1,45 @@
-# Implementation Plan — Sprint 4 Catalog and Comparison
+# Implementation Plan for Sprint 4 Catalog and Comparison
 
-**Feature** `003-catalog-comparison` · **Checkout branch** `main` · **Updated** 2026-11-28
+Feature. `003-catalog-comparison`.
 
-**Input** [Sprint 4 specification](spec.md)
+Checkout branch. `main`.
+
+Plan date. 2026-11-28.
+
+Input. [Sprint 4 specification](spec.md).
 
 ## Summary
 
-Implement the **backend and supporting coordination infrastructure** for the first module. A manager or admin can use the API to register an offer URL in an approved store category, verify its canonical product link, and request a bounded live collection. MongoDB retains validated observations and separate publication decisions. Public API consumers can browse the catalog, compare eligible offers and read published history without signing in.
+Implement the backend and coordination infrastructure for the catalog and comparison module. A manager or admin registers an offer URL within an approved store category. The operator makes sure that the offer matches the canonical product and requests collection. MongoDB stores the observations and publication decisions in separate records. Public API clients can browse the catalog, compare eligible offers, and read published history without signing in.
 
-The project partner owns frontend implementation and browser verification. This plan and its downstream task list cover the backend and coordination repositories. The [API contract](contracts/api.md) is the handoff. The project-level Sprint 4 criteria for navigation, visible errors and the integrated browser demonstration still apply to the combined delivery.
+The partner implements the frontend and does the browser tests. The plan and task list cover the backend and coordination repositories. Share the API contract with the partner. Full Sprint 4 acceptance requires navigation, visible error messages, and the browser demonstration. [API contract](contracts/api.md).
 
-Sprint 5 delivers the second module, collection and operational review. It adds automatic store discovery, queueing, recurring scheduling, automated matching and review decisions. Sprint 4 preserves verified links, original observations and held outcomes for that work. [Approved sequence](../../price-crawler.md#121-sprints-simuladas-e-critérios-de-aceite), [general requirements](../../requisitos.md), [Sprint 4 obligations](../../requisitos-por-sprint.md#entregas-obrigatórias---sprint-4).
+Sprint 5 adds automatic discovery, queueing, recurring collection, automated matching, and review decisions. Sprint 4 keeps the verified links, original observations, and held results for that work. [Approved sequence](../../price-crawler.md#121-sprints-simuladas-e-critérios-de-aceite), [general requirements](../../requisitos.md), [Sprint 4 obligations](../../requisitos-por-sprint.md#entregas-obrigatórias---sprint-4).
 
 ## Technical Context
 
 | Area | Plan |
 | --- | --- |
-| Language and dependencies | Go 1.26.11 with the existing Echo, Mongo Go driver, Swaggo and Keycloak integration. Use Go HTTP and a bounded HTML parser for the approved source. |
-| Storage | Keep standalone MongoDB 7.0.48 and the existing volume, models and application user. Extend the schema and grant only needed actions. Keep the existing Keycloak accounts and PostgreSQL storage. |
-| Platform | Modular backend and local Docker Compose services. The independent backend and coordination checkouts are sufficient for development and verification. |
-| Throughput constraints | One active API instance, one in-flight request per real domain, approved spacing with a ten-second floor and an initial cap of 100 active offers per source. Bound fetch time and leave room for persistence and response. Use bounded list and history pages. |
-| Verification | Reuse backend unit and Swagger checks, `make test-db` and `make test-integration`. Provide API-only setup, build and test targets so verification works without frontend checkout or Node tooling. Exercise deterministic fixtures and mock-store separately from the approved live API run. |
-| Baseline | Coordination `4d5c8c5` and backend `a266d5d` were inspected for the original plan. Reuse the connected database, hosted auth, roles and private monitoring. [Sprint 2 evidence](../../docs/sprints/sprint-02.md), [Sprint 3 evidence](../002-user-access-monitoring/delivery-evidence.md). |
+| Language and dependencies | Use Go 1.26.11 with Echo, the Mongo Go driver, Swaggo, and the existing Keycloak integration. Use Go HTTP and an HTML parser with limits for the approved source. |
+| Storage | Keep standalone MongoDB 7.0.48 and its existing volume, models, and application user. Extend the schema. Give the application only the permissions that it needs. Keep the existing Keycloak accounts and PostgreSQL storage. |
+| Platform | Use the modular backend and local Docker Compose services. The backend and coordination checkouts suffice for development and tests. |
+| Throughput limits | Use one active API instance and one request at a time per real domain. Allow at least ten seconds between request starts or use a longer interval under the approved policy. The initial limit is 100 active offers per source. Limit the collection time to leave time for storage and the response. Limit the size of list and history pages. |
+| Tests | Reuse the backend unit tests, Swagger checks, `make test-db`, and `make test-integration`. Add API-only targets for setup, build, and tests without a frontend checkout or Node. Test with repeatable fixtures and the mock-store apart from the approved live API walkthrough. |
+| Baseline | The original plan used coordination revision `4d5c8c5` and backend revision `a266d5d`. Reuse the connected database, hosted authentication, roles, and private monitoring. [Sprint 2 evidence](../../docs/sprints/sprint-02.md), [Sprint 3 evidence](../002-user-access-monitoring/delivery-evidence.md). |
 
 ## Constitution Check
 
-The pre-design and post-design checks pass for the backend workstream. Full sprint acceptance depends on the partner's integrated browser evidence and the approved live source.
+The pre-design and post-design reviews apply to the backend scope. Full sprint acceptance still requires browser evidence from the partner and an approved live source. The review also applies the documentation rule in Article VII. [Constitution v1.2.0](../../.specify/memory/constitution.md).
 
-| Principle | Design and verification |
+| Principle | Design and tests |
 | --- | --- |
-| I. Working, persistent flows | Verify authenticated intake through real collection and durable publication to anonymous API reads. The partner verifies the browser flow against those endpoints. |
-| II. Verification proportionate to risk | Run live and controlled API scenarios, persistence and recovery checks, and role and owner regressions. Record each outcome at its actual verification level. |
-| III. Security and ownership | Preserve token and monitoring ownership boundaries. Protect operator actions, use distinct public responses and enforce source approval and request limits. |
-| IV. Reproducible operation | Use Compose with the backend checkout alone and document both fresh setup and an additive upgrade of retained storage. Keep existing full-stack targets for integration. |
-| V. Incremental delivery | Record verified backend and coordination increments throughout development. Keep unresolved source and partner acceptance visible. |
-| VI. Readability and maintainability | Keep the request, service and repository paths traceable. At review, point to the entry point and failure handling, record changed-code checks and resolve material readability or complexity findings. |
-
-[Constitution v1.1.0](../../.specify/memory/constitution.md)
+| I. Working, persistent flows | Demonstrate protected intake, real collection, and stored publication. Read the results through the anonymous API. The partner tests the browser flow against the same API. |
+| II. Verification proportionate to risk | Do live and controlled API tests. Include persistence, recovery, role, and ownership cases. Record what each test proves. |
+| III. Security and ownership | Keep token and monitoring ownership boundaries. Protect operator actions. Use separate public responses. Enforce source approval and request limits. |
+| IV. Reproducible operation | Use Compose with the backend checkout. Document fresh setup and the upgrade with retained storage. Keep the full-stack targets for integration. |
+| V. Incremental, evidence-based delivery | Record tested increments in the backend and coordination repositories. Record source approval and browser evidence as pending until the team obtains them. |
+| VI. Readable and maintainable code | Keep the request, service, and repository paths easy to trace. Record the entry point, error handling, and code checks at review. Resolve findings on readability or complexity. |
+| VII. Documentation and specification language | Use strict ASD-STE100 for Spec Kit prose. Use at most 20 words for an instruction and 25 for a description. Keep code blocks, file paths, and identifiers unchanged. Operate the required linter for each file or report. For analysis, use a temporary report. Correct flagged prose until the linter reports zero violations. Examine instruction lengths and prose against the standard. If the linter is unavailable, report the error and leave the result pending. |
 
 ## Project Structure
 
@@ -45,41 +48,46 @@ The pre-design and post-design checks pass for the backend workstream. Full spri
 | Artifact | Purpose |
 | --- | --- |
 | [Research](research.md) | Phase 0 decisions and source prerequisites |
-| [Data model](data-model.md) | Fields, indexes, state transitions, migration and grants |
-| [API contract](contracts/api.md) | Public and protected endpoints, errors and request recovery |
-| [Frontend handoff](contracts/ui.md) | Partner-owned integration and browser acceptance |
-| [Quickstart](quickstart.md) | Backend-only setup, upgrade, validation and evidence |
-| `tasks.md` | Next-phase artifact generated by `$speckit-tasks` for backend and coordination implementation only |
+| [Data model](data-model.md) | Fields, indexes, state changes, upgrade, and permissions |
+| [API contract](contracts/api.md) | Public and protected endpoints, errors, and recovery |
+| [Frontend handoff](contracts/ui.md) | Integration and browser acceptance for the partner |
+| [Quickstart](quickstart.md) | Backend setup, upgrade, tests, and evidence |
+| `tasks.md` | Backend and coordination tasks from `$speckit-tasks` |
 
 ### Source Code (repository root)
 
-| Checkout | Planned integration points |
+| Checkout | Planned changes |
 | --- | --- |
-| Coordination | Extend `infra/mongodb/` schema, indexes and role upgrade. Update `scripts/db.sh`, `scripts/setup-local.sh`, `Makefile`, `docker-compose.yaml`, `tests/integration/` and local development instructions where API provisioning, startup and integration verification require it. |
-| Backend | Register catalog routes in `cmd/api/main.go` and `internal/httpapi/`. Keep catalog intake, collection, storage and publication in the existing Go module. Reuse `internal/identity/`, preserve `internal/monitoring/`, regenerate `docs/swagger.json` and extend `tests/integration/`. |
+| Coordination | Extend the schema, indexes, and role upgrade in `infra/mongodb/`. Update `scripts/db.sh`, `scripts/setup-local.sh`, `Makefile`, and `docker-compose.yaml` for API provisioning and startup. Update `tests/integration/` and the local development instructions to cover the backend tests. |
+| Backend | Register catalog routes in `cmd/api/main.go` and `internal/httpapi/`. Keep intake, collection, storage, and publication in the existing Go module. Reuse `internal/identity/` and preserve `internal/monitoring/`. Generate `docs/swagger.json` again and extend `tests/integration/`. |
 
 [Repository inventory](../../docs/repositories.md), [implemented foundation model](../../docs/data-model.md).
 
 ## Implementation Sequence
 
-1. **Compatible persistence and protected intake.** Add schema and indexes, upgrade grants on retained volumes, and expose role-checked product, offer and verified-link operations. Verify both owners' existing access and unchanged references.
-2. **Collection and publication.** Connect source policy, parsing, request identity and durable recovery. Verify with the controlled HTTP source. Add the definitive live adapter after the Admin approval and exact sample identity checks.
-3. **Public catalog API and handoff.** Finish comparison and history responses, stable errors and recovery status. Verify public reads during a Keycloak outage and document the contract for the partner.
-4. **Backend verification and delivery evidence.** Run API rehearsals without a frontend checkout. Link at least three substantive, independently verifiable development increments. Record the partner's integrated browser evidence when available.
+1. Add the schema and indexes. Upgrade permissions on retained volumes. Set up the controlled store and source approval procedure.
+2. Deliver the public catalog, comparison, and history API with two controlled offers as the first testable backend increment. Make sure that the API starts and serves public reads with Keycloak stopped.
+3. Add protected operations for products, offers, and verified links. Add collection and publication with the controlled store. After source approval and exact offer identification, add the definitive adapter and do the live walkthrough.
+4. Add status and recovery by request key. Test recovery during a source pause. Test restart with retained storage. Make sure that both owners retain access and that their monitoring references stay the same.
+5. Give the API contract to the partner. Do final backend tests without a frontend checkout. Link at least three increments with independent test evidence. If the partner supplies browser evidence, record the results.
 
 ## Acceptance Traceability
 
 | Sprint 4 obligation | Backend evidence and partner dependency |
 | --- | --- |
-| 1. First fully functional module | SC-001. Prove approved live intake, collection, persistence and anonymous catalog, comparison and history reads through the API. Also run a controlled two-offer comparison. The complete module sign-off requires the partner's corresponding browser evidence. |
-| 2. Persistence | SC-002. Record identifiers, approved link and at least two observations before and after an API stack restart without reseeding. Verify that an existing monitoring still refers to the original product. |
-| 3. Validation | SC-003. Exercise field, source, identity, expiry, anomaly, concurrency, role and ownership cases by API and inspect durable state. The partner verifies form feedback in the integrated UI. |
-| 4. Error messages | SC-004. Verify actionable API error details, corrected input, duplicate links and recovery by request key. The partner verifies that the displayed messages and recovery controls work. |
-| 5. Navigation | SC-005. Provide stable resource IDs and store destinations. Track the browser navigation demonstration as partner-owned integrated evidence. |
-| 6. Organized commits | SC-006. Link at least three substantive development increments and record the accepted coordination and backend SHAs with applicable checks. The combined delivery records the partner's frontend acceptance revision and evidence. |
+| 1. First fully functional module | SC-001. Demonstrate approved live intake, collection, storage, and anonymous reads of the catalog, comparison, and history. Do a separate controlled comparison with two offers. The partner supplies browser evidence for full acceptance. |
+| 2. Persistence | SC-002. Record the IDs, approved link, and at least two observations before and after an API restart without reseeding. Make sure that an existing monitoring still points to the original product. |
+| 3. Validation | SC-003. Do API tests for fields, source rules, identity, expiry, anomalies, concurrent requests, roles, and ownership. Examine the stored state. The partner tests form feedback in the integrated application. |
+| 4. Error messages | SC-004. Do tests for actionable API errors, corrected input, duplicate links, and recovery by request key. The partner tests the visible messages and recovery controls. |
+| 5. Navigation | SC-005. Give the partner stable resource IDs and store destinations. The partner supplies evidence for browser navigation. |
+| 6. Organized commits | SC-006. Link at least three substantive development increments. Record the accepted coordination and backend SHAs and the results of the applicable checks. The combined delivery records the partner's frontend revision and evidence. |
 
 ## Assumptions and Open Decisions
 
-- Planning adopts explicit single-offer collection, publication-based catalog visibility and a single Sprint 4 API instance. Multi-worker source budgeting belongs to later design.
-- **Open before the definitive adapter and live collection.** The Admin must select and approve the domain, exact category, URLs, data-use scope and limits. Verify the sample offer's exact variant and package and select an offer that can provide an available observation. RoboCore remains a candidate. [Source decision](research.md#r1-real-source-selection-and-approval)
-- **Partner dependency.** Track the integrated browser outcomes as pending until the partner supplies dated evidence. The backend can be developed, verified and handed off independently.
+The plan uses explicit collection of one offer, catalog visibility based on publication, and one Sprint 4 API instance. Sprint 4 leaves source limits across multiple workers to later design.
+
+The Admin must approve the source before work on the definitive adapter and live collection. The approval must give the domain, exact category, URLs, permitted data use, and limits. Make sure that the sample offer matches the exact variant and package. Select an offer that can give an available observation. RoboCore remains a candidate.
+
+If RoboCore cannot meet the criteria, select another candidate. Make sure that the new candidate meets the same criteria. [Source decision](research.md#r1-real-source-selection-and-approval).
+
+The backend team can develop, test, and give the API to the partner independently. Keep browser outcomes pending until the partner gives dated evidence.
