@@ -6,11 +6,11 @@ repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
 
 select_loopback_ports() {
   # Keep the sockets open while selecting distinct ports; Compose reports later conflicts.
-  read -r MONGO_HOST_PORT KEYCLOAK_HOST_PORT API_HOST_PORT FRONTEND_HOST_PORT < <(python3 -c 'import socket
-sockets = [socket.socket() for _ in range(4)]
+  read -r MONGO_HOST_PORT KEYCLOAK_HOST_PORT API_HOST_PORT FRONTEND_HOST_PORT CATALOG_STORE_PORT < <(python3 -c 'import socket
+sockets = [socket.socket() for _ in range(5)]
 for listener in sockets: listener.bind(("127.0.0.1", 0))
 print(*(listener.getsockname()[1] for listener in sockets))')
-  export MONGO_HOST_PORT KEYCLOAK_HOST_PORT API_HOST_PORT FRONTEND_HOST_PORT
+  export MONGO_HOST_PORT KEYCLOAK_HOST_PORT API_HOST_PORT FRONTEND_HOST_PORT CATALOG_STORE_PORT
 }
 
 configure_isolated_project() {
@@ -28,6 +28,7 @@ configure_isolated_project() {
 cleanup_isolated_project() {
   local test_exit_status=$?
   trap - EXIT
+  if [[ -n ${catalog_store_pid:-} ]]; then kill "$catalog_store_pid" 2>/dev/null || true; wait "$catalog_store_pid" 2>/dev/null || true; fi
   if "${compose_command[@]}" down --volumes --remove-orphans --rmi local; then
     rm -rf -- "$test_workspace_dir"
   else
@@ -49,6 +50,13 @@ prepare_test_workspace() {
 }
 
 start_test_stack() {
+  go build -o "$test_workspace_dir/catalog-store" "$repo_root/tests/integration/catalog-store.go"
+  "$test_workspace_dir/catalog-store" -address "127.0.0.1:$CATALOG_STORE_PORT" &
+  catalog_store_pid=$!
+  export INTEGRATION_TEST_CATALOG_STORE_URL="http://127.0.0.1:$CATALOG_STORE_PORT"
+  export INTEGRATION_TEST_CATALOG_POLICY_FILE="$test_workspace_dir/catalog-policy.json"
+  python3 "$repo_root/tests/integration/catalog-store-setup.py" \
+    "$INTEGRATION_TEST_CATALOG_STORE_URL" "$INTEGRATION_TEST_CATALOG_POLICY_FILE"
   bash "$test_workspace_dir/scripts/db.sh" up
   bash "$test_workspace_dir/scripts/db.sh" init
   bash "$test_workspace_dir/scripts/db.sh" seed

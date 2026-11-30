@@ -8,10 +8,10 @@ Paths start at the coordination checkout. Paths under `services/backend/` refer 
 
 ## Phase 1. Setup
 
-- [ ] T001 [P] Add `setup-api` and `build-api` in `Makefile` and `scripts/setup-local.sh`. Share setup steps with the full-stack targets. Use the pinned Go version and backend tools without a frontend checkout or Node.
-- [ ] T002 Add `test-api` in `Makefile`. Use the existing backend unit, lint, and Swagger commands without Node.
-- [ ] T003 [P] Record the actual coordination and backend revisions in `specs/003-catalog-comparison/delivery-evidence.md`. Record what the existing tests cover.
-- [ ] T004 [P] Add a controlled HTTP store for `tests/integration/stack-lifecycle.sh` in `tests/integration/catalog-store.go`. Give two offers for the same variant and package. Use an isolated test policy and no live source.
+- [X] T001 [P] Add `setup-api` and `build-api` in `Makefile` and `scripts/setup-local.sh`. Share setup steps with the full-stack targets. Use the pinned Go version and backend tools without a frontend checkout or Node.
+- [X] T002 Add `test-api` in `Makefile`. Use the existing backend unit, lint, and Swagger commands without Node.
+- [X] T003 [P] Record the actual coordination and backend revisions in `specs/003-catalog-comparison/delivery-evidence.md`. Record what the existing tests cover.
+- [X] T004 [P] Add a controlled HTTP store for `tests/integration/stack-lifecycle.sh` in `tests/integration/catalog-store.go`. Give two offers for the same variant and package. Use an isolated test policy and no live source.
 
 ## Phase 2. Database and API Foundation
 

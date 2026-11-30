@@ -49,20 +49,23 @@ case "${1:-}" in
   path)
     checkout "$2"
     ;;
-  prepare)
-    for tool in git go node npm make docker openssl python3; do
+  prepare|prepare-api)
+    for tool in git go make docker openssl python3; do
       command -v "$tool" >/dev/null || die "missing prerequisite $tool"
     done
     "${compose[@]}" config --services >/dev/null
     docker info --format '{{.ServerVersion}}' >/dev/null || die 'cannot access the Docker daemon'
     go_version=$(awk '$1 == "golang" {print $2}' .tool-versions)
-    node_version=$(awk '$1 == "nodejs" {print $2}' .tool-versions)
-    npm_version=$(sed -n 's/^NPM_VERSION=//p' .env.example)
     [[ $(go env GOVERSION) == "go$go_version" ]] || die "select Go $go_version"
-    [[ $(node --version) == "v$node_version" ]] || die "select Node $node_version"
-    [[ $(npm --version) == "$npm_version" ]] || die "select npm $npm_version"
     checkout api >/dev/null
-    checkout frontend >/dev/null
+    if [[ $1 == prepare ]]; then
+      for tool in node npm; do command -v "$tool" >/dev/null || die "missing prerequisite $tool"; done
+      node_version=$(awk '$1 == "nodejs" {print $2}' .tool-versions)
+      npm_version=$(sed -n 's/^NPM_VERSION=//p' .env.example)
+      [[ $(node --version) == "v$node_version" ]] || die "select Node $node_version"
+      [[ $(npm --version) == "$npm_version" ]] || die "select npm $npm_version"
+      checkout frontend >/dev/null
+    fi
     if [[ ! -e .env && ! -L .env ]]; then
       (umask 077; set -o noclobber; cat .env.example > .env)
     fi

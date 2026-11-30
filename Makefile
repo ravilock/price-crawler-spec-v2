@@ -1,4 +1,4 @@
-.PHONY: setup build run-db init-db seed-db verify-db run-api run-frontend run-all stop-all test test-db test-integration check-realm
+.PHONY: setup setup-api build build-api run-db init-db seed-db verify-db run-api run-frontend run-all stop-all test test-api test-db test-integration check-realm
 
 compose = docker compose --env-file .env.example $(if $(wildcard .env),--env-file .env) -f docker-compose.yaml
 setup_local = bash scripts/setup-local.sh
@@ -7,17 +7,24 @@ tools_dir = $(CURDIR)/artifacts/bin
 golangci_version = v2.15.0
 swagger_version = v0.36.8
 
-setup:
-	$(setup_local) prepare
+setup-api:
+	$(setup_local) prepare-api
 	dir=$$($(setup_local) path api) && cd "$$dir" && go mod download && go tool swag --version
-	dir=$$($(setup_local) path frontend) && cd "$$dir" && npm ci
 	GOBIN="$(tools_dir)" go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(golangci_version)
 	GOBIN="$(tools_dir)" go install github.com/go-swagger/go-swagger/cmd/swagger@$(swagger_version)
 	$(compose) pull mongodb identity-db keycloak
-	@set -e; for service in api frontend; do \
+	@set -e; for service in api; do \
 		dir=$$($(setup_local) path "$$service"); \
 		for image in $$(awk '$$1 == "FROM" && $$2 != "scratch" {print $$2}' "$$dir/Dockerfile"); do docker pull "$$image"; done; \
 	done
+
+setup: setup-api
+	$(setup_local) prepare
+	dir=$$($(setup_local) path frontend) && cd "$$dir" && npm ci
+	@dir=$$($(setup_local) path frontend); for image in $$(awk '$$1 == "FROM" && $$2 != "scratch" {print $$2}' "$$dir/Dockerfile"); do docker pull "$$image"; done
+
+build-api:
+	$(compose) build api
 
 build:
 	$(compose) build api frontend
@@ -59,6 +66,8 @@ test-db:
 test-integration: test-db
 	bash tests/integration/stack-lifecycle.sh
 
-test:
+test-api:
 	dir=$$($(setup_local) path api) && cd "$$dir" && go test ./... && "$(tools_dir)/golangci-lint" run ./... && SWAGGER_BIN="$(tools_dir)/swagger" bash scripts/check-contract.sh
+
+test: test-api
 	dir=$$($(setup_local) path frontend) && cd "$$dir" && npm run lint && npm run build
