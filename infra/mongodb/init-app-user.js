@@ -6,17 +6,30 @@ try {
   if (!username || !password) throw new Error("application credentials missing");
 
   const role = "price_crawler_application";
-  const privileges = [
+  const previousPrivileges = [
     { resource: { db: database.getName(), collection: "user_profiles" }, actions: ["find", "insert"] },
     { resource: { db: database.getName(), collection: "product_identities" }, actions: ["find"] },
     { resource: { db: database.getName(), collection: "monitorings" }, actions: ["find", "insert", "remove", "update"] },
+  ];
+  const privileges = [
+    ...previousPrivileges.filter(({ resource }) => resource.collection !== "product_identities"),
+    { resource: { db: database.getName(), collection: "product_identities" }, actions: ["find", "insert"] },
+    { resource: { db: database.getName(), collection: "catalog_sources" }, actions: ["find"] },
+    ...["source_request_state", "catalog_offers", "collection_attempts"].map((collection) =>
+      ({ resource: { db: database.getName(), collection }, actions: ["find", "insert", "update"] })),
+    ...["price_observations", "offer_publications", "collection_evidence"].map((collection) =>
+      ({ resource: { db: database.getName(), collection }, actions: ["find", "insert"] })),
   ];
   const normalize = (entries) => entries.map(({ resource, actions }) =>
     JSON.stringify([resource.db, resource.collection, [...actions].sort()])).sort().join("\n");
   const savedRole = database.getRole(role, { showPrivileges: true });
   if (!savedRole) {
     database.createRole({ role, privileges, roles: [] });
-  } else if (savedRole.roles.length || normalize(savedRole.privileges) !== normalize(privileges)) {
+  } else if (!savedRole.roles.length && normalize(savedRole.privileges) === normalize(previousPrivileges)) {
+    database.updateRole(role, { privileges, roles: [] });
+  }
+  const finalRole = database.getRole(role, { showPrivileges: true });
+  if (!finalRole || finalRole.roles.length || normalize(finalRole.privileges) !== normalize(privileges)) {
     throw new Error("application role differs from the expected privileges");
   }
 

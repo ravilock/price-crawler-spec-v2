@@ -4,18 +4,29 @@ try {
   load(base + "schemas/user-profile.js");
   load(base + "schemas/product-identity.js");
   load(base + "schemas/monitoring.js");
+  load(base + "schemas/catalog-source.js");
+  load(base + "schemas/catalog-offer.js");
+  load(base + "schemas/catalog-collection.js");
+  load(base + "schemas/catalog-publication.js");
   load(base + "indexes.js");
   const d = authenticatedDatabase();
-  const definitions = { user_profiles: userProfileValidation, product_identities: productIdentityValidation, monitorings: monitoringValidation };
+  const definitions = { user_profiles: userProfileValidation, product_identities: productIdentityValidation, monitorings: monitoringValidation,
+    catalog_sources: catalogSourceValidation, source_request_state: sourceRequestStateValidation,
+    catalog_offers: catalogOfferValidation, collection_attempts: collectionAttemptValidation,
+    price_observations: priceObservationValidation, offer_publications: offerPublicationValidation,
+    collection_evidence: collectionEvidenceValidation };
   const canonical = (value) => EJSON.stringify(value, { relaxed: false });
   for (const [name, expected] of Object.entries(definitions)) {
     const info = d.getCollectionInfos({ name });
     if (info.length !== 1 || canonical(info[0].options.validator) !== canonical(expected.validator) || info[0].options.validationLevel !== "strict" || info[0].options.validationAction !== "error") throw new Error(name + ": validator mismatch");
     const indexes = d.getCollection(name).getIndexes();
-    if (indexes.some((index) => index.expireAfterSeconds !== undefined)) throw new Error(name + ": unexpected TTL index");
+    for (const actual of indexes) {
+      if (actual.name === "_id_" && canonical(actual.key) === canonical({ _id: 1 })) continue;
+      if (!indexSpecifications[name].some((expected) => indexMatches(actual, expected))) throw new Error(name + ": index mismatch");
+    }
     for (const index of indexSpecifications[name]) {
       const actual = indexes.find((item) => item.name === index.options.name);
-      if (!actual || canonical(actual.key) !== canonical(index.key) || Boolean(actual.unique) !== Boolean(index.options.unique) || actual.partialFilterExpression || actual.sparse || actual.hidden || actual.collation) throw new Error(name + ": index mismatch");
+      if (!actual || !indexMatches(actual, index)) throw new Error(name + ": index mismatch");
     }
     print("verify: " + name + " validator and indexes OK: " + indexes.map((index) => index.name).join(", "));
   }

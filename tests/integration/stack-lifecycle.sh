@@ -81,4 +81,5 @@ configure_isolated_project
 trap cleanup_isolated_project EXIT
 prepare_test_workspace
 start_test_stack
+bash "$repo_root/tests/integration/catalog-source-approval.sh" "$test_workspace_dir"
 run_host_integration_suite

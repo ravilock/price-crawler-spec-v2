@@ -5,6 +5,10 @@ try {
   load(base + "schemas/user-profile.js");
   load(base + "schemas/product-identity.js");
   load(base + "schemas/monitoring.js");
+  load(base + "schemas/catalog-source.js");
+  load(base + "schemas/catalog-offer.js");
+  load(base + "schemas/catalog-collection.js");
+  load(base + "schemas/catalog-publication.js");
   load(base + "indexes.js");
 
   const database = authenticatedDatabase();
@@ -12,6 +16,13 @@ try {
     user_profiles: userProfileValidation,
     product_identities: productIdentityValidation,
     monitorings: monitoringValidation,
+    catalog_sources: catalogSourceValidation,
+    source_request_state: sourceRequestStateValidation,
+    catalog_offers: catalogOfferValidation,
+    collection_attempts: collectionAttemptValidation,
+    price_observations: priceObservationValidation,
+    offer_publications: offerPublicationValidation,
+    collection_evidence: collectionEvidenceValidation,
   };
 
   for (const [name, validation] of Object.entries(definitions)) {
@@ -26,20 +37,22 @@ try {
 
       if (info.length) {
         const collection = database.getCollection(name);
-        if (collection.findOne({ $nor: [{ $jsonSchema: validation.validator.$jsonSchema }] }, { _id: 1 })) {
+        if (collection.findOne({ $nor: [validation.validator] }, { _id: 1 })) {
           throw new Error("existing documents do not satisfy the expected schema");
         }
         const indexes = collection.getIndexes();
-        if (indexes.some((index) => index.expireAfterSeconds !== undefined)) {
-          throw new Error("TTL index conflicts with the model");
+        for (const actual of indexes) {
+          if (actual.name === "_id_" && JSON.stringify(actual.key) === '{"_id":1}') continue;
+          if (!indexSpecifications[name].some((expected) => indexMatches(actual, expected))) {
+            throw new Error("existing index conflicts with the model");
+          }
         }
         for (const expected of indexSpecifications[name]) {
           for (const actual of indexes) {
             const sameName = actual.name === expected.options.name;
             const sameKey = JSON.stringify(actual.key) === JSON.stringify(expected.key);
             if (!sameName && !sameKey) continue;
-            if (!sameName || !sameKey || Boolean(actual.unique) !== Boolean(expected.options.unique) ||
-                actual.partialFilterExpression || actual.sparse || actual.hidden || actual.collation) {
+            if (!indexMatches(actual, expected)) {
               throw new Error("existing index conflicts with " + expected.options.name);
             }
           }

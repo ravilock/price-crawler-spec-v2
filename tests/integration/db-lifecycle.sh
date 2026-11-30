@@ -32,8 +32,25 @@ db() { bash "$tmp/scripts/db.sh" "$@"; }
 db up
 # Create a valid sentinel in one collection, then let init complete the rest.
 "${compose[@]}" exec -T mongodb mongosh --nodb --quiet --eval 'load("/opt/price-crawler/mongodb/bootstrap.js"); const d=authenticatedDatabase(); d.createCollection("user_profiles"); d.user_profiles.insertOne({_id:ObjectId("650000000000000000000099"),keycloak_subject:"test:sentinel",name:"Sentinel",email:"sentinel@example.com",created_at:new Date("2024-01-01"),updated_at:new Date("2024-01-01")});'
+printf '%s\n' 'isolated-test-password' > "$tmp/.secrets/mongo-app-password"
+"${compose[@]}" exec -T mongodb mongosh --nodb --quiet --file /dev/stdin < "$tmp/tests/integration/catalog-role-setup.js"
 db init
 db init
+upgrade_check() {
+  "${compose[@]}" exec -T -e "CATALOG_UPGRADE_ACTION=$1" mongodb mongosh --nodb --quiet --file /dev/stdin < "$tmp/tests/integration/catalog-upgrade-check.js"
+}
+upgrade_check add-index >/dev/null
+if db init; then echo 'unexpected index was accepted' >&2; exit 1; fi
+upgrade_check drop-index >/dev/null
+upgrade_check add-privilege >/dev/null
+role_before=$(upgrade_check role-snapshot)
+if db init; then echo 'unexpected role privileges were accepted' >&2; exit 1; fi
+role_after=$(upgrade_check role-snapshot)
+[[ $role_before == "$role_after" ]] || { echo 'a denied role upgrade changed privileges' >&2; exit 1; }
+upgrade_check drop-privilege >/dev/null
+db init
+"${compose[@]}" exec -T mongodb mongosh --nodb --quiet --file /dev/stdin < "$tmp/tests/integration/catalog-schema.js"
+"${compose[@]}" exec -T mongodb mongosh --nodb --quiet --file /dev/stdin < "$tmp/tests/integration/catalog-role-check.js"
 db seed
 db verify
 bash "$tmp/tests/integration/fixture-rerun.sh"

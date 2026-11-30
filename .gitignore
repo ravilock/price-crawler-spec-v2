@@ -2,3 +2,5 @@
 /.env
 /.secrets/
 /artifacts/
+__pycache__/
+*.pyc

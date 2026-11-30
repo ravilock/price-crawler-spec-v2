@@ -11,8 +11,9 @@ failed() { printf 'db: %s\n' "$*" >&2; exit 1; }
 case "$action" in
   up|status|init|seed|verify|stop|start|down) (($# == 0)) || invalid "unexpected arguments for $action" ;;
   snapshot|assert-snapshot) (($# == 1)) || invalid "one snapshot path is required" ;;
+  configure-catalog-sources) (($# == 1)) || invalid 'one source policy path is required' ;;
   reset) if (($# != 2)) || [[ $1 != --confirm || $2 != price_crawler ]]; then invalid 'reset requires --confirm price_crawler'; fi ;;
-  *) invalid 'usage: db.sh {up|status|init|seed|verify|snapshot PATH|assert-snapshot PATH|stop|start|down|reset --confirm price_crawler}' ;;
+  *) invalid 'usage: db.sh {up|status|init|seed|verify|configure-catalog-sources PATH|snapshot PATH|assert-snapshot PATH|stop|start|down|reset --confirm price_crawler}' ;;
 esac
 
 # Read literal KEY=value pairs only; never source or evaluate local configuration.
@@ -95,6 +96,14 @@ case $action in
     else
       printf 'db: application-account provisioning skipped (database-only mode)\n'
     fi
+    ;;
+  configure-catalog-sources)
+    require_secret
+    wait_ready
+    approval=$root/.secrets/catalog-source-approval.json
+    [[ -f $1 && -r $1 && -f $approval && -r $approval ]] || invalid 'source policy and approval files are required'
+    python3 "$root/scripts/catalog-source-input.py" "$1" "$approval" |
+      "${compose[@]}" exec -T mongodb mongosh --nodb --quiet --file /opt/price-crawler/mongodb/configure-catalog-sources.js || failed 'catalog source configuration failed'
     ;;
   seed|verify)
     require_secret

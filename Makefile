@@ -1,4 +1,5 @@
-.PHONY: setup setup-api build build-api run-db init-db seed-db verify-db run-api run-frontend run-all stop-all test test-api test-db test-integration check-realm
+.PHONY: setup setup-api build build-api run-db init-db seed-db verify-db configure-catalog-sources run-api run-frontend run-all stop-all test test-api test-db test-integration check-realm
+export SOURCE_FILE
 
 compose = docker compose --env-file .env.example $(if $(wildcard .env),--env-file .env) -f docker-compose.yaml
 setup_local = bash scripts/setup-local.sh
@@ -40,6 +41,9 @@ seed-db:
 
 verify-db:
 	$(db) verify
+
+configure-catalog-sources:
+	$(db) configure-catalog-sources "$${SOURCE_FILE}"
 
 check-realm:
 	@set -e; config=$$($(compose) config --format json); printf '%s\n' "$$config" | python3 scripts/check-local-realm.py
