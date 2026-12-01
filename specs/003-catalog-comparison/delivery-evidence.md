@@ -68,4 +68,18 @@ The restart test kept two published observations with equal prices. It read two 
 
 Raw evidence expires after 30 days. The API has no route that returns the excerpt. Observations and publication decisions have no expiry rule.
 
-The full Phase 5 test coverage and the detailed quickstart evidence remain incomplete. The remaining tasks record these gaps.
+## Phase 5 retained storage and recovery
+
+On 2026-12-01, Codex operated `make test-integration` in a temporary Compose project. The coordination revision was `686305b5c243d29dcd17033b74a8e9b3f972f68f`. The backend revision was `50c4cd6d273c5cd9689adda74b97c71ea1570702`. The backend checkout also had the test changes for this report.
+
+The upgrade test prepared retained records before initialization. The product ID was `660000000000000000000099`. The owner IDs were `650000000000000000000097` and `650000000000000000000098`. The monitoring IDs were `670000000000000000000097` and `670000000000000000000098`. The test compared the saved records after two initialization operations and before sample data writes. The records matched. The existing application credentials worked after the role upgrade.
+
+The database test also started with a partial collection setup. It rejected an unexpected index and extra role permission. A second initialization succeeded after the test removed those differences. The retained volume and its records survived a database restart.
+
+The API restart test used controlled records. The product ID was `6b0ef310332a2b8b621cb24f`. The offer ID was `6b0ef310332a2b8b621cb250`. The offer link pointed to that product. The monitoring IDs were `6b0ef310332a2b8b621cb252` and `6b0ef310332a2b8b621cb253`. Their owner IDs were `650000000000000000000001` and `650000000000000000000002`.
+
+The published observation IDs ended in `0001` and `0002`. Their full IDs were `90000000-0000-4000-8000-000000000001` and `90000000-0000-4000-8000-000000000002`. Their collection times were `2026-12-01T16:17:20.474Z` and `2026-12-01T16:17:21.474Z`. Both prices were 100 cents. The history count was two. A new HTTP client returned the same history after the API restart. The offer record and both monitoring records also matched. The test made no sample data writes or new collection between these reads.
+
+The source was paused during recovery. Request `90000000-0000-4000-8000-000000000003` returned `publication_pending`. Its saved observation retained time `2026-12-01T16:17:22.474Z`. Request `90000000-0000-4000-8000-000000000004` returned `collection_interrupted`. The status reads left the saved attempts and source state unchanged. The test submitted the first key again. The API returned `published` with the original time.
+
+The test used saved observations to simulate interrupted writes. A separate recovery test made sure that status reads and recovery did not create a store client. The publication test simulated a lost database response after a decision write. T030 and T031 remain open for their full test coverage. They include a lost HTTP response.
