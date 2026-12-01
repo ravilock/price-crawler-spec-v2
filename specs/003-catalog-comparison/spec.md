@@ -112,6 +112,10 @@ Acceptance scenarios.
 - FR-008. Eligible comparison. The application must calculate the best price from published offers for the same product. The application must limit eligibility to offers with approved links, available stock, and unexpired prices.
 
   The application must show the lowest eligible price, its payment condition, and ties. It must state that prices exclude delivery costs. If no price qualifies, it must explain the result. It must show collection time and freshness and distinguish history from current prices. It must not put zero in place of a missing, ineligible, or failed price.
+
+  The current API joins the product, offer, source, publication, and observation records. A future design uses an asynchronous read model for each product. A read model stores data prepared for public reads. Each saved observation and each published decision requests a rebuild for that product.
+
+  The rebuild must use approved links and published decisions. A held observation must not change public results. A late observation must not replace a newer published result. The API must apply the 24-hour limit at read time. The future process must retry failed rebuilds and recover missed work. [Query analysis](research.md#query-analysis-and-future-read-model).
 - FR-009. Error messages and recovery. The application must identify the invalid field and explain the correction. It must keep safe form values after recoverable errors. For a duplicate, it must show how to open the existing offer. If identity does not match, it must direct the user to the identity evidence. If access fails, it must give the applicable sign-in or public screen.
 
   It must distinguish unavailable data and service or source errors from empty results. For a temporary error, it must give a retry path. If a source blocks access, it must direct the operator to policy review. After an uncertain write, the user must be able to read the stored result before trying again. A source pause or cooldown must still permit authorized recovery that uses only stored data. Public errors must exclude credentials, internal details, private data, and raw evidence.

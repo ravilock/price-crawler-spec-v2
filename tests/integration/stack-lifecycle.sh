@@ -60,6 +60,7 @@ start_test_stack() {
   bash "$test_workspace_dir/scripts/db.sh" up
   bash "$test_workspace_dir/scripts/db.sh" init
   bash "$test_workspace_dir/scripts/db.sh" seed
+  "${compose_command[@]}" up -d --wait --wait-timeout 300 keycloak
   "${compose_command[@]}" up -d --wait --wait-timeout 300 --build api
 }
 

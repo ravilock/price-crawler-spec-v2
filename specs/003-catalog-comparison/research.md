@@ -60,7 +60,23 @@ Canonical products already support private monitoring. The application uses one 
 
 An offer for a different variant cannot win. A pending price or an expired or unavailable offer cannot win. The API compares exact integer cents. If the number of prices is even, the API uses exact arithmetic for the median threshold.
 
-A title match or store SKU alone cannot establish product identity. A SKU is a stock identifier for a store. Data from the latest raw collection can disclose pending data or show a false price. A separate cache for the latest price duplicates publication state and requires separate repairs. [Implemented model](../../docs/data-model.md), [publication decision record](../../docs/adr/0001-separar-observacao-e-publicacao.md), [comparison rules](../../price-crawler.md#5-observações-publicação-e-comparação).
+A title match or store SKU alone cannot establish product identity. A SKU is a stock identifier for a store. Data from the latest raw collection can disclose pending data or show a false price. A separate read model duplicates publication state and requires recovery. [Implemented model](../../docs/data-model.md), [publication decision record](../../docs/adr/0001-separar-observacao-e-publicacao.md), [comparison rules](../../price-crawler.md#5-observações-publicação-e-comparação).
+
+### Query analysis and future read model
+
+On 2026-11-30 in America/Recife, a disposable MongoDB 7.0.48 container supplied the query results. The data used 10 products, 30 offers, and 600 observations. It included 570 published decisions and 30 held decisions. The test used the indexes in `infra/mongodb/indexes.js`. The sample used only query fields and did not use collection validators. It did not use live data.
+
+The first catalog query scanned 10 product records. Its joins passed 570 published observations to the grouping step. The query returned six rows for a page size of five. The extra row determines whether another page exists. A later catalog query also scanned 10 product records and passed 285 observations to grouping.
+
+The comparison query found one product through its ID index. Its joins passed 57 published observations to the sort. The grouping step returned three offers. The history query also found one product through its ID index. It passed 57 observations to the sort and returned six rows. A later history query passed 30 of those observations to the sort.
+
+The offer join used `ix_catalog_offers_product`. The publication join used `ix_offer_publications_history`. The source and observation joins used their `_id_` indexes. MongoDB combined the final sort and limit in the list and history queries. The sample is small and does not establish a performance limit. [Delivery evidence](delivery-evidence.md#phase-3-query-analysis).
+
+The desired future design keeps a separate read model for each product. A read model stores data prepared for public reads. A saved observation and a new published decision each request a rebuild for the affected product. The rebuild reads approved links, published decisions, and their observations. An observation without a published decision cannot enter the public model.
+
+The rebuild must preserve the latest published observation by its original time and stable ID. A held result cannot change the public model. A newer unknown or unavailable result replaces the older published state. When the API reads the model, it must calculate expiry from the original time. The process must retry failed rebuilds and recover missed work. It must prevent an older concurrent rebuild from replacing a newer result.
+
+This read model is a future design. Sprint 4 continues to read the source records directly.
 
 ## R4. Persistence and upgrade on standalone MongoDB
 

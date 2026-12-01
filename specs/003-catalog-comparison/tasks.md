@@ -34,16 +34,16 @@ Independent test. Put two linked offers with saved publication decisions in the 
 
 ### Tests
 
-- [ ] T013 [P] [US1] Add public HTTP contract tests in `services/backend/internal/httpapi/catalog_public_test.go`. Cover the three routes, paging, safe fields, unknown IDs, and storage errors.
-- [ ] T014 [P] [US1] Add the controlled public journey tests in `services/backend/tests/integration/catalog_public_test.go`. Use stored test observations and decisions. Cover ties, exact variants and packages, held results, and the change from available to unknown or unavailable. Cover an older result that arrives late.
+- [X] T013 [P] [US1] Add public HTTP contract tests in `services/backend/internal/httpapi/catalog_public_test.go`. Cover the three routes, paging, safe fields, unknown IDs, and storage errors.
+- [X] T014 [P] [US1] Add the controlled public journey tests in `services/backend/tests/integration/catalog_public_test.go`. Use stored test observations and decisions. Cover ties, exact variants and packages, held results, and the change from available to unknown or unavailable. Cover an older result that arrives late.
 
 ### Implementation
 
-- [ ] T015 [US1] Add catalog, comparison, and history reads in `services/backend/internal/catalog/public_store.go`. Require “a `published` decision, the referenced observation, and an approved link”. Use original times and a stable ID order. Exclude private fields and apply the contract paging limits.
-- [ ] T016 [US1] Add comparison rules in `services/backend/internal/catalog/comparison.go`. Use the latest published observation per offer. Apply “The price expires at exactly 24 hours”. Compare exact cents for eligible offers of the same product. Return ties. If no price qualifies, return an empty list.
-- [ ] T017 [US1] Register the public routes in `services/backend/internal/httpapi/catalog_public.go` and `services/backend/cmd/api/main.go`. Serve them without identity lookups. Use the contract response fields and the no-store rule for time-sensitive data.
-- [ ] T018 [US1] Add `/readyz/public` in `services/backend/cmd/api/main.go` and `services/backend/internal/httpapi/server.go`. Use it for API health in `docker-compose.yaml`. Remove the API startup dependency on Keycloak from `docker-compose.yaml`. Keep the combined `/readyz` test. Start Keycloak explicitly for normal authenticated startup in `Makefile` and `tests/integration/stack-lifecycle.sh`.
-- [ ] T019 [US1] Test a cold API start with Keycloak stopped. Use the public journey in `specs/003-catalog-comparison/quickstart.md`. Record the results in `specs/003-catalog-comparison/delivery-evidence.md`.
+- [X] T015 [US1] Add catalog, comparison, and history reads in `services/backend/internal/catalog/public_store.go`. Require “a `published` decision, the referenced observation, and an approved link”. Use original times and a stable ID order. Exclude private fields and apply the contract paging limits.
+- [X] T016 [US1] Add comparison rules in `services/backend/internal/catalog/comparison.go`. Use the latest published observation per offer. Apply “The price expires at exactly 24 hours”. Compare exact cents for eligible offers of the same product. Return ties. If no price qualifies, return an empty list.
+- [X] T017 [US1] Register the public routes in `services/backend/internal/httpapi/catalog_public.go` and `services/backend/cmd/api/main.go`. Serve them without identity lookups. Use the contract response fields and the no-store rule for time-sensitive data.
+- [X] T018 [US1] Add `/readyz/public` in `services/backend/cmd/api/main.go` and `services/backend/internal/httpapi/server.go`. Use it for API health in `docker-compose.yaml`. Remove the API startup dependency on Keycloak from `docker-compose.yaml`. Keep the combined `/readyz` test. Start Keycloak explicitly for normal authenticated startup in `Makefile` and `tests/integration/stack-lifecycle.sh`.
+- [X] T019 [US1] Test a cold API start with Keycloak stopped. Use the public journey in `specs/003-catalog-comparison/quickstart.md`. Record the results in `specs/003-catalog-comparison/delivery-evidence.md`.
 
 ## Phase 4. User Story 2. Prepare and Collect an Offer From a Real Store (P1)
 
