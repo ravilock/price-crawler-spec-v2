@@ -201,6 +201,11 @@ A API oferece consultas públicas de catálogo/comparação/histórico; operaç�
 ## 10. Observabilidade e auditoria
 
 - Logs estruturados em JSON, com identificação de job, oferta e domínio para diagnóstico.
+- Sprint 5 must log store operations in the API and workers. Include category discovery, store-wide discovery, and product retrieval.
+- Record the source, operation, request ID, time, outcome, and duration. Include the offer ID when one exists.
+- Record the HTTP status and destination host when available. Record redirects, denied requests, blocks, and retry times.
+- Exclude tokens, cookies, credentials, raw page content, and sensitive query values from logs.
+- Test the logs for successful requests, denied requests, blocks, and failures. Make sure that the logs identify the store operation.
 - `/metrics` no formato Prometheus para API e workers. Prometheus/Grafana não são serviços obrigatórios do Compose.
 - Medir tamanho da fila, jobs pendentes/executando/falhos, jobs por minuto, taxa de sucesso, latência média/p95, retries e requisições por domínio.
 - Auditar mudanças em fontes, limites, catálogo, matching, revisões de observações e regras de alerta, com ator, ação, entidade, antes/depois e data.
@@ -264,7 +269,7 @@ A pesquisa e validação de fonte da seção 3.1 começa no início do projeto e
 | 2 | Repositório GitHub estruturado, link registrado, modelo documental e banco inicial criados, com coleções, índices e validações necessários ao primeiro fluxo. |
 | 3 | Conexão ao banco, cadastro/login Keycloak com perfil local persistido, controle inicial de perfis, CRUD de monitoramentos e execução local documentada. Demonstrar as quatro operações e sua persistência. |
 | 4 | Módulo de catálogo e comparação completo, com coleta mínima real, histórico e consultas integradas. Comprovar persistência após reinício, validações, mensagens de erro, navegação e commits organizados. |
-| 5 | Deliver collection and operational review. Support discovery within an approved category and across an approved store. Include a queue, scheduler, matching, and anomaly review. Record rules, tests, bugs, and corrections. |
+| 5 | Deliver collection and operational review. Support discovery within an approved category and across an approved store. Include store operation logs, a queue, scheduler, matching, and anomaly review. Record rules, tests, bugs, and corrections. |
 | 6 | Módulo de monitoramentos e notificações completo, com grupos e integração de ponta a ponta. Revisar interface/navegação e registrar tratamento das observações efetivamente recebidas na pré-banca. |
 | 7 | Dashboards, relatório em tela, pesquisa, filtros e auditoria funcionais, conforme seções 2.1 e 10. Documentar a justificativa de não incluir exportação no MVP. |
 | 8 | Todas as funcionalidades integradas; permissões demonstradas, usabilidade e regras de negócio revisadas. Registrar e justificar qualquer alteração ou retirada de escopo. |
