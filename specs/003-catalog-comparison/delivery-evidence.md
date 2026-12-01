@@ -3,8 +3,8 @@
 The coordination baseline is `e8f54099a51d08220f034a85eaaf4266a787ad75`.
 The backend baseline is `a266d5dd4db9e66e8fdc514b80ac6d8d80f276c0`.
 The backend unit tests cover identity, HTTP handlers, and monitoring operations.
-The backend integration tests cover authentication, profiles, monitoring, and retained data.
-Catalog behavior and the live source remain pending.
+The backend integration tests cover authentication, profiles, monitoring, retained data, and catalog behavior.
+The catalog routes, public reads, controlled collection, and the live source are complete.
 The partner must supply browser evidence.
 
 ## Phase 2
@@ -82,4 +82,90 @@ The published observation IDs ended in `0001` and `0002`. Their full IDs were `9
 
 The source was paused during recovery. Request `90000000-0000-4000-8000-000000000003` returned `publication_pending`. Its saved observation retained time `2026-12-01T16:17:22.474Z`. Request `90000000-0000-4000-8000-000000000004` returned `collection_interrupted`. The status reads left the saved attempts and source state unchanged. The test submitted the first key again. The API returned `published` with the original time.
 
-The test used saved observations to simulate interrupted writes. A separate recovery test made sure that status reads and recovery did not create a store client. The publication test simulated a lost database response after a decision write. T030 and T031 remain open for their full test coverage. They include a lost HTTP response.
+The test used saved observations to simulate interrupted writes. A separate recovery test made sure that status reads and recovery did not create a store client. The publication test simulated a lost database response after a decision write. T030 and T031 later added the full status, replay, and restart coverage. The Phase 6 section records the final run.
+
+## Phase 6 integration and delivery evidence
+
+On 2026-12-01 in America/Recife, the Phase 6 checks passed with these baselines.
+The coordination revision was `f45744749f1881d0cf5cb59a7f0789694fb993ee`.
+The backend revision was `c3f7e799d409d2b32395b57bad72a84d27d3b705`.
+Both checkouts also contained the Phase 5 test changes and the Phase 6 changes.
+The checks used the coordination checkout and the backend checkout. The checks used no frontend checkout.
+
+### Commands and results
+
+| Command | Result |
+| --- | --- |
+| `make test-api` | Passed. The Go unit tests passed. `golangci-lint` v2.15.0 reported 0 issues. The Swagger diff was clean and `swagger validate` accepted version 2.0. |
+| `make test-db` | Passed. The lifecycle test covered retained records, role upgrades, catalog validators, and rejected index changes. |
+| `make test-integration` | Passed. The database lifecycle passed. The backend integration suite passed in 104.865s. The catalog package integration tests passed in 0.710s. The source approval tests passed. The runner removed its temporary project. |
+
+T030 added the status and replay contract tests.
+They cover absent, active, held, published, failed, and interrupted attempts.
+They cover `publication_pending`, `collection_interrupted`, and a saved outcome with an old `processing` record.
+They cover a key for a different offer, an uncertain result, and a denied new request with an unused key.
+They cover status reads and stored recovery during a pause and cooldown.
+
+T031 extended the restart and recovery integration test.
+It uses two observations with the same price.
+It covers interrupted writes, lost responses, and saved-outcome replay.
+It prepares two `processing` attempts and saves an observation for only one.
+It restarts the API and reads both statuses during a source pause.
+It makes sure that GET leaves the source state, attempts, observations, and publications unchanged.
+It recovers the saved observation with the same key and makes no second write.
+It compares IDs, times, links, and both owners' records before and after restart.
+
+The Article VI checks passed.
+`gofmt -l .` reported no files.
+`go vet ./...` reported no findings.
+`go build ./cmd/api ./cmd/worker` passed.
+`golangci-lint run ./...` reported 0 issues.
+The generated contract had 16 paths. Eleven paths belong to the catalog module.
+The three public routes and the eight operator paths match [the API contract](contracts/api.md).
+
+### Code review order
+
+1. Read `services/backend/internal/httpapi/catalog_public.go`. Examine the public route registration, the paging limits, and the safe read errors. The handlers are now named methods so `swag` can parse them.
+2. Read `services/backend/internal/httpapi/catalog_operator.go`. Examine the protected route registration and the role middleware. The methods `registerOffer`, `approveLink`, `createProduct`, and `collect` change state. The methods `listSources`, `listOffers`, `getOffer`, `listProducts`, and `status` read state.
+3. Examine the error paths in both files. `catalogReadError` maps storage failures to `503 temporarily_unavailable`. `writeCatalogError` maps catalog failures to stable codes and safe messages. The collection error path adds a retry time and a failed outcome.
+4. Read `services/backend/internal/httpapi/catalog_recovery_test.go`. Examine the status table, the replay test, the key-conflict and uncertain-result cases, and the pause/cooldown denials. Make sure that a status read never starts a collection.
+5. Read `services/backend/tests/integration/catalog_lifecycle_test.go`. Trace the seeded attempts, the API restart, the read-only status checks, the saved recovery, and the lost-response replays.
+6. Read `services/backend/cmd/api/main.go`. Only the API description changed.
+7. Read `services/backend/docs/swagger.json`. This file is generated. Compare it with [the API contract](contracts/api.md).
+8. Read `docs/local-development.md`. Examine the API-only setup, source configuration, and upgrade steps.
+9. Read `specs/003-catalog-comparison/quickstart.md`. Examine the source configuration and upgrade commands.
+10. Read `specs/003-catalog-comparison/tasks.md` and this file. These files record the task state and evidence.
+
+The state-changing points are `POST /offers`, `PUT /products/{productId}`, `PUT /offers/{offerId}/link`, and `POST /offers/{offerId}/collections`.
+The read-only points are the public reads and `GET` operator reads.
+`GET /offers/{offerId}/collections/{requestId}` makes no store request and no database write.
+
+### Six Sprint 4 obligations
+
+| Obligation | Result |
+| --- | --- |
+| 1. First fully functional module | The live walkthrough and the controlled two-offer comparison passed. The public API returned the catalog, comparison, ties, and history. Browser evidence stays pending with the partner. |
+| 2. Persistence | The retained-storage test kept two published observations, both monitoring references, and the application credentials across restart. |
+| 3. Validation | The Phase 2 to Phase 6 tests covered fields, source rules, identity, expiry, anomalies, concurrency, roles, and ownership. The final commands above passed. |
+| 4. Error messages | The API returns stable codes and field errors from [the contract](contracts/api.md). Recovery by request key passed. Visible browser messages stay pending with the partner. |
+| 5. Navigation | The API returns stable product and offer IDs and the approved store URL. Browser navigation and Back evidence stay pending with the partner. |
+| 6. Organized commits | The table below gives commits from separate stages. The Phase 6 commit follows review and approval. The partner revision stays pending. |
+
+| Stage | Repository and revision | Test result |
+| --- | --- | --- |
+| Public API | [backend `9a3643b`](https://github.com/ravilock/price-crawler-v2-backend/commit/9a3643b) | Phase 3 controlled public journey passed. |
+| Protected intake and link approval | [backend `b3cd5fe`](https://github.com/ravilock/price-crawler-v2-backend/commit/b3cd5fe) | Phase 4 operator contract tests passed. |
+| Controlled collection | [backend `827119c`](https://github.com/ravilock/price-crawler-v2-backend/commit/827119c) | Phase 4 controlled collection tests passed. |
+| Recovery and status | [backend `50c4cd6`](https://github.com/ravilock/price-crawler-v2-backend/commit/50c4cd6) | Phase 5 restart and recovery test passed. |
+| Catalog upgrades | [coordination `686305b`](https://github.com/ravilock/price-crawler-spec-v2/commit/686305b) | Phase 5 upgrade and partial-initialization tests passed. |
+| Retained-storage evidence | [coordination `f457447`](https://github.com/ravilock/price-crawler-spec-v2/commit/f457447) | Phase 5 retained-storage and recovery test passed. |
+
+The commits exclude credentials, access tokens, and private evidence.
+
+### Partner handoff
+
+The [API contract](contracts/api.md) and the [frontend handoff](contracts/ui.md) are ready for the partner.
+The generated Swagger contract matches the API contract.
+Browser navigation, Back behavior, deep links, refresh, and visible error evidence remain pending.
+The partner must supply the frontend revision and the browser evidence for sprint acceptance.
+T030 and T031 now pass their full status, replay, and restart coverage.

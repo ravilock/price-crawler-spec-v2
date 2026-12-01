@@ -58,6 +58,41 @@ git clone git@github.com:ravilock/price-crawler-v2-frontend.git services/fronten
 
 The frontend uses TypeScript 6.0.3 with typescript-eslint 8.73.0. The researched TypeScript 7.0.2 version conflicts with the available typescript-eslint peer dependency. See the [Sprint 2 foundation evidence](sprints/evidence/sprint-02/foundation.md) and [model evidence](sprints/evidence/sprint-02/model.md) for earlier runtime and database checks.
 
+## API-only development
+
+The API targets need the backend checkout only. They do not need a frontend checkout or Node.
+
+1. Run `make setup-api`. This installs the backend Go tools and pulls the API images.
+2. Run `make build-api`.
+3. Run `make run-db`, `make init-db`, and `make verify-db`.
+4. Run `make run-api`. This starts Keycloak, checks its setup, and starts the API.
+5. Run `make test-api`. This runs the Go tests, lint, and the Swagger contract check.
+
+The default API address is `http://127.0.0.1:8082`. The public readiness route is `/readyz/public`. The combined `/readyz` route also checks Keycloak.
+
+`make test-db` runs the database lifecycle test. `make test-integration` runs that test and starts a temporary stack for the Go integration suite. Neither target needs a frontend checkout.
+
+## Catalog source configuration
+
+Only a project Admin with local MongoDB administrative access applies a live source policy.
+Keep the independent approval record in `.secrets/catalog-source-approval.json`.
+Keep the proposed policy in a separate local file.
+Run `make configure-catalog-sources SOURCE_FILE=<approved-local-file>`.
+A denied request makes no policy change.
+[Catalog source policy](catalog-source-policy.md).
+
+## Upgrade with retained storage
+
+1. Start the existing database with `make run-db`.
+2. Run `make init-db` with the existing credentials.
+3. Run `make init-db` again.
+4. Run `make verify-db`.
+
+The upgrade keeps documents, indexes, credentials, and the existing application account.
+The command adds the Sprint 4 catalog permissions to an exact Sprint 3 role.
+A partial setup or an unexpected index fails the check.
+[Backend quickstart](../specs/003-catalog-comparison/quickstart.md).
+
 ## Start the local foundation
 
 With the pinned Go, Node, and npm versions selected, install GNU Make, Docker Engine with Compose, Bash, OpenSSL, and Python 3. Run from the coordination checkout:

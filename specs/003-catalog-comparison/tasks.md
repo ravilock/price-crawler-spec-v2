@@ -77,8 +77,8 @@ Independent test. Save two observations for one controlled offer. Restart the AP
 
 ### Tests
 
-- [ ] T030 [P] [US3] Add status and replay contract tests in `services/backend/internal/httpapi/catalog_recovery_test.go`. Cover absent, active, held, published, failed, and interrupted attempts. Test `publication_pending` and `collection_interrupted` on read-only GET. Test a saved outcome with an old `processing` record. Include a key for a different offer and an uncertain result. Cover status reads and stored recovery during a pause and cooldown. Cover a denied new request and make sure that it leaves its key unused.
-- [ ] T031 [P] [US3] Add recovery and restart tests in `services/backend/tests/integration/catalog_lifecycle_test.go`. Use two observations with the same price. Cover interrupted writes and lost responses. Prepare two attempts that still say `processing`. Save an observation for only one attempt. Restart the API. Read both statuses during a source pause. Make sure that GET changes no records and makes no store request. Recover the saved observation with the same key without a store request. Compare IDs, times, links, and both owners' records before and after restart.
+- [X] T030 [P] [US3] Add status and replay contract tests in `services/backend/internal/httpapi/catalog_recovery_test.go`. Cover absent, active, held, published, failed, and interrupted attempts. Test `publication_pending` and `collection_interrupted` on read-only GET. Test a saved outcome with an old `processing` record. Include a key for a different offer and an uncertain result. Cover status reads and stored recovery during a pause and cooldown. Cover a denied new request and make sure that it leaves its key unused.
+- [X] T031 [P] [US3] Add recovery and restart tests in `services/backend/tests/integration/catalog_lifecycle_test.go`. Use two observations with the same price. Cover interrupted writes and lost responses. Prepare two attempts that still say `processing`. Save an observation for only one attempt. Restart the API. Read both statuses during a source pause. Make sure that GET changes no records and makes no store request. Recover the saved observation with the same key without a store request. Compare IDs, times, links, and both owners' records before and after restart.
 - [X] T032 [P] [US3] Add upgrade tests in `tests/integration/db-lifecycle.sh` and `tests/integration/catalog-upgrade.js`. Cover fresh and retained storage, partial initialization, unexpected indexes or role permissions, and unchanged credentials.
 
 ### Implementation
@@ -90,11 +90,11 @@ Independent test. Save two observations for one controlled offer. Restart the AP
 
 ## Phase 6. Integration and Delivery Evidence
 
-- [ ] T037 [P] Generate `services/backend/docs/swagger.json` from the endpoint annotations. Compare it with `specs/003-catalog-comparison/contracts/api.md` before the partner uses it.
-- [ ] T038 [P] Update `docs/local-development.md` and `specs/003-catalog-comparison/quickstart.md`. Give the actual API setup, source configuration, upgrade, and test steps without a frontend checkout.
-- [ ] T039 Use `make test-api`, `make test-db`, and `make test-integration` from the coordination checkout. Record results in `specs/003-catalog-comparison/delivery-evidence.md`. Include the order for code review, points that change state, and error paths. Record formatting, lint, analysis, and contract results for constitution Article VI.
-- [ ] T040 Record the results for all six obligations in `specs/003-catalog-comparison/delivery-evidence.md`. Include at least three commits from separate stages of development. Include their repository links, revisions, and test results. Keep credentials and private evidence out of the commits. Record the partner revision and browser evidence after the partner gives them.
-- [ ] T041 Give the partner `specs/003-catalog-comparison/contracts/api.md` and `specs/003-catalog-comparison/contracts/ui.md` for the integrated tests. Keep browser navigation and visible error evidence pending until the partner supplies the results.
+- [X] T037 [P] Generate `services/backend/docs/swagger.json` from the endpoint annotations. Compare it with `specs/003-catalog-comparison/contracts/api.md` before the partner uses it.
+- [X] T038 [P] Update `docs/local-development.md` and `specs/003-catalog-comparison/quickstart.md`. Give the actual API setup, source configuration, upgrade, and test steps without a frontend checkout.
+- [X] T039 Use `make test-api`, `make test-db`, and `make test-integration` from the coordination checkout. Record results in `specs/003-catalog-comparison/delivery-evidence.md`. Include the order for code review, points that change state, and error paths. Record formatting, lint, analysis, and contract results for constitution Article VI.
+- [X] T040 Record the results for all six obligations in `specs/003-catalog-comparison/delivery-evidence.md`. Include at least three commits from separate stages of development. Include their repository links, revisions, and test results. Keep credentials and private evidence out of the commits. Record the partner revision and browser evidence after the partner gives them.
+- [X] T041 Give the partner `specs/003-catalog-comparison/contracts/api.md` and `specs/003-catalog-comparison/contracts/ui.md` for the integrated tests. Keep browser navigation and visible error evidence pending until the partner supplies the results.
 
 ## Dependencies and Order of Work
 

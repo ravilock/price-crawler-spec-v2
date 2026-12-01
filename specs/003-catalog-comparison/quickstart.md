@@ -30,6 +30,7 @@ make run-db
 make init-db
 make seed-db
 make verify-db
+make configure-catalog-sources SOURCE_FILE=<approved-local-file>
 make run-api
 make test-api
 make test-integration
@@ -39,24 +40,38 @@ Use `make seed-db` only on a new controlled project that uses the database sampl
 
 The default API address is `http://127.0.0.1:8082`. The API contract gives the request paths and the expected responses. [REST contract](contracts/api.md).
 
+### Configure a Source
+
+1. Use a local file for the proposed policy. Do not use the approval record as this file.
+2. Put the independent approval record in `.secrets/catalog-source-approval.json`.
+3. Run `make configure-catalog-sources SOURCE_FILE=<approved-local-file>`.
+4. Use `live` for the scope of a real source.
+5. Use a controlled policy for controlled tests.
+
+The command compares the policy with the approval record. It rejects a missing record or a scope difference without a write.
+Only a project Admin with local MongoDB administrative access can apply the policy.
+The runtime account can read the policy but cannot change it.
+[Catalog source policy](../../docs/catalog-source-policy.md), [source approval procedure](research.md#apply-a-source-approval).
+
 ### Existing Installation Upgrade and Restart
 
 1. With temporary Sprint 3 storage, record the product ID and the IDs, states, and references for both monitorings.
-2. Start MongoDB for that Compose project.
+2. Start MongoDB for that Compose project with `make run-db`.
 3. Use the existing credentials with `make init-db`.
 4. Use `make init-db` again.
-5. Make sure that the data and existing role protections stay the same.
-6. Make sure that the application has the new permissions.
-7. Do separate tests for partial initialization and unexpected differences in role permissions or indexes.
-8. Use the operator API to register a controlled offer.
-9. Link the offer to the canonical product through the API.
-10. Collect twice with distinct keys and include a repeat price.
-11. Record the product ID, offer ID, verified link, observation IDs, original times, and published history count.
-12. Stop the stack with `make stop-all`.
-13. Start the API stack with `make run-api`.
-14. Before initialization, sample data writes, or another collection, read the API with a new HTTP client.
-15. Make sure that the API returns the same facts and monitoring references.
-16. Make sure that expired observations stay in the published history.
+5. Use `make verify-db`.
+6. Make sure that the data and existing role protections stay the same.
+7. Make sure that the application has the new permissions.
+8. Do separate tests for partial initialization and unexpected differences in role permissions or indexes.
+9. Use the operator API to register a controlled offer.
+10. Link the offer to the canonical product through the API.
+11. Collect twice with distinct keys and include a repeat price.
+12. Record the product ID, offer ID, verified link, observation IDs, original times, and published history count.
+13. Stop the stack with `make stop-all`.
+14. Start the API stack with `make run-api`.
+15. Before initialization, sample data writes, or another collection, read the API with a new HTTP client.
+16. Make sure that the API returns the same facts and monitoring references.
+17. Make sure that expired observations stay in the published history.
 
 ### Keycloak Outage
 
