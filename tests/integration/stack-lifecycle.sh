@@ -76,6 +76,7 @@ run_host_integration_suite() {
   export INTEGRATION_TEST_STACK_DIR="$test_workspace_dir"
   cd "$backend_checkout_dir"
   go test -count=1 -tags=integration ./tests/integration
+  go test -count=1 -tags=integration ./internal/catalog -run '^Test(SourceGatePersistence|SourceClientStopsRedirect|PublicationDecisions|ControlledCollection|SavedOutcomeSurvivesWriteErrors)$'
 }
 
 configure_isolated_project

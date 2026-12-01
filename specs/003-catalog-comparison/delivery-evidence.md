@@ -30,3 +30,22 @@ The live source and browser evidence remain pending.
 ### Phase 3 query analysis
 
 On 2026-11-30 in America/Recife, the team used `explain("executionStats")` in a disposable MongoDB 7.0.48 container. The container had no network connection to other services. The test used 10 products, 30 offers, and 600 observations. It included 570 published decisions and 30 held decisions. The team removed the container after the test. [Query results](research.md#query-analysis-and-future-read-model).
+
+## Phase 4 controlled collection
+
+The controlled tests passed on 2026-12-01 in America/Recife. The coordination baseline is `d2d048e`. The backend baseline is `bdc3fb5`. The tests used a disposable MongoDB stack and a loopback store. An earlier stack run used the prior schema and failed the new identity error test. The team repeated the test with the updated schema.
+
+The `make test-api` and `make test-integration` commands passed. The API check included Go tests, lint, and Swagger validation. The focused MongoDB tests also passed. They covered denied connections, source blocks, retry times, identity errors, and decision write errors. The tests made sure that the prior publication remained after an error. The controlled HTTP test read the saved price through public comparison.
+
+Review the code in this order:
+
+1. Read `services/backend/internal/httpapi/catalog_operator.go`. Examine the collection route, role checks, actor, and safe errors.
+2. Read `services/backend/internal/catalog/collection_service.go`. Trace the attempt, source request, evidence, observation, and decision writes.
+3. Read `services/backend/internal/catalog/source_requests.go`. Examine admission, destination checks, redirects, blocks, and retry times.
+4. Read `services/backend/internal/catalog/controlled_adapter.go` and `services/backend/internal/catalog/collection.go`. Examine price, stock, and identity rules.
+5. Read `services/backend/internal/catalog/publications.go`. Examine earlier published prices, the threshold, and write errors.
+6. Read the collection and source tests. Examine denied connections, unchanged records, and the HTTP journey.
+
+The live adapter and live walkthrough remain pending Admin approval and identity evidence. The read-only collection status route remains in Phase 5. Swagger generation for the catalog routes remains in Phase 6. The controlled adapter cannot authorize a live source.
+
+The review retest covers failure writes, lost responses, and admission cleanup errors. It also covers an unresolved admission with a saved retry time. An approved redirect resumes after the source interval. A revoked redirect cannot make a connection. The controlled store gives conflicting stock signals. The public HTTP route returns unknown availability for that observation.

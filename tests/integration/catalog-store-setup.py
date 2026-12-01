@@ -38,7 +38,7 @@ def check_offers(base_url):
 
     second = read_offer(base_url + "/offer/2")
     for body, offer_id, price in ((first, "offer-1", "100.00"), (second, "offer-2", "120.00")):
-        for value in (offer_id, price, 'data-variant="blue"', 'data-package="single"', 'data-units="1"'):
+        for value in (offer_id, price, 'data-gtin="00012345600012"', 'data-variant="blue"', 'data-package="single"', 'data-units="1"'):
             if value not in body:
                 raise SystemExit("Controlled store returned an incorrect offer")
 

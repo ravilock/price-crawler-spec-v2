@@ -18,6 +18,6 @@ func main() {
 func offer(id, price string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		_, _ = w.Write([]byte(`<!doctype html><html><body><article data-id="` + id + `" data-variant="blue" data-package="single" data-units="1" data-stock="available" data-currency="BRL" data-price="` + price + `" data-payment="pix">Controlled offer</article></body></html>`))
+		_, _ = w.Write([]byte(`<!doctype html><html><body><article data-id="` + id + `" data-gtin="00012345600012" data-variant="blue" data-package="single" data-units="1" data-stock="available" data-currency="BRL" data-price="` + price + `" data-payment="pix">Controlled offer</article></body></html>`))
 	}
 }
