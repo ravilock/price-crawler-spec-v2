@@ -12,7 +12,7 @@ const catalogOfferValidation = {
       updated_at: { bsonType: "date" },
       link: {
         bsonType: "object",
-        required: ["product_id", "evidence_method", "evidence_reference", "actor_id", "verified_at", "variant", "packaging", "unit_count"],
+        required: ["product_id", "evidence_method", "evidence_reference", "actor_id", "verified_at"],
         additionalProperties: false,
         properties: {
           product_id: { bsonType: "objectId" },

@@ -26,7 +26,7 @@ The application uses a conditional write to reserve a request before it contacts
 
 ### `catalog_offers`
 
-An offer identifies a store page for a product. The record stores an ObjectId, source ID, normalized URL, active flag, dates, and an optional verified link. A verified link connects the offer to its canonical product. It records the product ObjectId, evidence method, evidence reference, actor profile ID, and verification time. It also records the normalized identifier, variant, package, and unit count that the server compared. [Offer identity evidence](contracts/api.md#offer-identity-evidence).
+An offer identifies a store page for a product. The record stores an ObjectId, source ID, normalized URL, active flag, dates, and an optional verified link. A verified link connects the offer to its canonical product. It records the product ObjectId, evidence method, evidence reference, actor profile ID, and verification time. It also records the identifiers that the server compared. Existing links can retain variant and package fields. [Offer identity evidence](contracts/api.md#offer-identity-evidence).
 
 A unique index prevents duplicate normalized URLs. One index uses the source and active flag to count active offers. Another index uses the linked product for public reads. The application keeps unlinked offers private. In Sprint 4, an operator can approve a link for an unlinked offer or submit the same decision again. Link reassignment and removal belong to future work.
 
@@ -68,7 +68,7 @@ The adapter reports success only for valid data from the source. If reliable sto
 
 The API registers the offer with its normalized URL and approved source. The single Sprint 4 API process examines registrations for each source one at a time. It looks for a duplicate before it applies the limit on active offers. If it finds a duplicate, it directs the operator to the existing offer. At the limit, it rejects new offers and can still collect existing offers. If writes occur at the same time, the unique index prevents a duplicate.
 
-The API makes sure that the evidence identifies the correct product, variant, and package. It uses a conditional update to add the verified link only while the offer has no link.
+The API compares the GTIN or the brand and model in the evidence with the canonical product. It does not compare variant or package descriptions or unit counts. It uses a conditional update to add the verified link only while the offer has no link.
 
 ### Start a Collection
 

@@ -40,20 +40,20 @@ Apply source approvals outside the HTTP API. [Source approval procedure](../rese
 
 ### Offer identity evidence
 
-The link request requires `productId`, `evidenceMethod`, `observedVariant.description`, `observedPackaging.description`, `observedPackaging.unitCount`, and `evidenceReference`. The operator supplies a nonblank reference to evidence for the exact variant and package. The server records the reference and compares the fields. An evidence reference alone cannot establish identity.
+The link request requires `productId`, `evidenceMethod`, and `evidenceReference`. The operator supplies a nonblank reference to identity evidence. The server records the reference and compares the required identifiers. An evidence reference alone cannot establish identity.
 
 | Evidence method | Required identifier fields | Server comparison |
 | --- | --- | --- |
 | `gtin` | `observedGtin` | Require a valid GTIN format and check digit on both values. Keep leading zeros. Require equality with the canonical GTIN. |
 | `brand_model` | `observedBrand` and `observedModel` | Require nonblank brand and model or MPN. Require equality with the canonical brand and model after normalization. |
 
-For both methods, normalize the descriptions by trimming, collapsing whitespace, and converting to lowercase. Apply the same rule to brand and model. Require exact variant and package descriptions after normalization. Require the same positive whole-number unit count.
+For the brand and model method, trim whitespace, collapse repeated whitespace, and convert the values to lowercase. The server does not compare variant or package descriptions or unit counts. For compatibility, it accepts these fields if a client supplies them. It ignores them when it approves or repeats a link.
 
 Reject a missing canonical product as `404 product_not_found`. Reject missing or malformed fields as `400 invalid_input`. Reject conflicting values as `400 identity_mismatch`.
 
-During collection, the adapter must supply the identifier fields for the approved method. The server compares them with the saved link. It also compares other available identifiers with the known canonical values. It compares variant and package facts that the source gives.
+During collection, the adapter must supply the identifier fields for the approved method. The server compares them with the saved link. It also compares other available identifiers with the known canonical values. It does not compare variant or package descriptions or unit counts.
 
-If a required identifier is missing or invalid, record a failed attempt with `source_data_invalid` and reason `identity_missing`. If an available identity fact conflicts, record a failed attempt with `source_data_invalid` and reason `identity_mismatch`. Both results leave the last publication unchanged. If the source omits variant or package facts, the recorded link evidence supplies those facts.
+If a required identifier is missing or invalid, record a failed attempt with `source_data_invalid` and reason `identity_missing`. If an available identifier conflicts, record a failed attempt with `source_data_invalid` and reason `identity_mismatch`. Both results leave the last publication unchanged.
 
 ### Collection outcomes and recovery
 

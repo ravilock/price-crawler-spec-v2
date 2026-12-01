@@ -48,7 +48,7 @@ A background queue or scheduler adds work from Sprint 5. Automatic browser rende
 
 ## R3. Identity intake and public projection
 
-The application keeps canonical products in the existing collection. A canonical product identifies the exact variant and package. Operators can register an offer privately before they approve its product link. The application stores evidence from a verified GTIN or an exact match of normalized brand and model or MPN. Both methods require the same variant and package.
+The application keeps canonical products in the existing collection. A canonical product identifies a variant and package. Operators can register an offer privately before they approve its product link. The application stores evidence from a matching GTIN or normalized brand and model or MPN. It does not compare variant or package descriptions or unit counts. A brand and model match can link different variants or packages.
 
 A GTIN is a global product identifier. An MPN is a manufacturer part number.
 

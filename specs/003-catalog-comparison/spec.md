@@ -12,13 +12,13 @@ Input. The six Sprint 4 obligations, the general project requirements, and the a
 
 ### Module sequence
 
-Sprint 4 delivers the catalog and comparison module. A visitor can find a shared product and compare offers for its exact variant and package. The visitor can read published price history and open the store page. The approved plan requires enough live collection to show this journey. [Approved plan, sections 2, 4, 5, and 12.1](../../price-crawler.md), [general project requirements](../../requisitos.md), [six Sprint 4 obligations](../../requisitos-por-sprint.md#entregas-obrigatórias---sprint-4).
+Sprint 4 delivers the catalog and comparison module. A visitor can find a shared product and compare its linked offers. The visitor can read published price history and open the store page. The approved plan requires enough live collection to show this journey. [Approved plan, sections 2, 4, 5, and 12.1](../../price-crawler.md), [general project requirements](../../requisitos.md), [six Sprint 4 obligations](../../requisitos-por-sprint.md#entregas-obrigatórias---sprint-4).
 
 A canonical product identifies the exact variant and package. The proposed flow lets a manager or admin select or create a canonical product. The operator registers one offer URL within an approved store category. The operator makes sure that the offer matches the product and requests collection. The application reads the store page and saves the price, payment condition, and availability. The public comparison and history use the results that the application accepts.
 
 Sprint 5 delivers the collection and operational review module. The crawler starts from a store domain and category that an Admin approves. It discovers offer pages within that scope. Queueing and scheduling control recurring collection. The crawler collects product identifiers and sale conditions. [Approved delivery sequence](../../price-crawler.md#121-sprints-simuladas-e-critérios-de-aceite).
 
-If identity, variant, and package agree, the system links the offer to the canonical product. The system sends ambiguous matches and suspect observations for operational review. The public catalog uses approved offers from stores in the configuration. Sprint 5 delivers discovery, scheduling, matching, and review.
+If the GTIN or the brand and model agree, the system can link the offer to the canonical product. The system does not compare variant or package descriptions or unit counts. The public catalog uses approved offers from stores in the configuration. Sprint 5 delivers discovery, scheduling, matching, and review.
 
 ### User Story 1. Compare prices and inspect their history (Priority P1)
 
@@ -29,7 +29,7 @@ Independent test. Put two offers with successive published observations in the c
 Acceptance scenarios.
 
 1. Open a product with published observations from the catalog. The page shows the variant, package, eligible offers, and lowest price. Each eligible offer shows the store, BRL price, payment condition, and collection time. The page states that prices exclude delivery costs.
-2. Compare two eligible offers for the same product. The lower price wins regardless of display order. The page shows equal lowest prices as ties. The comparison excludes a cheaper offer for a different variant or package.
+2. Compare two eligible offers for the same product. The lower price wins regardless of display order. The page shows equal lowest prices as ties. The comparison excludes offers linked to a different product.
 3. Return to a product with an offer whose last published price is expired, unavailable, or of unknown availability. The offer cannot win. The visitor can still read published history. The page distinguishes expiry, unavailability, and unknown availability. If no offer qualifies, the page states that there is no comparable current price.
 4. Open the history for a product with a more recent observation on hold. History shows only published entries. Each entry gives the original collection time and the availability. If an entry has a price and payment condition, history shows them.
 5. Open a public link directly without signing in. Refresh the page. Use browser Back. The same public pages work with all project roles and during an outage of the identity service. The visitor can return from history to comparison and from comparison to the catalog. The visitor can identify the store link before leaving Price Crawler.
@@ -92,7 +92,7 @@ Acceptance scenarios.
   The application must keep leading zeros. It must still read existing products. The operator must make sure that an existing optional identifier is valid before using it for a new link.
 - FR-005. Offer URL and identity. The application must require an absolute HTTP(S) product-page URL within an active approved source and category. It must reject URLs with embedded credentials and unsafe or unapproved destinations before sending a request. It must also reject redirects to unapproved destinations before sending a request.
 
-  A normalized offer URL must be unique. An offer can have at most one current approved link to an existing canonical product. The manager or admin can approve a link only with evidence for the same product, variant, and package. A verified GTIN or normalized brand with model or MPN can support the decision.
+  A normalized offer URL must be unique. An offer can have at most one current approved link to an existing canonical product. The manager or admin can approve a link with a matching GTIN or normalized brand and model or MPN. The server does not compare variant or package descriptions or unit counts. A brand and model match can link different variants or packages.
 
   A store SKU or title similarity alone cannot establish identity. A SKU is a stock identifier for a store. If identity evidence is missing or conflicts, the offer must stay out of public comparison and history. The server must enforce form, format, and business rules. The form must show feedback.
 - FR-006. Minimal live collection. The application must collect at least one real observation through the existing application flow. It must use one store and one category that an Admin approves. It must save the source, collection time, and identity evidence. It must save valid BRL prices and payment conditions. It must record availability as available, unavailable, or unknown.
