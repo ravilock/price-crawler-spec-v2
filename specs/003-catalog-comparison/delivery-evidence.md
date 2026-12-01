@@ -57,3 +57,15 @@ The selected green Hyper PETG listing identifies GTIN `6971636402305`, brand Cre
 On 2026-12-01, Ravi ran the live API walkthrough on the local stack. The approval reference was `robocore-3d-2026-12-01`. The [RoboCore offer](https://www.robocore.net/filamentos-impressao-3d-petg/filamento-hyper-petg-creality-verde) returned a published observation. Its original collection time was `2026-12-01T15:16:28.22Z`. The price was R$113.05 with Pix. The stock state was available.
 
 The product ID was `d243d26eb5c507445ce9fdf2`. The offer ID was `6b0ee49b3b0cd04eea2b9e84`. The observation and request ID was `12a435b0-4ef4-446e-9919-b240b23a1390`. The public comparison returned that offer as eligible and listed it as the best offer. The public history returned the same observation, price, stock state, and original time. The supplied transcript does not establish that the walkthrough used a separate demonstration project.
+
+## Phase 5 progress
+
+On 2026-12-01, the integration tests passed in a disposable Docker project. The coordination baseline was `0f3c797`. The backend baseline was `47e9fb5`. Both checkouts also contained the Phase 5 changes.
+
+`make test-api` passed the Go tests, lint, and Swagger format test. `make test-integration` passed the database and API integration tests. A later `make test-db` passed with two owner records prepared before initialization. The upgrade kept those records and the existing application credentials.
+
+The restart test kept two published observations with equal prices. It read two interrupted attempts during a source pause. It recovered the saved observation with its original time. The status reads did not add publication decisions or change attempt states. The test kept the product references for two owners.
+
+Raw evidence expires after 30 days. The API has no route that returns the excerpt. Observations and publication decisions have no expiry rule.
+
+The full Phase 5 test coverage and the detailed quickstart evidence remain incomplete. The remaining tasks record these gaps.
