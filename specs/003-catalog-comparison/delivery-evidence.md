@@ -49,3 +49,7 @@ Review the code in this order:
 The live adapter and live walkthrough remain pending Admin approval and identity evidence. The read-only collection status route remains in Phase 5. Swagger generation for the catalog routes remains in Phase 6. The controlled adapter cannot authorize a live source.
 
 The review retest covers failure writes, lost responses, and admission cleanup errors. It also covers an unresolved admission with a saved retry time. An approved redirect resumes after the source interval. A revoked redirect cannot make a connection. The controlled store gives conflicting stock signals. The public HTTP route returns unknown availability for that observation.
+
+On 2026-12-01, Admin Ravi Menezes Silva Leal approved academic price comparison for the RoboCore 3D printing category. The decision permits a ten-second minimum interval and same-domain redirects. The local approval record uses 30 days for evidence retention and requires Admin review after a block. The source policy includes the 206 product URLs found on the category page. It limits active offers to 100.
+
+The selected green Hyper PETG listing identifies GTIN `6971636402305`, brand Creality, model Hyper PETG, and a 1 kg green filament spool. The Admin supplied the product URL and identity details. The store page supplied the GTIN and product details. The saved response contained an available Pix price of R$113.05. The adapter read those facts from the saved response. The live API walkthrough remains pending.

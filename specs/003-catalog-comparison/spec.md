@@ -16,7 +16,7 @@ Sprint 4 delivers the catalog and comparison module. A visitor can find a shared
 
 A canonical product identifies the exact variant and package. The proposed flow lets a manager or admin select or create a canonical product. The operator registers one offer URL within an approved store category. The operator makes sure that the offer matches the product and requests collection. The application reads the store page and saves the price, payment condition, and availability. The public comparison and history use the results that the application accepts.
 
-Sprint 5 delivers the collection and operational review module. The crawler starts from a store domain and category that an Admin approves. It discovers offer pages within that scope. Queueing and scheduling control recurring collection. The crawler collects product identifiers and sale conditions. [Approved delivery sequence](../../price-crawler.md#121-sprints-simuladas-e-critérios-de-aceite).
+Sprint 5 delivers the collection and operational review module. An Admin selects either an approved category or the approved store-wide scope. The crawler discovers offer pages within that scope. Queueing and scheduling control recurring collection. The crawler collects product identifiers and sale conditions. [Approved delivery sequence](../../price-crawler.md#121-sprints-simuladas-e-critérios-de-aceite).
 
 If the GTIN or the brand and model agree, the system can link the offer to the canonical product. The system does not compare variant or package descriptions or unit counts. The public catalog uses approved offers from stores in the configuration. Sprint 5 delivers discovery, scheduling, matching, and review.
 

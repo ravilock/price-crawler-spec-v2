@@ -52,7 +52,7 @@ Exportação de arquivos fica para evolução. A justificativa da Sprint 7 deve 
 Antes de desenvolver o adaptador definitivo, pesquisar uma fonte que atenda aos requisitos e comprovar:
 
 - Acesso por cliente HTTP e extração de preço em BRL, condição de pagamento, disponibilidade e identidade do produto.
-- Descoberta de páginas por sitemap ou listagem de uma categoria delimitada.
+- Discovery of offer pages from an approved category or an approved store-wide scope. Use a sitemap or listings.
 - Verificação de `robots.txt`, termos aplicáveis e limites, com registro da avaliação pelo Admin.
 - Possibilidade de obter fixtures e demonstrar uma coleta real sem depender de renderização por navegador.
 
@@ -71,10 +71,13 @@ Essas candidatas não limitam a pesquisa. Registrar a fonte escolhida, categoria
 - Admin aprova domínios e configura limites; seletores e parsers são código, não configuração editável pela interface.
 - Rejeitar URLs e redirecionamentos para domínios não aprovados. Aplicar a mesma validação aos links descobertos.
 - Respeitar restrições de acesso e limites conservadores. CAPTCHA ou bloqueio exige pausa e avaliação; o MVP não prevê contorno de CAPTCHA, WAF ou rate limits.
-- Uma categoria aprovada na fonte real, descoberta diária e teto inicial configurável de **100 ofertas ativas**. Ao atingir o teto, não cadastrar novas ofertas; continuar coletando as existentes.
+- Sprint 5 must support category-based and store-wide discovery. An Admin selects and approves the scope for each source.
+- Run discovery daily. Use an initial configurable limit of **100 active offers**. At the limit, stop registering offers and continue collecting existing offers.
 - Uma requisição simultânea por domínio e intervalo mínimo inicial de **10 segundos** entre inícios de requisição. Limites mais conservadores da fonte prevalecem.
 - Descoberta, coleta periódica, solicitação operacional e retries compartilham o orçamento do domínio, mesmo com vários workers.
 - Deduplicar URLs de ofertas ao cadastrar ou descobrir novamente a mesma página.
+
+Sprint 5 acceptance must cover both discovery scopes. In a category scope, exclude offers outside the approved category. In a store-wide scope, discover offers across approved store paths. In both scopes, apply URL approval, deduplication, the offer limit, and the shared domain request budget. Record the tests and results.
 
 O mock-store é uma fonte controlada adicional, obrigatória para testes e demonstração.
 
@@ -261,7 +264,7 @@ A pesquisa e validação de fonte da seção 3.1 começa no início do projeto e
 | 2 | Repositório GitHub estruturado, link registrado, modelo documental e banco inicial criados, com coleções, índices e validações necessários ao primeiro fluxo. |
 | 3 | Conexão ao banco, cadastro/login Keycloak com perfil local persistido, controle inicial de perfis, CRUD de monitoramentos e execução local documentada. Demonstrar as quatro operações e sua persistência. |
 | 4 | Módulo de catálogo e comparação completo, com coleta mínima real, histórico e consultas integradas. Comprovar persistência após reinício, validações, mensagens de erro, navegação e commits organizados. |
-| 5 | Módulo de coleta e revisão operacional completo: fonte real, descoberta, fila, scheduler, matching e revisão de anomalias. Registrar regras atualizadas, testes, bugs e correções. |
+| 5 | Deliver collection and operational review. Support discovery within an approved category and across an approved store. Include a queue, scheduler, matching, and anomaly review. Record rules, tests, bugs, and corrections. |
 | 6 | Módulo de monitoramentos e notificações completo, com grupos e integração de ponta a ponta. Revisar interface/navegação e registrar tratamento das observações efetivamente recebidas na pré-banca. |
 | 7 | Dashboards, relatório em tela, pesquisa, filtros e auditoria funcionais, conforme seções 2.1 e 10. Documentar a justificativa de não incluir exportação no MVP. |
 | 8 | Todas as funcionalidades integradas; permissões demonstradas, usabilidade e regras de negócio revisadas. Registrar e justificar qualquer alteração ou retirada de escopo. |

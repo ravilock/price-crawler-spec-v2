@@ -14,7 +14,7 @@ Implement the backend and coordination infrastructure for the catalog and compar
 
 The partner implements the frontend and does the browser tests. The plan and task list cover the backend and coordination repositories. Share the API contract with the partner. Full Sprint 4 acceptance requires navigation, visible error messages, and the browser demonstration. [API contract](contracts/api.md).
 
-Sprint 5 adds automatic discovery, queueing, recurring collection, automated matching, and review decisions. Sprint 4 keeps the verified links, original observations, and held results for that work. [Approved sequence](../../price-crawler.md#121-sprints-simuladas-e-critérios-de-aceite), [general requirements](../../requisitos.md), [Sprint 4 obligations](../../requisitos-por-sprint.md#entregas-obrigatórias---sprint-4).
+Sprint 5 adds automatic discovery within an approved category or across an approved store. It also adds queueing, recurring collection, automated matching, and review decisions. Sprint 4 keeps the verified links, original observations, and held results for that work. [Approved sequence](../../price-crawler.md#121-sprints-simuladas-e-critérios-de-aceite), [general requirements](../../requisitos.md), [Sprint 4 obligations](../../requisitos-por-sprint.md#entregas-obrigatórias---sprint-4).
 
 ## Technical Context
 
