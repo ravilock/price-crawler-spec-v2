@@ -16,6 +16,8 @@ def write_policy(base_url, policy_path):
         "allow_redirects": False,
         "minimum_interval_seconds": 10,
         "active_offer_limit": 100,
+        "discovery_mode": "category",
+        "entry_urls": [base_url + "/categories/printing"],
     }
     with open(policy_path, "x", encoding="utf-8") as policy_file:
         json.dump(policy, policy_file)

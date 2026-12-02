@@ -46,10 +46,14 @@ type controlledStore struct {
 
 func newControlledStore() *controlledStore {
 	return &controlledStore{offers: map[string]offerState{
-		"/offer/1":       {ID: "offer-1", Price: "100.00", Stock: "available"},
-		"/offer/2":       {ID: "offer-2", Price: "120.00", Stock: "available"},
-		"/store/offer/3": {ID: "offer-3", Price: "140.00", Stock: "available"},
-		"/outside/4":     {ID: "offer-4", Price: "160.00", Stock: "available"},
+		"/offer/1":                   {ID: "offer-1", Price: "100.00", Stock: "available"},
+		"/offer/2":                   {ID: "offer-2", Price: "120.00", Stock: "available"},
+		"/store/offer/3":             {ID: "offer-3", Price: "140.00", Stock: "available"},
+		"/outside/4":                 {ID: "offer-4", Price: "160.00", Stock: "available"},
+		"/categories/printing/robot-1": {ID: "offer-5", Price: "180.00", Stock: "available"},
+		"/categories/printing/robot-2": {ID: "offer-6", Price: "200.00", Stock: "available"},
+		"/categories/other/robot-3":    {ID: "offer-7", Price: "220.00", Stock: "available"},
+		"/store/robot-4":               {ID: "offer-8", Price: "240.00", Stock: "available"},
 	}, counts: make(map[string]int)}
 }
 
@@ -94,11 +98,11 @@ func (s *controlledStore) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	var links []string
 	switch r.URL.Path {
 	case "/categories/printing":
-		links = []string{"/offer/1", "/offer/2"}
+		links = []string{"/offer/1", "/offer/2", "/categories/printing/robot-1", "/categories/printing/robot-2", "/categories/other/robot-3"}
 	case "/categories/other":
-		links = []string{"/store/offer/3"}
+		links = []string{"/store/offer/3", "/categories/other/robot-3"}
 	case "/store":
-		links = []string{"/categories/printing", "/categories/other", "/offer/1", "/offer/2", "/store/offer/3", "/outside/4"}
+		links = []string{"/offer/1", "/offer/2", "/store/offer/3", "/outside/4", "/categories/printing/robot-1", "/categories/printing/robot-2", "/categories/other/robot-3", "/store/robot-4"}
 	default:
 		http.NotFound(w, r)
 		return

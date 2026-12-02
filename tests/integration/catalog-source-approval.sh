@@ -27,6 +27,12 @@ denied_without_write
 mv "$workspace/approval-held.json" "$workspace/.secrets/catalog-source-approval.json"
 fixture mismatch
 denied_without_write
+fixture discovery-missing-entries
+denied_without_write
+fixture discovery-outside
+denied_without_write
+fixture discovery-invalid-mode
+denied_without_write
 fixture create
 configure
 before=$(state snapshot)
@@ -47,4 +53,5 @@ denied_without_write
 state allow-retry >/dev/null
 configure
 state assert-clear
+state assert-audit
 printf 'Catalog source approval tests passed.\n'
