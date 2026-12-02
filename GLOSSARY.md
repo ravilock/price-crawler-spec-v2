@@ -34,6 +34,9 @@ _Avoid_: Monitoramento.
 Execução destinada a obter uma observação de uma oferta, abrangendo a tentativa inicial e suas eventuais retentativas.
 _Avoid_: Tentativa, quando se tratar do ciclo completo.
 
+**Verificação de trabalho pendente (scan)**
+A scan looks for sources or offers with work due.
+
 ## Preços e revisão
 
 **Observação coletada**:
