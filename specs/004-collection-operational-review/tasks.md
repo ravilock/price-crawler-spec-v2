@@ -4,13 +4,13 @@ Use the [specification](spec.md) and [plan](plan.md). All work and evidence stay
 
 ## Phase 1. Setup
 
-- [ ] T001 Record the agreed Sprint 4 revision, including catalog changes in that baseline. Leave the five obligations pending in `specs/004-collection-operational-review/delivery-evidence.md`.
-- [ ] T002 Add baseline regression tests in `services/backend/tests/integration/authorization_test.go` and `services/backend/tests/integration/catalog_public_test.go`. Cover access, response fields, status, headers, and profile creation order. Cover explicit false, duplicate fields, null, and query limits in request tests. Cover missing records, duplicates, unavailable storage, and wrapped errors.
-- [ ] T003 Apply the standards to `services/backend/internal/catalog`, `services/backend/internal/monitoring`, and `services/backend/internal/profile`. Move catalog handlers into the catalog module. Give profile a service, handler, and assembler. Keep wiring in `services/backend/cmd/api/main.go`. Use the common Echo error writer in `services/backend/internal/httpapi/server.go`. Preserve published codes and safe details.
-- [ ] T004 Add the pinned Mockery command in `services/backend/Makefile`. Generate and commit in-package mocks with `EXPECT()`. Use the mocks in handler and service tests. Compare the output of two operations. Update `services/backend/docs/swagger.json`. Operate `make test-api` and `make test-integration` from coordination. Record refactor evidence in `specs/004-collection-operational-review/delivery-evidence.md`.
-- [ ] T005 Add the RabbitMQ client in `services/backend/go.mod`. Add TLS certificates and a non-root worker in `services/backend/Dockerfile`. Add a cron image target that uses the same worker binary.
-- [ ] T006 Add RabbitMQ, worker, and cron services in `docker-compose.yaml`. Use local secrets and configurable worker concurrency. Set both cron entries to `*/5 * * * *` in UTC. Start scans at the next boundary.
-- [ ] T007 Extend `tests/integration/catalog-store.go` with category listings and approved store paths. Add controls for price, stock, delay, and faults.
+- [X] T001 Record the agreed Sprint 4 revision, including catalog changes in that baseline. Leave the five obligations pending in `specs/004-collection-operational-review/delivery-evidence.md`.
+- [X] T002 Add baseline regression tests in `services/backend/tests/integration/authorization_test.go` and `services/backend/tests/integration/catalog_public_test.go`. Cover access, response fields, status, headers, and profile creation order. Cover explicit false, duplicate fields, null, and query limits in request tests. Cover missing records, duplicates, unavailable storage, and wrapped errors.
+- [X] T003 Apply the standards to `services/backend/internal/catalog`, `services/backend/internal/monitoring`, and `services/backend/internal/profile`. Move catalog handlers into the catalog module. Give profile a service, handler, and assembler. Keep wiring in `services/backend/cmd/api/main.go`. Use the common Echo error writer in `services/backend/internal/httpapi/server.go`. Preserve published codes and safe details.
+- [X] T004 Add the pinned Mockery command in `services/backend/Makefile`. Generate and commit in-package mocks with `EXPECT()`. Use the mocks in handler and service tests. Compare the output of two operations. Update `services/backend/docs/swagger.json`. Operate `make test-api` and `make test-integration` from coordination. Record refactor evidence in `specs/004-collection-operational-review/delivery-evidence.md`.
+- [X] T005 Add the RabbitMQ client in `services/backend/go.mod`. Add TLS certificates and a non-root worker in `services/backend/Dockerfile`. Add a cron image target that uses the same worker binary.
+- [X] T006 Add RabbitMQ, worker, and cron services in `docker-compose.yaml`. Use local secrets and configurable worker concurrency. Set both cron entries to `*/5 * * * *` in UTC. Start scans at the next boundary.
+- [X] T007 Extend `tests/integration/catalog-store.go` with category listings and approved store paths. Add controls for price, stock, delay, and faults.
 
 ## Phase 2. Foundation
 

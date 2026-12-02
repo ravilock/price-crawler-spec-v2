@@ -16,7 +16,7 @@ setup-api:
 	$(compose) pull mongodb identity-db keycloak
 	@set -e; for service in api; do \
 		dir=$$($(setup_local) path "$$service"); \
-		for image in $$(awk '$$1 == "FROM" && $$2 != "scratch" {print $$2}' "$$dir/Dockerfile"); do docker pull "$$image"; done; \
+		for image in $$(awk '$$1 == "FROM" && $$2 != "scratch" && $$2 ~ /[.:@\/]/ {print $$2}' "$$dir/Dockerfile"); do docker pull "$$image"; done; \
 	done
 
 setup: setup-api

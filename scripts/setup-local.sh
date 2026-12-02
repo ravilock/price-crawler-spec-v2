@@ -75,7 +75,8 @@ case "${1:-}" in
     project=$("${compose[@]}" config --format json | python3 -c 'import json, sys; print(json.load(sys.stdin)["name"])')
     require_retained_credentials "${project}_mongo_data" mongo-root-password
     require_retained_credentials "${project}_identity_data" identity-db-password keycloak-admin-password
-    for name in mongo-root-password mongo-app-password identity-db-password keycloak-admin-password; do
+    require_retained_credentials "${project}_rabbitmq_data" rabbitmq-password
+    for name in mongo-root-password mongo-app-password identity-db-password keycloak-admin-password rabbitmq-password; do
       create_secret ".secrets/$name"
     done
     ;;

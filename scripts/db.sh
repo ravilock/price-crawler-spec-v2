@@ -35,7 +35,7 @@ while IFS= read -r line || [[ -n $line ]]; do
 done < "$config"
 image=${MONGO_IMAGE:-$image}
 username=${MONGO_INITDB_ROOT_USERNAME:-$username}
-[[ $image =~ ^mongo:7\.0\.[0-9]+@sha256:[0-9a-f]{64}$ ]] || invalid 'MONGO_IMAGE must specify an exact MongoDB 7.0 image and digest'
+[[ $image =~ ^mongo:7\.0\.[0-9]+$ ]] || invalid 'MONGO_IMAGE must specify a MongoDB 7.0 tag'
 [[ $database == price_crawler ]] || invalid 'MONGO_DATABASE must be price_crawler'
 [[ $username =~ ^[A-Za-z0-9_.-]+$ ]] || invalid 'invalid MongoDB username'
 export MONGO_IMAGE=$image MONGO_INITDB_ROOT_USERNAME=$username

@@ -42,7 +42,7 @@ prepare_test_workspace() {
   local secret_name keycloak_admin_password
   cp -R "$repo_root/infra" "$repo_root/scripts" "$repo_root/docker-compose.yaml" "$repo_root/.env.example" "$test_workspace_dir/"
   mkdir -m 700 "$test_workspace_dir/.secrets"
-  for secret_name in mongo-root-password mongo-app-password identity-db-password keycloak-admin-password; do
+  for secret_name in mongo-root-password mongo-app-password identity-db-password keycloak-admin-password rabbitmq-password; do
     (umask 0333; openssl rand -hex 32 > "$test_workspace_dir/.secrets/$secret_name")
   done
   keycloak_admin_password=$(<"$test_workspace_dir/.secrets/keycloak-admin-password")
@@ -50,6 +50,7 @@ prepare_test_workspace() {
 }
 
 start_test_stack() {
+  go test "$repo_root/tests/integration/catalog-store.go" "$repo_root/tests/integration/catalog-store_test.go"
   go build -o "$test_workspace_dir/catalog-store" "$repo_root/tests/integration/catalog-store.go"
   "$test_workspace_dir/catalog-store" -address "127.0.0.1:$CATALOG_STORE_PORT" &
   catalog_store_pid=$!
@@ -76,7 +77,7 @@ run_host_integration_suite() {
   export INTEGRATION_TEST_STACK_DIR="$test_workspace_dir"
   cd "$backend_checkout_dir"
   go test -count=1 -tags=integration ./tests/integration
-  go test -count=1 -tags=integration ./internal/catalog -run '^Test(SourceGatePersistence|SourceClientStopsRedirect|PublicationDecisions|ControlledCollection|SavedOutcomeSurvivesWriteErrors|RecoveryFromSavedObservation)$'
+  go test -count=1 -tags=integration ./internal/catalog/services -run '^Test(SourceGatePersistence|SourceClientStopsRedirect|PublicationDecisions|ControlledCollection|SavedOutcomeSurvivesWriteErrors|RecoveryFromSavedObservation)$'
 }
 
 configure_isolated_project

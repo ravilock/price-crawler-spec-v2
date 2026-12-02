@@ -11,7 +11,7 @@ def write_policy(base_url, policy_path):
         "host": "127.0.0.1",
         "base_url": base_url,
         "category": "controlled-products",
-        "allowed_paths": ["/offer/1", "/offer/2"],
+        "allowed_paths": ["/categories/printing", "/categories/other", "/store", "/offer/1", "/offer/2"],
         "allow_query": False,
         "allow_redirects": False,
         "minimum_interval_seconds": 10,

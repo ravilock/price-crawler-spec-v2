@@ -2,7 +2,7 @@ name: price-crawler-v2
 
 services:
   mongodb:
-    image: ${MONGO_IMAGE:-mongo:7.0.48@sha256:884c055bff8b7144ca44830d01826facd3083b33c4dea44b94a1476c62de3c32}
+    image: ${MONGO_IMAGE:-mongo:7.0.48}
     ports:
       - "${MONGO_BIND_ADDRESS:-0.0.0.0}:${MONGO_HOST_PORT:-27017}:27017"
     environment:
@@ -22,7 +22,7 @@ services:
       start_period: 10s
 
   identity-db:
-    image: postgres:18.6-alpine@sha256:9ba53c7d41ea093baf5c1ba635ba5434c4f979880527d49bb7d9237d3193085b
+    image: postgres:18.6-alpine
     environment:
       POSTGRES_DB: keycloak
       POSTGRES_USER: keycloak
@@ -38,7 +38,7 @@ services:
       retries: 30
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.2@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3
+    image: quay.io/keycloak/keycloak:26.8.2
     entrypoint: ["/bin/bash", "-ec"]
     command:
       - |
@@ -103,6 +103,63 @@ services:
       timeout: 6s
       retries: 15
 
+  rabbitmq:
+    image: ${RABBITMQ_IMAGE:-rabbitmq:4.0.3-management}
+    hostname: rabbitmq
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        password="$$(cat /run/secrets/rabbitmq_password)"
+        [[ "$${RABBITMQ_DEFAULT_USER}" =~ ^[A-Za-z0-9_]+$$ && "$$password" =~ ^[A-Za-z0-9]+$$ ]] || exit 1
+        printf 'default_user = %s\ndefault_pass = %s\n' "$${RABBITMQ_DEFAULT_USER}" "$$password" > /etc/rabbitmq/conf.d/20-local.conf
+        exec /usr/local/bin/docker-entrypoint.sh rabbitmq-server
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME:-price_crawler}
+    secrets:
+      - rabbitmq_password
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_running"]
+      interval: 5s
+      timeout: 10s
+      retries: 24
+
+  worker:
+    build:
+      context: ${BACKEND_DIR:-./services/backend}
+      target: worker
+    environment: &collection_environment
+      MONGO_URI: mongodb://mongodb:27017/price_crawler
+      MONGO_APP_USERNAME: ${MONGO_APP_USERNAME:-price_crawler_app}
+      MONGO_APP_PASSWORD_FILE: /run/secrets/mongo_app_password
+      RABBITMQ_HOST: rabbitmq:5672
+      RABBITMQ_USERNAME: ${RABBITMQ_USERNAME:-price_crawler}
+      RABBITMQ_PASSWORD_FILE: /run/secrets/rabbitmq_password
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-1}
+    secrets:
+      - mongo_app_password
+      - rabbitmq_password
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  cron:
+    build:
+      context: ${BACKEND_DIR:-./services/backend}
+      target: cron
+    environment: *collection_environment
+    secrets:
+      - mongo_app_password
+      - rabbitmq_password
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
   frontend:
     build:
       context: ${FRONTEND_DIR:-./services/frontend}
@@ -122,6 +179,7 @@ services:
 volumes:
   mongo_data:
   identity_data:
+  rabbitmq_data:
 
 secrets:
   mongo_root_password:
@@ -132,3 +190,5 @@ secrets:
     file: ./.secrets/identity-db-password
   keycloak_admin_password:
     file: ./.secrets/keycloak-admin-password
+  rabbitmq_password:
+    file: ./.secrets/rabbitmq-password

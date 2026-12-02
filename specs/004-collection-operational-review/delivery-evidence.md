@@ -1,6 +1,6 @@
 # Sprint 5 Delivery Evidence
 
-The Sprint 5 team must record actual results in this file. The coordination baseline is `7c58f51`. The backend baseline is `5776d65`. Sprint 4 results remain in the baseline record. [Sprint 4 evidence](../003-catalog-comparison/delivery-evidence.md).
+The Sprint 5 team must record actual results in this file. The coordination baseline is `7c58f51`. The agreed Sprint 4 backend baseline is `5776d65d4f47b0099a99cd45c3884a2469994b90`. It includes the catalog changes. Sprint 4 results remain in the baseline record. [Sprint 4 evidence](../003-catalog-comparison/delivery-evidence.md).
 
 | Criterion | Evidence to record | Result |
 | --- | --- | --- |
@@ -27,6 +27,23 @@ The user selected these rules in the Sprint 5 decision reviews. The approval cov
 ## Defects and retests
 
 Defect review stays pending. For each defect, record the affected criterion, reproduction, cause, fix revision, and retest result. If a defect stays open, record the owner and next action.
+
+## Refactor results
+
+On 2026-12-02, the backend checkout used baseline `5776d65d4f47b0099a99cd45c3884a2469994b90`. Backend revision `35fba10` contains the refactor.
+The `make test-api` command passed from the coordination checkout. It operated Go tests, lint, and the Swagger check.
+The `make test-integration` command passed in a disposable Docker stack. It covered the database, access, catalog, and recovery cases.
+The `make generate-mocks` command used Mockery `v2.53.2` in the backend checkout. Two operations produced identical file hashes.
+Backend revision `35fba10` contains the generated mocks and the refactor.
+
+## Setup results
+
+On 2026-12-02, the API, worker, and cron images built with Trixie image tags. The worker image uses user `65532:65532`.
+The frontend image also built with image tags. Frontend revision `d19399f` contains the image change.
+The broker passed readiness and authentication tests in a disposable Docker stack. The cron image contains two five-minute UTC entries.
+The controlled store tests passed, including the race test. They cover category and store listings, offer changes, faults, request counts, and control access.
+The full integration test passed after the image and store changes. One earlier stack startup failed, but its output was truncated. The repeated test passed.
+The worker remains a scaffold. T019 through T021 will add job transport, scans, and worker dispatch.
 
 ## Handoff
 
