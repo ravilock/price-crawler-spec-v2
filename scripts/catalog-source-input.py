@@ -58,14 +58,43 @@ def check_sample_urls(policy):
             raise ValueError("sample URL outside approval")
 
 
+def check_approved_url(policy, value):
+    parsed = urlsplit(value)
+    if (parsed.scheme not in ("http", "https") or parsed.hostname != policy["host"]
+            or parsed.port not in (None, 80 if parsed.scheme == "http" else 443)
+            or parsed.username or parsed.password or parsed.fragment or "%" in parsed.path
+            or not any(parsed.path == path or parsed.path.startswith(path.rstrip("/") + "/")
+                       for path in policy["allowed_paths"])
+            or any(key not in policy["allowed_query_parameters"] for key, _ in parse_qsl(parsed.query, keep_blank_values=True))):
+        raise ValueError("entry URL outside approval")
+    return value
+
+
+def check_discovery(policy):
+    mode = policy.get("discovery_mode")
+    entries = policy.get("entry_urls")
+    if mode is None and entries is None:
+        return
+    if mode not in ("category", "store_wide"):
+        raise ValueError("invalid discovery mode")
+    if not isinstance(entries, list) or not entries or not all(nonblank(entry) for entry in entries):
+        raise ValueError("invalid entry URLs")
+    if len(set(entries)) != len(entries):
+        raise ValueError("duplicate entry URL")
+    for entry in entries:
+        check_approved_url(policy, entry)
+
+
 def check_policy(policy):
-    expected = {
+    required = {
         "_id", "scope", "host", "store_name", "category", "allowed_paths",
         "allowed_query_parameters", "sample_urls", "data_use", "retention_days",
         "block_policy", "active", "minimum_interval_seconds", "active_offer_limit",
         "redirect_hosts", "adapter_version", "approval_id",
     }
-    if not isinstance(policy, dict) or set(policy) != expected or policy["scope"] != "live":
+    optional = {"discovery_mode", "entry_urls"}
+    if (not isinstance(policy, dict) or not required <= set(policy)
+            or set(policy) - required - optional or policy["scope"] != "live"):
         raise ValueError("invalid policy")
     for key in ("_id", "store_name", "category", "data_use", "block_policy", "adapter_version", "approval_id"):
         if not nonblank(policy[key]):
@@ -88,6 +117,7 @@ def check_policy(policy):
         if type(policy[key]) is not int or not minimum <= policy[key] <= maximum:
             raise ValueError("invalid policy")
     check_sample_urls(policy)
+    check_discovery(policy)
 
 
 def main(source_path, approval_path):
@@ -113,7 +143,12 @@ def main(source_path, approval_path):
                 or decision.get("action") != "clear" or not nonblank(decision.get("block_id"))
                 or not nonblank(decision.get("admin")) or not valid_time(decision.get("decided_at"))):
             raise ValueError("missing block decision")
-    print(json.dumps({"policy": policy, "clear_block": clear, "block_decision": approval.get("block_decision")}))
+    print(json.dumps({
+        "policy": policy,
+        "clear_block": clear,
+        "block_decision": approval.get("block_decision"),
+        "approval": {"admin": approval["admin"], "decided_at": approval["decided_at"]},
+    }))
 
 
 if __name__ == "__main__":

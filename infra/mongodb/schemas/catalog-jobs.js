@@ -19,6 +19,10 @@ const catalogJobValidation = {
       attempt_count: { bsonType: "int", minimum: 0 }, retry_at: { bsonType: "date" },
       outcome: { bsonType: "string", pattern: "\\S" }, approval_id: { bsonType: "string", pattern: "\\S" },
       discovery_mode: { enum: ["category", "store_wide"] },
+      discovery_counts: {
+        bsonType: "object", required: ["new", "duplicate", "denied"], additionalProperties: false,
+        properties: { new: { bsonType: "int", minimum: 0 }, duplicate: { bsonType: "int", minimum: 0 }, denied: { bsonType: "int", minimum: 0 } },
+      },
     },
     oneOf: [
       { properties: { operation: { enum: ["discovery"] } } },

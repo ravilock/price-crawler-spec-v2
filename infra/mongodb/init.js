@@ -18,6 +18,8 @@ try {
     product_identities: productIdentityValidation,
     monitorings: monitoringValidation,
     catalog_sources: catalogSourceValidation,
+    source_offer_capacity: sourceOfferCapacityValidation,
+    catalog_policy_audit: catalogPolicyAuditValidation,
     source_request_state: sourceRequestStateValidation,
     domain_request_state: sourceRequestStateValidation,
     catalog_offers: catalogOfferValidation,

@@ -12,7 +12,8 @@ try {
   load(base + "indexes.js");
   const d = authenticatedDatabase();
   const definitions = { user_profiles: userProfileValidation, product_identities: productIdentityValidation, monitorings: monitoringValidation,
-    catalog_sources: catalogSourceValidation, source_request_state: sourceRequestStateValidation, domain_request_state: sourceRequestStateValidation,
+    catalog_sources: catalogSourceValidation, source_offer_capacity: sourceOfferCapacityValidation,
+    catalog_policy_audit: catalogPolicyAuditValidation, source_request_state: sourceRequestStateValidation, domain_request_state: sourceRequestStateValidation,
     catalog_offers: catalogOfferValidation, collection_attempts: collectionAttemptValidation,
     price_observations: priceObservationValidation, offer_publications: offerPublicationValidation,
     collection_evidence: collectionEvidenceValidation, discovery_schedules: discoveryScheduleValidation,

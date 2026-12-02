@@ -11,10 +11,11 @@ function denied(label, operation) {
 }
 
 app.catalog_sources.findOne({});
-for (const name of ["discovery_schedules", "catalog_jobs", "catalog_request_keys", "domain_request_state"]) {
+for (const name of ["discovery_schedules", "catalog_jobs", "catalog_request_keys", "domain_request_state", "source_offer_capacity"]) {
   app.getCollection(name).findOne({});
   denied(name + " deletion", () => app.getCollection(name).deleteOne({}));
 }
+denied("policy audit read", () => app.catalog_policy_audit.findOne({}));
 const offer = app.catalog_offers.findOne({ _id: ObjectId("680000000000000000000099") });
 const attempt = app.collection_attempts.findOne({ _id: "99999999-9999-4999-8999-999999999999" });
 if (!offer || !offer.link || attempt?.status !== "published") throw new Error("upgrade status missing");

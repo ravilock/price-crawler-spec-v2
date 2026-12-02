@@ -20,17 +20,21 @@ try {
     ...["price_observations", "offer_publications", "collection_evidence"].map((collection) =>
       ({ resource: { db: database.getName(), collection }, actions: ["find", "insert"] })),
   ];
-  const privileges = [
+  const phase2Privileges = [
     ...sprint4Privileges,
     ...["discovery_schedules", "catalog_jobs", "catalog_request_keys", "domain_request_state"].map((collection) =>
       ({ resource: { db: database.getName(), collection }, actions: ["find", "insert", "update"] })),
+  ];
+  const privileges = [
+    ...phase2Privileges,
+    { resource: { db: database.getName(), collection: "source_offer_capacity" }, actions: ["find", "insert", "update"] },
   ];
   const normalize = (entries) => entries.map(({ resource, actions }) =>
     JSON.stringify([resource.db, resource.collection, [...actions].sort()])).sort().join("\n");
   const savedRole = database.getRole(role, { showPrivileges: true });
   if (!savedRole) {
     database.createRole({ role, privileges, roles: [] });
-  } else if (!savedRole.roles.length && (normalize(savedRole.privileges) === normalize(previousPrivileges) || normalize(savedRole.privileges) === normalize(sprint4Privileges))) {
+  } else if (!savedRole.roles.length && (normalize(savedRole.privileges) === normalize(previousPrivileges) || normalize(savedRole.privileges) === normalize(sprint4Privileges) || normalize(savedRole.privileges) === normalize(phase2Privileges))) {
     database.updateRole(role, { privileges, roles: [] });
   }
   const finalRole = database.getRole(role, { showPrivileges: true });

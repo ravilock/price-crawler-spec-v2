@@ -14,6 +14,10 @@ const indexSpecifications = {
     { key: { scope: 1 }, options: { name: "ix_catalog_sources_scope" } },
     { key: { host: 1 }, options: { name: "uq_catalog_sources_host", unique: true } },
   ],
+  source_offer_capacity: [],
+  catalog_policy_audit: [
+    { key: { time: -1, _id: -1 }, options: { name: "ix_catalog_policy_audit_time" } },
+  ],
   source_request_state: [],
   domain_request_state: [],
   catalog_offers: [
