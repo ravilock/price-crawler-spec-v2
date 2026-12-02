@@ -11,7 +11,7 @@ try {
     { resource: { db: database.getName(), collection: "product_identities" }, actions: ["find"] },
     { resource: { db: database.getName(), collection: "monitorings" }, actions: ["find", "insert", "remove", "update"] },
   ];
-  const privileges = [
+  const sprint4Privileges = [
     ...previousPrivileges.filter(({ resource }) => resource.collection !== "product_identities"),
     { resource: { db: database.getName(), collection: "product_identities" }, actions: ["find", "insert"] },
     { resource: { db: database.getName(), collection: "catalog_sources" }, actions: ["find"] },
@@ -20,16 +20,26 @@ try {
     ...["price_observations", "offer_publications", "collection_evidence"].map((collection) =>
       ({ resource: { db: database.getName(), collection }, actions: ["find", "insert"] })),
   ];
+  const privileges = [
+    ...sprint4Privileges,
+    ...["discovery_schedules", "catalog_jobs", "catalog_request_keys", "domain_request_state"].map((collection) =>
+      ({ resource: { db: database.getName(), collection }, actions: ["find", "insert", "update"] })),
+  ];
   const normalize = (entries) => entries.map(({ resource, actions }) =>
     JSON.stringify([resource.db, resource.collection, [...actions].sort()])).sort().join("\n");
   const savedRole = database.getRole(role, { showPrivileges: true });
   if (!savedRole) {
     database.createRole({ role, privileges, roles: [] });
-  } else if (!savedRole.roles.length && normalize(savedRole.privileges) === normalize(previousPrivileges)) {
+  } else if (!savedRole.roles.length && (normalize(savedRole.privileges) === normalize(previousPrivileges) || normalize(savedRole.privileges) === normalize(sprint4Privileges))) {
     database.updateRole(role, { privileges, roles: [] });
   }
   const finalRole = database.getRole(role, { showPrivileges: true });
   if (!finalRole || finalRole.roles.length || normalize(finalRole.privileges) !== normalize(privileges)) {
+    const actual = finalRole ? normalize(finalRole.privileges).split("\n") : [];
+    const expected = normalize(privileges).split("\n");
+    print("init: application role has missing grants: " + JSON.stringify(expected.filter((item) => !actual.includes(item))));
+    print("init: application role has extra grants: " + JSON.stringify(actual.filter((item) => !expected.includes(item))));
+    if (finalRole && finalRole.roles.length) print("init: application role has inherited roles");
     throw new Error("application role differs from the expected privileges");
   }
 

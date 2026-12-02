@@ -11,6 +11,13 @@ function denied(label, operation) {
 }
 
 app.catalog_sources.findOne({});
+for (const name of ["discovery_schedules", "catalog_jobs", "catalog_request_keys", "domain_request_state"]) {
+  app.getCollection(name).findOne({});
+  denied(name + " deletion", () => app.getCollection(name).deleteOne({}));
+}
+const offer = app.catalog_offers.findOne({ _id: ObjectId("680000000000000000000099") });
+const attempt = app.collection_attempts.findOne({ _id: "99999999-9999-4999-8999-999999999999" });
+if (!offer || !offer.link || attempt?.status !== "published") throw new Error("upgrade status missing");
 denied("source policy write", () => app.catalog_sources.insertOne({}));
 denied("product update", () => app.product_identities.updateOne({}, { $set: { title_normalized: "changed" } }));
 denied("product deletion", () => app.product_identities.deleteOne({}));

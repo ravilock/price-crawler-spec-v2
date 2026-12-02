@@ -8,6 +8,9 @@ const catalogOfferValidation = {
       source_id: { bsonType: "string", pattern: "\\S" },
       normalized_url: { bsonType: "string", pattern: "^https?://" },
       active: { bsonType: "bool" },
+      next_due_at: { bsonType: "date" },
+      failed_cycles: { bsonType: "int", minimum: 0 },
+      pause_reason: { bsonType: "string", pattern: "\\S" },
       created_at: { bsonType: "date" },
       updated_at: { bsonType: "date" },
       link: {

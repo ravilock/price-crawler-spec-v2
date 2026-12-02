@@ -20,12 +20,19 @@ function rejects(label, code, operation) {
 try {
   rejects("retention below evidence lifetime", 121, () => d.catalog_sources.insertOne({ ...source, retention_days: NumberInt(29) }));
   d.catalog_sources.insertOne(source);
-  rejects("duplicate source scope", 11000, () => d.catalog_sources.insertOne({ ...source, _id: "other", host: "other.test" }));
+  d.catalog_sources.insertOne({ ...source, _id: "other", host: "other.test" });
   rejects("duplicate host", 11000, () => d.catalog_sources.insertOne({ ...source, _id: "other", scope: "live" }));
   d.source_request_state.insertOne({ _id: source._id, next_start_at: now, updated_at: now });
   rejects("duplicate admission state", 11000, () => d.source_request_state.insertOne({ _id: source._id, next_start_at: now, updated_at: now }));
   d.catalog_offers.insertOne(offer);
   rejects("duplicate URL", 11000, () => d.catalog_offers.insertOne({ ...offer, _id: ObjectId() }));
+  const job = { _id: requestID, operation: "offer.collection", target: offer._id.toHexString(), open: true,
+    due_at: now, origins: ["manual"], dispatch_state: "pending", attempt_count: NumberInt(0) };
+  d.catalog_jobs.insertOne(job);
+  rejects("duplicate open job", 11000, () => d.catalog_jobs.insertOne({ ...job, _id: "22222222-2222-4222-8222-222222222222" }));
+  rejects("invalid job target", 121, () => d.catalog_jobs.insertOne({ ...job, _id: "22222222-2222-4222-8222-222222222222", target: "invalid" }));
+  d.catalog_request_keys.insertOne({ _id: requestID, operation: job.operation, target: job.target, job_id: job._id });
+  rejects("invalid request key", 121, () => d.catalog_request_keys.insertOne({ _id: "invalid", operation: job.operation, target: job.target, job_id: job._id }));
   d.collection_attempts.insertOne(attempt);
   rejects("duplicate request", 11000, () => d.collection_attempts.insertOne(attempt));
   rejects("available without price", 121, () => d.price_observations.insertOne({ ...observation, price_cents: undefined }));
@@ -43,7 +50,9 @@ try {
   print("catalog schema tests passed");
 } finally {
   for (const name of ["collection_evidence", "offer_publications", "price_observations", "collection_attempts"]) d.getCollection(name).deleteOne({ _id: requestID });
+  d.catalog_jobs.deleteOne({ _id: requestID });
+  d.catalog_request_keys.deleteOne({ _id: requestID });
   d.catalog_offers.deleteOne({ _id: offer._id });
   d.source_request_state.deleteOne({ _id: source._id });
-  d.catalog_sources.deleteOne({ _id: source._id });
+  d.catalog_sources.deleteMany({ _id: { $in: [source._id, "other"] } });
 }

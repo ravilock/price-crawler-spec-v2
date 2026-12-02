@@ -35,6 +35,8 @@ const sourceRequestStateValidation = {
     properties: {
       _id: { bsonType: "string", pattern: "\\S" },
       next_start_at: { bsonType: "date" },
+      lease_expires_at: { bsonType: "date" },
+      last_start_at: { bsonType: "date" },
       admission_request_id: { bsonType: "string", pattern: "\\S" },
       block_id: { bsonType: "string", pattern: "\\S" },
       block_reason: { bsonType: "string", pattern: "\\S" },

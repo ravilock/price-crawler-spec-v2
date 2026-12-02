@@ -8,13 +8,15 @@ try {
   load(base + "schemas/catalog-offer.js");
   load(base + "schemas/catalog-collection.js");
   load(base + "schemas/catalog-publication.js");
+  load(base + "schemas/catalog-jobs.js");
   load(base + "indexes.js");
   const d = authenticatedDatabase();
   const definitions = { user_profiles: userProfileValidation, product_identities: productIdentityValidation, monitorings: monitoringValidation,
-    catalog_sources: catalogSourceValidation, source_request_state: sourceRequestStateValidation,
+    catalog_sources: catalogSourceValidation, source_request_state: sourceRequestStateValidation, domain_request_state: sourceRequestStateValidation,
     catalog_offers: catalogOfferValidation, collection_attempts: collectionAttemptValidation,
     price_observations: priceObservationValidation, offer_publications: offerPublicationValidation,
-    collection_evidence: collectionEvidenceValidation };
+    collection_evidence: collectionEvidenceValidation, discovery_schedules: discoveryScheduleValidation,
+    catalog_jobs: catalogJobValidation, catalog_request_keys: catalogRequestKeyValidation };
   const canonical = (value) => EJSON.stringify(value, { relaxed: false });
   for (const [name, expected] of Object.entries(definitions)) {
     const info = d.getCollectionInfos({ name });
@@ -63,6 +65,16 @@ try {
       expectError(name + " wrong type", 121, () => c.insertOne({ ...record, ...wrong }));
       expectError(name + " undeclared field", 121, () => c.insertOne({ ...record, unexpected: true }));
     }
+    const jobID = require("crypto").randomUUID();
+    const secondJobID = require("crypto").randomUUID();
+    const job = { _id: jobID, operation: "offer.collection", target: productId.toHexString(), open: true,
+      due_at: now, origins: ["manual"], dispatch_state: "pending", attempt_count: NumberInt(0) };
+    try {
+      d.catalog_jobs.insertOne(job);
+      expectError("invalid job target", 121, () => d.catalog_jobs.insertOne({ ...job, _id: secondJobID, target: "invalid" }));
+      expectError("duplicate open job", 11000, () => d.catalog_jobs.insertOne({ ...job, _id: secondJobID }));
+      expectError("invalid request key", 121, () => d.catalog_request_keys.insertOne({ _id: "invalid", operation: job.operation, target: job.target, job_id: jobID }));
+    } finally { d.catalog_jobs.deleteOne({ _id: jobID }); }
     expectError("monitoring nonboolean", 121, () => d.monitorings.insertOne({ ...monitoring, active: "true" }));
     expectError("invalid update", 121, () => d.monitorings.updateOne({ _id: monitoringId }, { $set: { active: "true" } }));
     expectError("duplicate subject", 11000, () => d.user_profiles.insertOne({ ...profile, keycloak_subject: "fixture:verify:" + ownerId }));

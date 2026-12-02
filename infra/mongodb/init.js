@@ -1,4 +1,4 @@
-// Initialize existing storage without deleting or rewriting documents or indexes.
+// Preserve documents and replace only the known legacy scope index.
 try {
   const base = "/opt/price-crawler/mongodb/";
   load(base + "bootstrap.js");
@@ -9,6 +9,7 @@ try {
   load(base + "schemas/catalog-offer.js");
   load(base + "schemas/catalog-collection.js");
   load(base + "schemas/catalog-publication.js");
+  load(base + "schemas/catalog-jobs.js");
   load(base + "indexes.js");
 
   const database = authenticatedDatabase();
@@ -18,11 +19,15 @@ try {
     monitorings: monitoringValidation,
     catalog_sources: catalogSourceValidation,
     source_request_state: sourceRequestStateValidation,
+    domain_request_state: sourceRequestStateValidation,
     catalog_offers: catalogOfferValidation,
     collection_attempts: collectionAttemptValidation,
     price_observations: priceObservationValidation,
     offer_publications: offerPublicationValidation,
     collection_evidence: collectionEvidenceValidation,
+    discovery_schedules: discoveryScheduleValidation,
+    catalog_jobs: catalogJobValidation,
+    catalog_request_keys: catalogRequestKeyValidation,
   };
 
   for (const [name, validation] of Object.entries(definitions)) {
@@ -40,7 +45,21 @@ try {
         if (collection.findOne({ $nor: [validation.validator] }, { _id: 1 })) {
           throw new Error("existing documents do not satisfy the expected schema");
         }
-        const indexes = collection.getIndexes();
+        let indexes = collection.getIndexes();
+        if (name === "catalog_sources") {
+          const legacy = indexes.find((index) => index.name === "uq_catalog_sources_scope");
+          const expectedLegacy = { key: { scope: 1 }, options: { name: "uq_catalog_sources_scope", unique: true } };
+          if (legacy && indexMatches(legacy, expectedLegacy)) {
+            for (const actual of indexes) {
+              if (actual.name === "_id_" || actual.name === legacy.name) continue;
+              if (!indexSpecifications[name].some((expected) => indexMatches(actual, expected))) {
+                throw new Error("existing index conflicts with the model");
+              }
+            }
+            collection.dropIndex(legacy.name);
+            indexes = collection.getIndexes();
+          }
+        }
         for (const actual of indexes) {
           if (actual.name === "_id_" && JSON.stringify(actual.key) === '{"_id":1}') continue;
           if (!indexSpecifications[name].some((expected) => indexMatches(actual, expected))) {

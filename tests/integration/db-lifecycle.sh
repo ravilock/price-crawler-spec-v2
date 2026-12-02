@@ -68,6 +68,8 @@ volume=$(docker volume inspect "${project}_mongo_data" --format '{{.Name}}')
 db down
 db up
 db assert-snapshot "$tmp/artifacts/restart.json"
+"${compose[@]}" exec -T -e CATALOG_UPGRADE_DATA=compare mongodb mongosh --nodb --quiet --file /dev/stdin < "$tmp/tests/integration/catalog-upgrade.js"
+"${compose[@]}" exec -T mongodb mongosh --nodb --quiet --file /dev/stdin < "$tmp/tests/integration/catalog-role-check.js"
 [[ $(docker volume inspect "${project}_mongo_data" --format '{{.Name}}') == "$volume" ]]
 db verify
 db stop
