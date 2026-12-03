@@ -109,20 +109,22 @@
 
 **Independent Test**: Run a valid publication and a current anomaly approval through Sprint 5. Simulate crashes and races and test exact alert counts.
 
+**Post-convergence work**: Complete T035, T036, and T040 after Phase 8. Keep these tasks open until their tests pass.
+
 ### Tests for User Story 4
 
-- [ ] T034 [P] [US4] Add `TestMonitoringPublicationPipeline` with the `integration` tag in `services/backend/internal/monitoring/services/pipeline_integration_test.go`. Cover direct publication, current approval, reprocessing, ties, visibility, and `100 -> 80 -> 120`. Make sure that one publication can create one notification for each of two satisfied rules. Publish a valid price after a `history_only` approval. Make sure that the historical price cannot satisfy a rule. Cover identity approval with effect `none` before the anomaly approval that publishes the same observation. Extend `services/backend/tests/integration/collection_stack_e2e_test.go` to show both publication paths create notifications through the live API.
+- [X] T034 [P] [US4] Add `TestMonitoringPublicationPipeline` with the `integration` tag in `services/backend/internal/monitoring/services/pipeline_integration_test.go`. Cover direct publication, current approval, reprocessing, ties, visibility, and `100 -> 80 -> 120`. Make sure that one publication can create one notification for each of two satisfied rules. Publish a valid price after a `history_only` approval. Make sure that the historical price cannot satisfy a rule. Cover identity approval with effect `none` before the anomaly approval that publishes the same observation. Extend `services/backend/tests/integration/collection_stack_e2e_test.go` to show both publication paths create notifications through the live API.
 - [ ] T035 [P] [US4] Add `TestMonitoringRecovery` with the `integration` tag in `services/backend/internal/monitoring/services/recovery_integration_test.go`. Cover restart after deactivation and the single-rule deletion race. Cover both scan orders on retained Sprint 5 data. Stop after commit ID removal with a visible notification and a matching pending record. Stop monitoring deletion after committed notifications become visible and before rule deletion. Repeat with one of two rules stopped. Make sure that recovery preserves alerts and saves one deletion audit entry per rule. Cover extended downtime and consecutive pending audit entries.
 
 ### Implementation for User Story 4
 
 - [ ] T036 [P] [US4] Implement `PublicationEventRepository` in `services/backend/internal/monitoring/repositories/publication_events.go`. Support idempotent upserts, dispatch acknowledgment, lease recovery, and completion. Claim by `(effective_at, collected_at, _id)` after product reconciliation. If an earlier event for the product is pending or processing, block the claim.
-- [ ] T037 [P] [US4] Bind routing key `publication.alert` on `crawler.jobs` and `crawler.work` in `services/backend/internal/catalog/services/job_transport.go`
-- [ ] T038 [US4] Add publishing approval repair in `services/backend/internal/catalog/services/reviews.go`. Pass `review.DecidedAt` from the publishing approval on insert. Keep `offer_publications` insert-only.
-- [ ] T039 [US4] Call `PublicationEventRecorder` in `services/backend/internal/catalog/services/collection.go`, `services/backend/internal/catalog/services/collection_service.go`, and `services/backend/internal/catalog/services/reviews.go`. Exclude `history_only` approvals. Use the decision that published the observation for `visible_at`.
+- [X] T037 [P] [US4] Bind routing key `publication.alert` on `crawler.jobs` and `crawler.work` in `services/backend/internal/catalog/services/job_transport.go`
+- [X] T038 [US4] Add publishing approval repair in `services/backend/internal/catalog/services/reviews.go`. Pass `review.DecidedAt` from the publishing approval on insert. Keep `offer_publications` insert-only.
+- [X] T039 [US4] Call `PublicationEventRecorder` in `services/backend/internal/catalog/services/collection.go`, `services/backend/internal/catalog/services/collection_service.go`, and `services/backend/internal/catalog/services/reviews.go`. Exclude `history_only` approvals. Use the decision that published the observation for `visible_at`.
 - [ ] T040 [US4] Implement `AlertReconciler` and `AlertWorker` in `services/backend/internal/monitoring/services/reconciler.go`. Scan periodically from the earliest live rule period. Reconcile the product before each claim. Repair the publishing approval and use its time for `visible_at`. Resume monitoring deletion and stop orphaned rules with pending deletion audits. Recover staged and visible notifications with pending records. Recover pending audit entries.
-- [ ] T041 [US4] Wire `PublicationEventRecorder` and `JobTransport` dispatch in `services/backend/cmd/api/main.go`
-- [ ] T042 [US4] Wire `PublicationEventRecorder` into worker `collectionService`, plus `publication.alert` consumer and ten-second `AlertReconciler` loop, in `services/backend/cmd/worker/main.go`
+- [X] T041 [US4] Wire `PublicationEventRecorder` and `JobTransport` dispatch in `services/backend/cmd/api/main.go`
+- [X] T042 [US4] Wire `PublicationEventRecorder` into worker `collectionService`, plus `publication.alert` consumer and ten-second `AlertReconciler` loop, in `services/backend/cmd/worker/main.go`
 
 **Checkpoint**: Phase 5 demonstrates end-to-end Sprint 5 publication and approval triggers plus full crash recovery.
 
@@ -136,16 +138,16 @@
 
 ### Tests for User Story 3
 
-- [ ] T043 [P] [US3] Add unit tests in `services/backend/internal/monitoring/services/groups_test.go`. Cover CRUD, product checks, duplicate rejection, consecutive `pending_audits` recovery, and untouched catalog records.
-- [ ] T044 [P] [US3] Add HTTP contract, ownership, and write-error (`503`, zero secrets) tests in `services/backend/internal/monitoring/handlers/groups_test.go`
+- [X] T043 [P] [US3] Add unit tests in `services/backend/internal/monitoring/services/groups_test.go`. Cover CRUD, product checks, duplicate rejection, consecutive `pending_audits` recovery, and untouched catalog records.
+- [X] T044 [P] [US3] Add HTTP contract, ownership, and write-error (`503`, zero secrets) tests in `services/backend/internal/monitoring/handlers/groups_test.go`
 
 ### Implementation for User Story 3
 
-- [ ] T045 [P] [US3] Create `Group` and `GroupItem` models in `services/backend/internal/monitoring/models/group.go`. Include trimmed `name` (1 to 100 chars), `deleted_at`, and `pending_audits`.
-- [ ] T046 [US3] Implement `GroupRepository` in `services/backend/internal/monitoring/repositories/groups.go`. Filter `deleted_at: nil`. Apply partial unique `(group_id, product_id)`. Append pending audit entries and remove completed deletion records.
-- [ ] T047 [US3] Implement `GroupService` (CRUD, product add/remove, and `pending_audits` flush) in `services/backend/internal/monitoring/services/groups.go`
-- [ ] T048 [P] [US3] Create group requests, responses, and assemblers in `services/backend/internal/monitoring/requests/groups.go`, `services/backend/internal/monitoring/responses/groups.go`, and `services/backend/internal/monitoring/assemblers/groups.go`
-- [ ] T049 [US3] Implement `GroupHandler` for group CRUD and product add/remove (`no-store`, Swagger) in `services/backend/internal/monitoring/handlers/groups.go`
+- [X] T045 [P] [US3] Create `Group` and `GroupItem` models in `services/backend/internal/monitoring/models/group.go`. Include trimmed `name` (1 to 100 chars), `deleted_at`, and `pending_audits`.
+- [X] T046 [US3] Implement `GroupRepository` in `services/backend/internal/monitoring/repositories/groups.go`. Filter `deleted_at: nil`. Apply partial unique `(group_id, product_id)`. Append pending audit entries and remove completed deletion records.
+- [X] T047 [US3] Implement `GroupService` (CRUD, product add/remove, and `pending_audits` flush) in `services/backend/internal/monitoring/services/groups.go`
+- [X] T048 [P] [US3] Create group requests, responses, and assemblers in `services/backend/internal/monitoring/requests/groups.go`, `services/backend/internal/monitoring/responses/groups.go`, and `services/backend/internal/monitoring/assemblers/groups.go`
+- [X] T049 [US3] Implement `GroupHandler` for group CRUD and product add/remove (`no-store`, Swagger) in `services/backend/internal/monitoring/handlers/groups.go`
 - [ ] T050 [US3] Register `/api/v1/interest-groups` in `services/backend/internal/httpapi/monitoring.go` and wire `GroupHandler` in `services/backend/cmd/api/main.go`
 
 **Checkpoint**: Phase 6 demonstrates private interest groups and owner isolation through the live API.
