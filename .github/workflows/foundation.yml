@@ -1,14 +1,17 @@
-name: Foundation validation
+name: Validation
 on:
   push:
   pull_request:
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  BACKEND_REPOSITORY: ravilock/price-crawler-v2-backend
+  GO_VERSION: '1.26.11'
 jobs:
-  foundation:
+  shellcheck:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Install pinned ShellCheck
@@ -18,17 +21,81 @@ jobs:
           tar -xf "$RUNNER_TEMP/shellcheck.tar.xz" -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/shellcheck-v0.9.0" >> "$GITHUB_PATH"
       - name: Check shell scripts
-        run: shellcheck scripts/db.sh scripts/setup-local.sh tests/integration/db-lifecycle.sh tests/integration/fixture-rerun.sh
+        run: shellcheck scripts/*.sh tests/integration/*.sh
+  database:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
       - name: Run isolated database acceptance
         shell: bash
         run: |
           set -o pipefail
-          make test-db 2>&1 | tee "$RUNNER_TEMP/foundation-test.log"
+          make test-db 2>&1 | tee "$RUNNER_TEMP/database-test.log"
       - name: Retain test output on failure
         if: failure()
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: foundation-failure-output
-          path: ${{ runner.temp }}/foundation-test.log
+          name: database-failure-output
+          path: ${{ runner.temp }}/database-test.log
           if-no-files-found: ignore
           retention-days: 7
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Checkout backend
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: ${{ env.BACKEND_REPOSITORY }}
+          ref: ${{ vars.BACKEND_REF || 'main' }}
+          path: services/backend
+          token: ${{ secrets.CI_REPO_TOKEN || github.token }}
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: false
+      - name: Install validation tools
+        run: |
+          mkdir -p artifacts/bin
+          GOBIN="$GITHUB_WORKSPACE/artifacts/bin" go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
+          GOBIN="$GITHUB_WORKSPACE/artifacts/bin" go install github.com/go-swagger/go-swagger/cmd/swagger@v0.36.8
+      - name: Run unit tests, lint, and contract
+        run: make test-api
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Checkout backend
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: ${{ env.BACKEND_REPOSITORY }}
+          ref: ${{ vars.BACKEND_REF || 'main' }}
+          path: services/backend
+          token: ${{ secrets.CI_REPO_TOKEN || github.token }}
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: false
+      - name: Run integration stack
+        run: make test-integration
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Checkout backend
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: ${{ env.BACKEND_REPOSITORY }}
+          ref: ${{ vars.BACKEND_REF || 'main' }}
+          path: services/backend
+          token: ${{ secrets.CI_REPO_TOKEN || github.token }}
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: false
+      - name: Run controlled end-to-end stack
+        run: make test-e2e

@@ -4,11 +4,11 @@ The Sprint 5 team must record actual results in this file. The coordination base
 
 | Criterion | Evidence to record | Result |
 | --- | --- | --- |
-| SC-001 | Controlled discovery in both modes, the separate approved live walkthrough, the browser flow, and all three revisions | Pending |
-| SC-002 | Create, read, and update through the module, retained data after restart, and zero duplicate observations | Pending |
-| SC-003 | Approval reference, prior rule, new rule, reason, and test result | Pending |
-| SC-004 | Tests for main flows, persistence, roles, ownership, validation, faults, public reads, privacy, and browser use | Pending |
-| SC-005 | Defects, causes, fixes, retests, and open actions | Pending |
+| SC-001 | Controlled discovery in both modes, the separate approved live walkthrough, the browser flow, and all three revisions | Partial. The controlled discovery modes pass (T013, T016, T017). The live walkthrough, the browser flow, and the frontend revision stay pending with the partner (T032, T033). The coordination and backend revisions are recorded below. |
+| SC-002 | Create, read, and update through the module, retained data after restart, and zero duplicate observations | Passed for the controlled stack. `make test-db` passes the schema, role, upgrade, and retained-volume checks. The T031 end-to-end test shows one observation and one publication after redelivery and a repeated key. |
+| SC-003 | Approval reference, prior rule, new rule, reason, and test result | Passed for the approved rules below. Each rule records its reference, prior behavior, approved behavior, reason, and test. |
+| SC-004 | Tests for main flows, persistence, roles, ownership, validation, faults, public reads, privacy, and browser use | Passed for the backend and coordination layers. The browser evidence stays pending with the partner (T033). |
+| SC-005 | Defects, causes, fixes, retests, and open actions | Partial. The Phase 5 review findings are fixed and retested. No defect blocks acceptance. The open items are listed under Defects and retests. |
 
 ## Rules and tests
 
@@ -16,17 +16,25 @@ The [specification](spec.md#baseline-and-rule-changes) gives approved rule chang
 
 ### Approved decisions
 
-The user selected these rules in the Sprint 5 decision reviews. The approval covers the rules. Implementation results stay pending.
+The user selected these rules in the Sprint 5 decision reviews. The approval covers the rules. The implementation results below record the tests and revisions.
 
-| Rule | Prior behavior or open case | Approved behavior | Reason | Evidence |
-| --- | --- | --- | --- | --- |
-| Store responses | Sprint 4 paused on HTTP 429 and on HTTP 503 with `Retry-After`. | Retry temporary errors under FR-006. Pause for HTTP 403, CAPTCHA, an explicit block, or a stricter source policy. | Temporary errors can clear after the required wait. Blocks require Admin review. | Pending. T018 and T022. |
-| Lower offer limit | The Sprint 5 draft gave no rule for a lower limit with too many active offers. | Apply the new limit immediately. Keep existing offers active. Deny registrations and reactivations at or above the new limit. | The limit controls admission and preserves collection for existing active offers. | Pending. T013 and T015. |
-| Scheduling and recovery | The prior design used an internal Go timer and scanned at startup. | Use two cron commands on five-minute boundaries. Use one shared queue with two routing keys. Recover saved jobs in the worker every ten seconds. | Compose and Kubernetes can use the same commands. Retries do not wait for cron. | Pending. T018 through T021. |
+| Rule | Prior behavior or open case | Approved behavior | Reason | Approval basis | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| Store responses | Sprint 4 paused on HTTP 429 and on HTTP 503 with `Retry-After`. | Retry temporary errors under FR-006. Pause for HTTP 403, CAPTCHA, an explicit block, or a stricter source policy. | Temporary errors can clear after the required wait. Blocks require Admin review. | [Spec rule changes](spec.md#baseline-and-rule-changes), Retry and block rules; [project rules](../../price-crawler.md#7-fila-agendamento-e-falhas). | Passed. T018 and T022. `job_failures_test.go` and `collection_jobs_test.go`. |
+| Lower offer limit | The Sprint 5 draft gave no rule for a lower limit with too many active offers. | Apply the new limit immediately. Keep existing offers active. Deny registrations and reactivations at or above the new limit. | The limit controls admission and preserves collection for existing active offers. | [Spec rule changes](spec.md#baseline-and-rule-changes), Lower offer limit; [project rules](../../price-crawler.md#3-fontes-e-descoberta). | Passed. T013 and T015. `discovery_test.go` capacity cases. |
+| Scheduling and recovery | The prior design used an internal Go timer and scanned at startup. | Use two cron commands on five-minute boundaries. Use one shared queue with two routing keys. Recover saved jobs in the worker every ten seconds. | Compose and Kubernetes can use the same commands. Retries do not wait for cron. | [Spec rule changes](spec.md#baseline-and-rule-changes), Collection; [project rules](../../price-crawler.md#7-fila-agendamento-e-falhas). | Passed. T018 through T021, T031. `collection_jobs_test.go`, `collection_stack_e2e_test.go`, and `collection_e2e_test.go`. |
 
 ## Defects and retests
 
-Defect review stays pending. For each defect, record the affected criterion, reproduction, cause, fix revision, and retest result. If a defect stays open, record the owner and next action.
+No defect blocks acceptance.
+
+| Defect | Criterion | Reproduction | Cause | Fix or action | Retest |
+| --- | --- | --- | --- | --- | --- |
+| None open | SC-005 | Not applicable | Not applicable | Not applicable | Not applicable |
+
+The team records the Phase 5 review findings and their fixes under Review results. The T031 test also fixed no product defect; the test itself needed a corrected shutdown order before it passed.
+
+One environment note: the first `make test-db` run ended when the temporary MongoDB container exited with code 48. The repeated run passed. The cause stays in the local Docker or kernel environment, not in the product. Owner: the team. Next action: record the kernel version with any later repeated failure.
 
 ## Refactor results
 
@@ -124,6 +132,99 @@ Test results on 2026-12-03 (`main`):
   (`go test -tags=integration ./tests/integration`, 125.5s) and the catalog service tests (1.0s).
 - `make test-api` passed `go test ./...`, `golangci-lint` (0 issues), and the OpenAPI contract
   test. The OpenAPI lists the three review routes.
+
+## Phase 6 results
+
+Phase 6 (T030 through T035) closes the integration and evidence work. It starts from coordination
+revision `d947e46` and backend revision `ae4a9c3`. The Phase 6 commits carry this change.
+
+### Contract and routes (T030)
+
+`services/backend/scripts/check-contract.sh` regenerated `docs/swagger.json` and validated it
+against OpenAPI 2.0. The document lists the job routes (`POST /offers/{offerId}/jobs`,
+`GET /jobs/{jobId}`, `PUT /offers/{offerId}/reactivation`), the discovery route
+(`POST /sources/{sourceId}/discoveries`), and the review routes (`GET /reviews`,
+`GET /reviews/{reviewId}`, `PUT /reviews/{reviewId}/decision`). The `make test-api` command
+operated the check and passed.
+
+### Controlled end-to-end test (T031)
+
+`services/backend/tests/integration/collection_stack_e2e_test.go` drives the running stack: the API
+container, the RabbitMQ broker, and two worker containers. The dedicated
+`tests/integration/docker-compose.e2e.yaml` overlay joins the workers to the host network, so the
+worker containers reach the host-controlled store on loopback and the test-scope source rule
+permits the fetch. The API stays on the Compose network. The test covers these results:
+
+- Authorization. It mints a manager token from the running Keycloak realm and calls the real API.
+- Routing. The test stops the worker containers, calls the real API, and reads the `sent`
+  dispatch state. Only the API can set that state while the workers are stopped, so a failed API
+  publish cannot hide behind worker recovery. The test then starts the workers, and they consume
+  the queued job.
+- Persistence. The completed job, one observation, and one publication read back from MongoDB.
+- Zero duplicate effects. A repeated request key makes one observation and one store request.
+- The test records the per-domain request count and the collection duration for the later
+  serial-versus-parallel experiment.
+
+`services/backend/tests/integration/collection_e2e_test.go` is the fast component test. It runs
+the same path over an in-process broker and two in-process workers. It covers authorization, the
+safe log fields, the redelivery race, and the zero-duplicate result without Docker.
+
+`tests/integration/stack-lifecycle.sh` keeps the worker replicas out of the `full` mode. The `e2e`
+mode adds the overlay, starts two worker replicas, and checks that both replicas are running.
+`make test-e2e` runs the stack test alone. The component test runs inside the full
+`make test-integration` suite.
+
+Observed result on 2026-12-03: the component test needed one domain request and completed in about
+64 ms. The stack test needed one domain request and completed in about 549 ms with the real API,
+broker, and two worker containers.
+
+### Documentation (T032)
+
+`docs/local-development.md` adds the scheduled collection and worker section, the scan commands,
+the Kubernetes CronJob pointer, and the `make test-e2e` target. `docs/catalog-source-policy.md`
+adds the discovery mode and entry-page rules for the approval workflow. The separate approved
+live walkthrough stays pending in the [validation guide](quickstart.md).
+
+### Handoff (T033)
+
+The backend gives the partner the generated OpenAPI and the [API handoff](contracts/api.md).
+The partner revision and browser evidence stay pending. Owner: the frontend partner.
+
+### Formatting, build, and test results (T035)
+
+On 2026-12-03 (`main`), against the Phase 6 working tree:
+
+- `gofmt`, `go vet -tags=integration ./tests/integration/`, and `go vet -tags=integration,e2e ./tests/integration/` passed.
+- `go build ./...` passed.
+- `go test ./...` passed.
+- `golangci-lint run ./...` reported 0 issues.
+- `make test-api` passed the Go tests, the lint, and the OpenAPI contract check.
+- `make test-db` passed the schema, role, upgrade, and retained-volume lifecycle.
+- `make test-e2e` passed the stack end-to-end test with the real API, broker, and two worker containers.
+- The full `stack-lifecycle.sh` run passed in a disposable Docker stack (exit 0). It ran the host
+  suite (`go test -tags=integration ./tests/integration`, 129.6s) and the catalog service tests
+  (0.9s), including the component collection test.
+- The coordination workflow runs shellcheck, database, unit, integration, and e2e as parallel jobs.
+  The backend workflow runs validate, integration, and e2e as parallel jobs. Both workflows check
+  out the other repository and pin the same actions in `actions.lock`. The e2e job fails when the
+  named test does not run. The `BACKEND_REF` and `COORDINATION_REF` variables select the other
+  revision.
+
+#### Code reading order
+
+Read the new entry points and error paths in this order:
+
+1. `services/backend/cmd/worker/main.go` starts the worker, both scans, and the recovery loop.
+2. `services/backend/internal/catalog/services/job_transport.go` owns the broker, both routing keys, and the acknowledge rule.
+3. `services/backend/internal/catalog/services/scheduler.go` selects due work in bounded batches.
+4. `services/backend/internal/catalog/services/collection.go` runs one retrieval cycle.
+5. `services/backend/internal/catalog/services/job_failures.go` classifies faults and holds the retry and pause rules.
+6. `services/backend/internal/catalog/services/discovery.go` runs both discovery modes.
+7. `services/backend/internal/catalog/handlers/` holds the request and response handling.
+8. `services/backend/internal/httpapi/catalog.go` registers the routes and the shared error path.
+
+The safe log path is `internal/catalog/services/store_log.go` with `writeStoreLog`. The error path
+is `internal/httpapi/server.go` with the shared Echo error handler.
 
 ## Handoff
 

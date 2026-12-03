@@ -36,6 +36,8 @@ denied_without_write
 fixture create
 configure
 before=$(state snapshot)
+# The $set expression belongs to the MongoDB script.
+# shellcheck disable=SC2016
 "${compose[@]}" exec -T mongodb mongosh --nodb --quiet --eval '
   const password = require("fs").readFileSync(0, "utf8").trim();
   const app = new Mongo("mongodb://127.0.0.1:27017/").getDB("price_crawler");

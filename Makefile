@@ -1,4 +1,4 @@
-.PHONY: setup setup-api build build-api run-db init-db seed-db verify-db configure-catalog-sources run-api run-frontend run-all stop-all test test-api test-db test-integration check-realm
+.PHONY: setup setup-api build build-api run-db init-db seed-db verify-db configure-catalog-sources run-api run-frontend run-all stop-all test test-api test-db test-integration test-e2e check-realm
 export SOURCE_FILE
 
 compose = docker compose --env-file .env.example $(if $(wildcard .env),--env-file .env) -f docker-compose.yaml
@@ -69,6 +69,9 @@ test-db:
 
 test-integration: test-db
 	bash tests/integration/stack-lifecycle.sh
+
+test-e2e:
+	bash tests/integration/stack-lifecycle.sh e2e
 
 test-api:
 	dir=$$($(setup_local) path api) && cd "$$dir" && go test ./... && "$(tools_dir)/golangci-lint" run ./... && SWAGGER_BIN="$(tools_dir)/swagger" bash scripts/check-contract.sh

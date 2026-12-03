@@ -54,12 +54,12 @@ Independent test. Use saved observations to compare identity and review outcomes
 
 ## Phase 6. Integration and evidence
 
-- [ ] T030 Add routes to Swagger and regenerate `services/backend/docs/swagger.json`. Use `services/backend/scripts/check-contract.sh` to make sure that the contract matches.
-- [ ] T031 Extend `Makefile` and `tests/integration/stack-lifecycle.sh` for controlled end-to-end tests. Capture log outcomes, authorization, ownership, persistence, and zero duplicate effects. Exercise the API and broker with two workers. Record per-domain request counts and collection duration for the later experiment. Record results in `specs/004-collection-operational-review/delivery-evidence.md`.
-- [ ] T032 Update `docs/local-development.md` and `docs/catalog-source-policy.md` with the upgrade and approval workflow. Use the validation guide for the portable commands and Kubernetes demo setup. Use `specs/004-collection-operational-review/quickstart.md` for the separate approved live walkthrough. Record evidence in `specs/004-collection-operational-review/delivery-evidence.md`.
+- [X] T030 Add routes to Swagger and regenerate `services/backend/docs/swagger.json`. Use `services/backend/scripts/check-contract.sh` to make sure that the contract matches.
+- [X] T031 Extend `Makefile` and `tests/integration/stack-lifecycle.sh` for controlled end-to-end tests. Capture log outcomes, authorization, ownership, persistence, and zero duplicate effects. Exercise the API and broker with two workers. Record per-domain request counts and collection duration for the later experiment. Record results in `specs/004-collection-operational-review/delivery-evidence.md`.
+- [X] T032 Update `docs/local-development.md` and `docs/catalog-source-policy.md` with the upgrade and approval workflow. Use the validation guide for the portable commands and Kubernetes demo setup. Use `specs/004-collection-operational-review/quickstart.md` for the separate approved live walkthrough. Record evidence in `specs/004-collection-operational-review/delivery-evidence.md`.
 - [ ] T033 Give the partner `specs/004-collection-operational-review/contracts/api.md` and the generated OpenAPI. Record the partner revision and browser evidence in `specs/004-collection-operational-review/delivery-evidence.md`.
-- [ ] T034 Record rule reasons and approval references in `specs/004-collection-operational-review/delivery-evidence.md`. Record bug causes, fixes, retests, and open actions. Link acceptance criteria to results and revisions.
-- [ ] T035 Record formatting, vet, build, lint, test, and contract results in `specs/004-collection-operational-review/delivery-evidence.md`. Add a code reading order for new entry points and error paths. Record review findings and resolve those that prevent acceptance.
+- [X] T034 Record rule reasons and approval references in `specs/004-collection-operational-review/delivery-evidence.md`. Record bug causes, fixes, retests, and open actions. Link acceptance criteria to results and revisions.
+- [X] T035 Record formatting, vet, build, lint, test, and contract results in `specs/004-collection-operational-review/delivery-evidence.md`. Add a code reading order for new entry points and error paths. Record review findings and resolve those that prevent acceptance.
 
 ## Dependencies and parallel work
 

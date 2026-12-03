@@ -70,7 +70,7 @@ The API targets need the backend checkout only. They do not need a frontend chec
 
 The default API address is `http://127.0.0.1:8082`. The public readiness route is `/readyz/public`. The combined `/readyz` route also checks Keycloak.
 
-`make test-db` runs the database lifecycle test. `make test-integration` runs that test and starts a temporary stack for the Go integration suite. Neither target needs a frontend checkout.
+`make test-db` runs the database lifecycle test. `make test-integration` runs that test and starts a temporary stack for the Go integration suite. `make test-e2e` starts the stack with the broker and two worker containers. It runs the controlled end-to-end collection test through the real API and broker. None of these targets needs a frontend checkout.
 
 ## Catalog source configuration
 
@@ -89,9 +89,32 @@ A denied request makes no policy change.
 4. Run `make verify-db`.
 
 The upgrade keeps documents, indexes, credentials, and the existing application account.
-The command adds the Sprint 4 catalog permissions to an exact Sprint 3 role.
+The command adds the Sprint 4 and Sprint 5 catalog permissions to an exact earlier role.
+It stops on a custom grant and reports the difference.
 A partial setup or an unexpected index fails the check.
 [Backend quickstart](../specs/003-catalog-comparison/quickstart.md).
+
+## Scheduled collection and worker
+
+The stack adds a broker, a worker, and a cron service.
+The worker consumes the shared queue and recovers saved jobs every ten seconds.
+The cron service starts two one-shot scans on `*/5 * * * *` in UTC.
+The scans are `scan-discovery` and `scan-offers`.
+The scans save an intent and send only its job ID.
+The worker uses the same image as the cron service.
+
+Run one scan by hand:
+
+```sh
+docker compose exec -T worker /worker scan-discovery
+docker compose exec -T worker /worker scan-offers
+```
+
+For a Kubernetes demo, use two CronJobs.
+Use the worker image and the schedule `*/5 * * * *`.
+Use the time zone `Etc/UTC`.
+Use the concurrency policy `Forbid`.
+The [validation guide](../specs/004-collection-operational-review/quickstart.md) gives the CronJob settings, the start-now commands, and the separate approved live walkthrough.
 
 ## Start the local foundation
 
@@ -128,3 +151,26 @@ Use `make check-realm` to verify a correction. Existing accounts and individual 
 Run `make test-integration` from the coordination checkout. It runs the database regression and starts a separate Compose project for MongoDB, Keycloak, PostgreSQL and the API, then runs the backend Go integration suite on the host. The runner selects loopback ports, creates temporary credentials and removes its containers, volumes and credentials on exit. It does not start the frontend or use the development database. Port conflicts or readiness failures fail the run; rerun after resolving the conflict. Docker daemon access, the backend checkout, Go, Python and OpenSSL are required.
 
 The lifecycle test stops dependencies and restarts the isolated stack without reinitializing storage. It checks recovery, retained identity and monitoring data, deletion and duplicate protection. For the browser-based clean setup and persistence demonstration, follow the [validation guide](../specs/002-user-access-monitoring/quickstart.md); automated checks do not replace that checkpoint.
+
+## Continuous integration
+
+Each repository runs its own checks on GitHub Actions.
+
+The coordination workflow `.github/workflows/foundation.yml` runs five parallel jobs.
+The jobs are shellcheck, database, unit, integration, and e2e.
+The unit, integration, and e2e jobs check out the backend repository into `services/backend`.
+The unit job installs the pinned lint and Swagger tools, then runs `make test-api`.
+The integration job runs `make test-integration`.
+The e2e job runs `make test-e2e`.
+
+The backend workflow `.github/workflows/validate.yml` runs three parallel jobs.
+The validate job runs formatting, vet, build, unit tests, lint, and the contract check.
+The integration and e2e jobs check out the coordination repository and run its stack against the current backend checkout.
+Set the `CI_REPO_TOKEN` repository secret when the other repository is private. The default token reads a public repository.
+
+The cross-repository jobs select the other revision.
+Set the `BACKEND_REF` or `COORDINATION_REF` repository variable to a branch, tag, or commit.
+The default value is `main`.
+The e2e job fails when the named test does not run. A missing test cannot pass the job.
+The coordination e2e job needs the backend test file. Merge the backend change before the coordination change. Otherwise set `BACKEND_REF` to the compatible backend revision.
+

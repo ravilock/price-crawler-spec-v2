@@ -1,0 +1,14 @@
+# Overlay for the controlled end-to-end stack. Apply only with the e2e mode.
+# The workers join the host network so they reach the host-controlled store on
+# loopback, which the test-scope source rule permits. The API stays on the
+# Compose network and reaches the broker by service name.
+services:
+  rabbitmq:
+    ports:
+      - "127.0.0.1:${RABBITMQ_HOST_PORT}:5672"
+
+  worker:
+    network_mode: host
+    environment:
+      MONGO_URI: mongodb://127.0.0.1:${MONGO_HOST_PORT}/price_crawler
+      RABBITMQ_HOST: 127.0.0.1:${RABBITMQ_HOST_PORT}
