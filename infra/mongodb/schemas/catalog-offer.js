@@ -9,8 +9,12 @@ const catalogOfferValidation = {
       normalized_url: { bsonType: "string", pattern: "^https?://" },
       active: { bsonType: "bool" },
       next_due_at: { bsonType: "date" },
+      paused: { bsonType: "bool" },
       failed_cycles: { bsonType: "int", minimum: 0 },
+      last_failed_cycle: { bsonType: "string", pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
       pause_reason: { bsonType: "string", pattern: "\\S" },
+      last_reactivation_reason: { bsonType: "string", pattern: "\\S" },
+      reactivated_at: { bsonType: "date" },
       created_at: { bsonType: "date" },
       updated_at: { bsonType: "date" },
       link: {

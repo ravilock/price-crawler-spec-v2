@@ -2,7 +2,8 @@ const uuidPattern = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 const discoveryScheduleValidation = {
   validator: { $jsonSchema: {
     bsonType: "object", required: ["_id", "next_due_at"], additionalProperties: false,
-    properties: { _id: { bsonType: "string", pattern: "\\S" }, next_due_at: { bsonType: "date" } },
+    properties: { _id: { bsonType: "string", pattern: "\\S" }, next_due_at: { bsonType: "date" },
+      approval_id: { bsonType: "string", pattern: "\\S" }, updated_at: { bsonType: "date" } },
   } }, validationLevel: "strict", validationAction: "error",
 };
 const catalogJobValidation = {
@@ -16,8 +17,12 @@ const catalogJobValidation = {
       dispatch_state: { enum: ["pending", "sending", "sent"] },
       dispatch_token: { bsonType: "string", pattern: "\\S" }, dispatch_lease_expires_at: { bsonType: "date" },
       claim_token: { bsonType: "string", pattern: "\\S" }, lease_expires_at: { bsonType: "date" },
+      started_at: { bsonType: "date" },
       attempt_count: { bsonType: "int", minimum: 0 }, retry_at: { bsonType: "date" },
-      outcome: { bsonType: "string", pattern: "\\S" }, approval_id: { bsonType: "string", pattern: "\\S" },
+      request_count: { bsonType: "int", minimum: 0 },
+      outcome: { bsonType: "string", pattern: "\\S" }, reason: { bsonType: "string", pattern: "\\S" },
+      redirect_url: { bsonType: "string", pattern: "^https?://" }, collected_at: { bsonType: "date" },
+      approval_id: { bsonType: "string", pattern: "\\S" },
       discovery_mode: { enum: ["category", "store_wide"] },
       discovery_counts: {
         bsonType: "object", required: ["new", "duplicate", "denied"], additionalProperties: false,

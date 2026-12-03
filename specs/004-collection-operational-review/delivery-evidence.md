@@ -43,7 +43,25 @@ The frontend image also built with image tags. Frontend revision `d19399f` conta
 The broker passed readiness and authentication tests in a disposable Docker stack. The cron image contains two five-minute UTC entries.
 The controlled store tests passed, including the race test. They cover category and store listings, offer changes, faults, request counts, and control access.
 The full integration test passed after the image and store changes. One earlier stack startup failed, but its output was truncated. The repeated test passed.
-The worker remains a scaffold. T019 through T021 will add job transport, scans, and worker dispatch.
+The worker scaffold from setup now has the Phase 4 job transport, scans, and dispatch. The earlier "worker remains a scaffold" note applied before T019 through T021; see the collection job results below.
+
+## Collection job results
+
+Phase 4 (US2, T018 through T023) adds the durable collection path.
+
+The backend adds these files. `services/job_transport.go` owns the durable `crawler.jobs` exchange, the `crawler.work` queue, both routing keys, mandatory routing, publisher confirmation, and recovery dispatch. `services/scheduler.go` runs the one-shot `scan-discovery` and `scan-offers` commands over bounded due batches. `services/job_failures.go` holds the FR-006 retry budget and the FR-007 pause rules. `services/collection.go` holds the worker dispatch. `handlers/jobs.go` holds the manual job, status, and reactivation routes.
+
+`cmd/worker/main.go` runs the long worker and both scan commands. `cmd/api/main.go` bridges the legacy collection routes through the same intent path. It also publishes manual jobs when the broker is present.
+
+The additive storage change extends the strict validation for three collections. `discovery_schedules` accepts `approval_id` and `updated_at`. `catalog_jobs` accepts `reason`, `redirect_url`, `collected_at`, `started_at`, and `request_count`. `catalog_offers` accepts `paused`, `last_failed_cycle`, `last_reactivation_reason`, and `reactivated_at`. The offer failure count uses the existing `failed_cycles` field.
+
+The due time advances only forward from a durable cycle start. A scan excludes offers and sources that already have an open cycle, so open jobs cannot fill the bounded batch. An offer with no due time or cycle is due immediately; a closed cycle uses its latest start plus six hours. The FR-006 retry budget counts only store requests, so admission deferrals and redirects do not exhaust it, and every worker claim uses a unique token. The API job routes use typed request binders and a typed reactivation result.
+
+On 2026-12-02 the backend checkout passed `go build`, `go vet`, `go vet -tags=integration`, `go test`, and `golangci-lint`. `scripts/check-contract.sh` regenerated `docs/swagger.json` and validated it against OpenAPI 2.0. The OpenAPI lists the three new job routes.
+
+`tests/integration/collection_jobs_test.go` covers the collection path. It covers both scan commands and both routing keys. It covers first retrieval, six-hour refresh, coalescing, and redelivery. It covers the retry budget and retry times for HTTP 429 and 503. It covers the `Retry-After` header, HTTP 403 pause, and operator clearance. It covers the five-failure pause and a stricter policy before store access. It covers broker outage, recovery, stale claims, interrupted writes, future retries, and invalid messages. It covers the legacy-route bridge and the HTTP contract and roles. Unit tests in `services/job_failures_test.go` cover the classification, the retry budget, and the job view.
+
+Integration result: on 2026-12-02 `make test-integration` passed in a disposable Docker stack (exit 0). It ran the host suite in `tests/integration` (128.7s) and the service tests in `internal/catalog/services` (1.1s). The `make test-api` command also passed (exit 0) with unit tests, `golangci-lint` (0 issues), and the OpenAPI contract check. The controlled store, the broker image, and the retained-volume tests also passed.
 
 ## Handoff
 
