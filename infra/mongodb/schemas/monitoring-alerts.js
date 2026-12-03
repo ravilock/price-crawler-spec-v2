@@ -1,7 +1,9 @@
 // Sprint 6 alert rules, notifications, publication events, groups, and audit.
 // Keep every record strict so missing lifecycle fields fail at write time.
 const alertUUIDPattern = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
-const priceCentsSchema = { bsonType: "long", minimum: NumberLong("1"), maximum: NumberLong("9007199254740991") };
+const priceCentsSchema = { bsonType: "long", minimum: NumberLong("1") };
+const nullablePriceCentsSchema = { bsonType: ["long", "null"], minimum: NumberLong("1") };
+const nullableDateSchema = { bsonType: ["date", "null"] };
 const auditActionEnum = ["rule_create", "rule_delete", "group_create", "group_rename", "group_delete", "group_item_add", "group_item_remove"];
 const auditEntityTypeEnum = ["alert_rule", "interest_group", "interest_group_item"];
 
@@ -21,15 +23,26 @@ const pendingAuditSchema = {
   },
 };
 
+// Keep the full notification payload so recovery can rebuild the staging record.
 const pendingNotificationSchema = {
   bsonType: "object",
-  required: ["event_key", "staged_lifecycle_version", "rule_committed"],
+  required: [
+    "event_key", "notification_id", "staged_lifecycle_version", "rule_committed",
+    "occurred_at", "best_price_cents", "cause_offer_id", "tied_offer_ids",
+  ],
   additionalProperties: false,
   properties: {
     event_key: { bsonType: "string", pattern: "\\S" },
     notification_id: { bsonType: "objectId" },
     staged_lifecycle_version: { bsonType: "long" },
     rule_committed: { bsonType: "bool" },
+    observation_id: { bsonType: "string", pattern: alertUUIDPattern },
+    occurred_at: { bsonType: "date" },
+    best_price_cents: priceCentsSchema,
+    target_price_cents: nullablePriceCentsSchema,
+    previous_price_cents: nullablePriceCentsSchema,
+    cause_offer_id: { bsonType: "objectId" },
+    tied_offer_ids: { bsonType: "array", minItems: 1, items: { bsonType: "objectId" } },
   },
 };
 
@@ -53,15 +66,15 @@ const alertRuleValidation = {
       monitoring_active: { bsonType: "bool" },
       lifecycle_version: { bsonType: "long" },
       initial_eval_pending: { bsonType: "bool" },
-      deleted_at: { bsonType: "date" },
-      last_effective_at: { bsonType: "date" },
-      last_collected_at: { bsonType: "date" },
+      deleted_at: nullableDateSchema,
+      last_effective_at: nullableDateSchema,
+      last_collected_at: nullableDateSchema,
       last_event_id: { bsonType: "string" },
-      reference_price_cents: priceCentsSchema,
-      reference_at: { bsonType: "date" },
-      eligible_until: { bsonType: "date" },
-      last_notified_at: { bsonType: "date" },
-      pending_notification: pendingNotificationSchema,
+      reference_price_cents: nullablePriceCentsSchema,
+      reference_at: nullableDateSchema,
+      eligible_until: nullableDateSchema,
+      last_notified_at: nullableDateSchema,
+      pending_notification: { ...pendingNotificationSchema, bsonType: ["object", "null"] },
       pending_audits: { bsonType: "array", items: pendingAuditSchema },
       period_started_at: { bsonType: "date" },
       created_at: { bsonType: "date" },
@@ -98,10 +111,10 @@ const alertNotificationValidation = {
       cause_offer_id: { bsonType: "objectId" },
       tied_offer_ids: { bsonType: "array", minItems: 1, items: { bsonType: "objectId" } },
       best_price_cents: priceCentsSchema,
-      target_price_cents: priceCentsSchema,
-      previous_price_cents: priceCentsSchema,
+      target_price_cents: nullablePriceCentsSchema,
+      previous_price_cents: nullablePriceCentsSchema,
       occurred_at: { bsonType: "date" },
-      read_at: { bsonType: "date" },
+      read_at: nullableDateSchema,
       created_at: { bsonType: "date" },
     },
   } },
@@ -148,7 +161,7 @@ const interestGroupValidation = {
       _id: { bsonType: "objectId" },
       owner_id: { bsonType: "objectId" },
       name: { bsonType: "string", minLength: 1, maxLength: 100, pattern: "^\\S(.*\\S)?$" },
-      deleted_at: { bsonType: "date" },
+      deleted_at: nullableDateSchema,
       pending_audits: { bsonType: "array", items: pendingAuditSchema },
       created_at: { bsonType: "date" },
       updated_at: { bsonType: "date" },
@@ -168,7 +181,7 @@ const interestGroupItemValidation = {
       group_id: { bsonType: "objectId" },
       owner_id: { bsonType: "objectId" },
       product_id: { bsonType: "objectId" },
-      deleted_at: { bsonType: "date" },
+      deleted_at: nullableDateSchema,
       pending_audits: { bsonType: "array", items: pendingAuditSchema },
       created_at: { bsonType: "date" },
     },

@@ -16,8 +16,8 @@ const indexSpecifications = {
     { key: { owner_id: 1, deleted_at: 1, _id: 1 }, options: { name: "ix_alert_rules_owner" } },
     { key: { deleted_at: 1, period_started_at: 1, _id: 1 }, options: { name: "ix_alert_rules_period_floor" } },
     { key: { initial_eval_pending: 1, deleted_at: 1, created_at: 1, _id: 1 }, options: { name: "ix_alert_rules_initial_eval" } },
-    { key: { "pending_notification.event_key": 1, _id: 1 }, options: { name: "ix_alert_rules_pending_notification", sparse: true } },
-    { key: { "pending_audits.event_key": 1, _id: 1 }, options: { name: "ix_alert_rules_pending_audits", sparse: true } },
+    { key: { "pending_notification.event_key": 1, _id: 1 }, options: { name: "ix_alert_rules_pending_notification", partialFilterExpression: { "pending_notification.event_key": { $type: "string" } } } },
+    { key: { "pending_audits.event_key": 1, _id: 1 }, options: { name: "ix_alert_rules_pending_audits", partialFilterExpression: { "pending_audits.event_key": { $exists: true } } } },
   ],
   alert_notifications: [
     { key: { rule_id: 1, event_key: 1 }, options: { name: "uq_alert_notifications_rule_event", unique: true } },
@@ -32,12 +32,12 @@ const indexSpecifications = {
   ],
   interest_groups: [
     { key: { owner_id: 1, deleted_at: 1, created_at: -1, _id: -1 }, options: { name: "ix_interest_groups_owner" } },
-    { key: { "pending_audits.event_key": 1, _id: 1 }, options: { name: "ix_interest_groups_pending_audits", sparse: true } },
+    { key: { "pending_audits.event_key": 1, _id: 1 }, options: { name: "ix_interest_groups_pending_audits", partialFilterExpression: { "pending_audits.event_key": { $exists: true } } } },
   ],
   interest_group_items: [
     { key: { group_id: 1, product_id: 1 }, options: { name: "uq_interest_group_items_group_product", unique: true, partialFilterExpression: { deleted_at: null } } },
     { key: { owner_id: 1, group_id: 1, deleted_at: 1, created_at: -1, _id: -1 }, options: { name: "ix_interest_group_items_owner_group" } },
-    { key: { "pending_audits.event_key": 1, _id: 1 }, options: { name: "ix_interest_group_items_pending_audits", sparse: true } },
+    { key: { "pending_audits.event_key": 1, _id: 1 }, options: { name: "ix_interest_group_items_pending_audits", partialFilterExpression: { "pending_audits.event_key": { $exists: true } } } },
   ],
   monitoring_audit: [
     { key: { event_key: 1 }, options: { name: "uq_monitoring_audit_event_key", unique: true } },
