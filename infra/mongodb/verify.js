@@ -81,6 +81,13 @@ try {
       expectError("duplicate open job", 11000, () => d.catalog_jobs.insertOne({ ...job, _id: secondJobID }));
       expectError("invalid request key", 121, () => d.catalog_request_keys.insertOne({ _id: "invalid", operation: job.operation, target: job.target, job_id: jobID }));
     } finally { d.catalog_jobs.deleteOne({ _id: jobID }); }
+    const offerID = ObjectId();
+    const offer = { _id: offerID, source_id: "verify-source", normalized_url: "https://example.com/product", active: true, created_at: now, updated_at: now };
+    try {
+      d.catalog_offers.insertOne({ ...offer, image: { source_url: "https://example.com/i.png", content_type: "image/png", data_base64: "AAAA", fetched_at: now } });
+      print("verify: offer image accepted");
+      expectError("offer image wrong type", 121, () => d.catalog_offers.insertOne({ ...offer, _id: ObjectId(), image: { source_url: "https://example.com/i.svg", content_type: "image/svg+xml", data_base64: "AAAA", fetched_at: now } }));
+    } finally { d.catalog_offers.deleteOne({ _id: offerID }); }
     expectError("monitoring nonboolean", 121, () => d.monitorings.insertOne({ ...monitoring, active: "true" }));
     expectError("invalid update", 121, () => d.monitorings.updateOne({ _id: monitoringId }, { $set: { active: "true" } }));
     expectError("duplicate subject", 11000, () => d.user_profiles.insertOne({ ...profile, keycloak_subject: "fixture:verify:" + ownerId }));

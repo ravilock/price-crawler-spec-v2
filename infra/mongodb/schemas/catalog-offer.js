@@ -17,6 +17,17 @@ const catalogOfferValidation = {
       reactivated_at: { bsonType: "date" },
       created_at: { bsonType: "date" },
       updated_at: { bsonType: "date" },
+      image: {
+        bsonType: "object",
+        required: ["source_url", "content_type", "data_base64", "fetched_at"],
+        additionalProperties: false,
+        properties: {
+          source_url: { bsonType: "string", pattern: "^https?://" },
+          content_type: { enum: ["image/jpeg", "image/png", "image/webp"] },
+          data_base64: { bsonType: "string", pattern: "\\S" },
+          fetched_at: { bsonType: "date" },
+        },
+      },
       link: {
         bsonType: "object",
         required: ["product_id", "evidence_method", "evidence_reference", "actor_id", "verified_at"],
