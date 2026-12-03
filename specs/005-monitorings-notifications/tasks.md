@@ -118,7 +118,7 @@
 
 ### Implementation for User Story 4
 
-- [ ] T036 [P] [US4] Implement `PublicationEventRepository` in `services/backend/internal/monitoring/repositories/publication_events.go`. Support idempotent upserts, dispatch acknowledgment, lease recovery, and completion. Claim by `(effective_at, collected_at, _id)` after product reconciliation. If an earlier event for the product is pending or processing, block the claim.
+- [X] T036 [P] [US4] Implement `PublicationEventRepository` in `services/backend/internal/monitoring/repositories/publication_events.go`. Support idempotent upserts, dispatch acknowledgment, lease recovery, and completion. Claim by `(effective_at, collected_at, _id)` after product reconciliation. If an earlier event for the product is pending or processing, block the claim.
 - [X] T037 [P] [US4] Bind routing key `publication.alert` on `crawler.jobs` and `crawler.work` in `services/backend/internal/catalog/services/job_transport.go`
 - [X] T038 [US4] Add publishing approval repair in `services/backend/internal/catalog/services/reviews.go`. Pass `review.DecidedAt` from the publishing approval on insert. Keep `offer_publications` insert-only.
 - [X] T039 [US4] Call `PublicationEventRecorder` in `services/backend/internal/catalog/services/collection.go`, `services/backend/internal/catalog/services/collection_service.go`, and `services/backend/internal/catalog/services/reviews.go`. Exclude `history_only` approvals. Use the decision that published the observation for `visible_at`.
