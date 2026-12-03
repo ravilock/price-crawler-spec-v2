@@ -158,11 +158,11 @@
 
 **Purpose**: Regenerate OpenAPI, run full verification, and record Sprint 6 delivery evidence and Article VI handoff.
 
-- [ ] T051 Regenerate `services/backend/docs/swagger.json` and update mocks with pinned Mockery `v2.53.2`
-- [ ] T052 Add `go test -count=1 -v -tags=integration ./internal/monitoring/services` to `tests/integration/stack-lifecycle.sh`. Require a pass from `TestMonitoringPublicationPipeline` and `TestMonitoringRecovery`.
-- [ ] T053 Use the `make test-api`, `make test-integration`, and `make test-e2e` targets in `Makefile`. Record the publication and recovery test results separately.
-- [ ] T054 Do the scenarios in `specs/005-monitorings-notifications/quickstart.md`. Use `make init-db` for the database and application role. Include a retained Sprint 5 database.
-- [ ] T055 Record Sprint 6 delivery evidence and Article VI handoff in `specs/005-monitorings-notifications/delivery-evidence.md`. Map SC-001 through SC-007 to results. Record revisions, check status, readability findings, reading order, defects, frontend scope, and the absence of pre-banca feedback.
+- [x] T051 Regenerate `services/backend/docs/swagger.json` and update mocks with pinned Mockery `v2.53.2`
+- [x] T052 Add `go test -count=1 -v -tags=integration ./internal/monitoring/services` to `tests/integration/stack-lifecycle.sh`. Require a pass from `TestMonitoringPublicationPipeline` and `TestMonitoringRecovery`.
+- [x] T053 Use the `make test-api`, `make test-integration`, and `make test-e2e` targets in `Makefile`. Record the publication and recovery test results separately.
+- [x] T054 Do the scenarios in `specs/005-monitorings-notifications/quickstart.md`. Use `make init-db` for the database and application role. Include a retained Sprint 5 database.
+- [x] T055 Record Sprint 6 delivery evidence and Article VI handoff in `specs/005-monitorings-notifications/delivery-evidence.md`. Map SC-001 through SC-007 to results. Record revisions, check status, readability findings, reading order, defects, frontend scope, and the absence of pre-banca feedback.
 
 ---
 

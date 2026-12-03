@@ -124,12 +124,31 @@ export_integration_settings() {
   export INTEGRATION_TEST_STACK_DIR="$test_workspace_dir"
 }
 
+run_monitoring_services_suite() {
+  local output test_name
+  # A missing or renamed test makes `go test` exit 0 with no tests. Fail the job
+  # unless both monitoring services tests actually pass.
+  if ! output=$(go test -count=1 -v -tags=integration ./internal/monitoring/services 2>&1); then
+    printf '%s\n' "$output"
+    printf 'The monitoring services integration tests failed.\n' >&2
+    exit 1
+  fi
+  printf '%s\n' "$output"
+  for test_name in TestMonitoringPublicationPipeline TestMonitoringRecovery; do
+    if ! grep -q -- "--- PASS: ${test_name}" <<<"$output"; then
+      printf 'The monitoring services test %s did not run; failing the job.\n' "$test_name" >&2
+      exit 1
+    fi
+  done
+}
+
 run_host_integration_suite() {
   export_integration_settings
   cd "$backend_checkout_dir"
   go test -count=1 -tags=integration ./tests/integration
   go test -count=1 -tags=integration ./internal/catalog/services -run '^Test(DomainAdmissionClaims|DomainAdmissionConcurrentClaims|JobRepositoryCycle|JobRepositoryDispatch|SourceGatePersistence|SourceClientStopsRedirect|PublicationDecisions|ControlledCollection|SavedOutcomeSurvivesWriteErrors|RecoveryFromSavedObservation)$'
   go test -count=1 -tags=integration ./internal/monitoring/repositories
+  run_monitoring_services_suite
 }
 
 run_end_to_end_suite() {
