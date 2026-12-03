@@ -1,0 +1,199 @@
+// Sprint 6 alert rules, notifications, publication events, groups, and audit.
+// Keep every record strict so missing lifecycle fields fail at write time.
+const alertUUIDPattern = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
+const priceCentsSchema = { bsonType: "long", minimum: NumberLong("1"), maximum: NumberLong("9007199254740991") };
+const auditActionEnum = ["rule_create", "rule_delete", "group_create", "group_rename", "group_delete", "group_item_add", "group_item_remove"];
+const auditEntityTypeEnum = ["alert_rule", "interest_group", "interest_group_item"];
+
+const pendingAuditSchema = {
+  bsonType: "object",
+  required: ["event_key", "action", "actor_id", "entity_id", "entity_type", "time"],
+  additionalProperties: false,
+  properties: {
+    event_key: { bsonType: "string", pattern: "\\S" },
+    action: { enum: auditActionEnum },
+    actor_id: { bsonType: "objectId" },
+    entity_id: { bsonType: "objectId" },
+    entity_type: { enum: auditEntityTypeEnum },
+    time: { bsonType: "date" },
+    before: { bsonType: ["object", "null"] },
+    after: { bsonType: "object" },
+  },
+};
+
+const pendingNotificationSchema = {
+  bsonType: "object",
+  required: ["event_key", "staged_lifecycle_version", "rule_committed"],
+  additionalProperties: false,
+  properties: {
+    event_key: { bsonType: "string", pattern: "\\S" },
+    notification_id: { bsonType: "objectId" },
+    staged_lifecycle_version: { bsonType: "long" },
+    rule_committed: { bsonType: "bool" },
+  },
+};
+
+const alertRuleValidation = {
+  validator: { $jsonSchema: {
+    bsonType: "object",
+    required: [
+      "_id", "monitoring_id", "owner_id", "product_id", "type", "armed",
+      "monitoring_active", "lifecycle_version", "initial_eval_pending",
+      "period_started_at", "created_at", "updated_at",
+    ],
+    additionalProperties: false,
+    properties: {
+      _id: { bsonType: "objectId" },
+      monitoring_id: { bsonType: "objectId" },
+      owner_id: { bsonType: "objectId" },
+      product_id: { bsonType: "objectId" },
+      type: { enum: ["target_price", "any_drop"] },
+      target_price_cents: priceCentsSchema,
+      armed: { bsonType: "bool" },
+      monitoring_active: { bsonType: "bool" },
+      lifecycle_version: { bsonType: "long" },
+      initial_eval_pending: { bsonType: "bool" },
+      deleted_at: { bsonType: "date" },
+      last_effective_at: { bsonType: "date" },
+      last_collected_at: { bsonType: "date" },
+      last_event_id: { bsonType: "string" },
+      reference_price_cents: priceCentsSchema,
+      reference_at: { bsonType: "date" },
+      eligible_until: { bsonType: "date" },
+      last_notified_at: { bsonType: "date" },
+      pending_notification: pendingNotificationSchema,
+      pending_audits: { bsonType: "array", items: pendingAuditSchema },
+      period_started_at: { bsonType: "date" },
+      created_at: { bsonType: "date" },
+      updated_at: { bsonType: "date" },
+    },
+    oneOf: [
+      { properties: { type: { enum: ["target_price"] } }, required: ["target_price_cents"] },
+      { properties: { type: { enum: ["any_drop"] } }, not: { required: ["target_price_cents"] } },
+    ],
+  } },
+  validationLevel: "strict",
+  validationAction: "error",
+};
+
+const alertNotificationValidation = {
+  validator: { $jsonSchema: {
+    bsonType: "object",
+    required: [
+      "_id", "rule_id", "monitoring_id", "owner_id", "product_id", "rule_type",
+      "event_key", "status", "cause_offer_id", "tied_offer_ids",
+      "best_price_cents", "occurred_at", "created_at",
+    ],
+    additionalProperties: false,
+    properties: {
+      _id: { bsonType: "objectId" },
+      rule_id: { bsonType: "objectId" },
+      monitoring_id: { bsonType: "objectId" },
+      owner_id: { bsonType: "objectId" },
+      product_id: { bsonType: "objectId" },
+      rule_type: { enum: ["target_price", "any_drop"] },
+      event_key: { bsonType: "string", pattern: "\\S" },
+      observation_id: { bsonType: "string", pattern: alertUUIDPattern },
+      status: { enum: ["staging", "visible"] },
+      cause_offer_id: { bsonType: "objectId" },
+      tied_offer_ids: { bsonType: "array", minItems: 1, items: { bsonType: "objectId" } },
+      best_price_cents: priceCentsSchema,
+      target_price_cents: priceCentsSchema,
+      previous_price_cents: priceCentsSchema,
+      occurred_at: { bsonType: "date" },
+      read_at: { bsonType: "date" },
+      created_at: { bsonType: "date" },
+    },
+  } },
+  validationLevel: "strict",
+  validationAction: "error",
+};
+
+const alertPublicationEventValidation = {
+  validator: { $jsonSchema: {
+    bsonType: "object",
+    required: [
+      "_id", "offer_id", "product_id", "collected_at", "visible_at",
+      "effective_at", "status", "dispatch_state", "created_at", "updated_at",
+    ],
+    additionalProperties: false,
+    properties: {
+      _id: { bsonType: "string", pattern: alertUUIDPattern },
+      offer_id: { bsonType: "objectId" },
+      product_id: { bsonType: "objectId" },
+      collected_at: { bsonType: "date" },
+      visible_at: { bsonType: "date" },
+      effective_at: { bsonType: "date" },
+      status: { enum: ["pending", "processing", "completed"] },
+      dispatch_state: { enum: ["pending", "claiming", "sent"] },
+      dispatch_claim_token: { bsonType: "string", pattern: "\\S" },
+      dispatch_lease_expires_at: { bsonType: "date" },
+      claim_token: { bsonType: "string", pattern: "\\S" },
+      lease_expires_at: { bsonType: "date" },
+      created_at: { bsonType: "date" },
+      updated_at: { bsonType: "date" },
+      completed_at: { bsonType: "date" },
+    },
+  } },
+  validationLevel: "strict",
+  validationAction: "error",
+};
+
+const interestGroupValidation = {
+  validator: { $jsonSchema: {
+    bsonType: "object",
+    required: ["_id", "owner_id", "name", "created_at", "updated_at"],
+    additionalProperties: false,
+    properties: {
+      _id: { bsonType: "objectId" },
+      owner_id: { bsonType: "objectId" },
+      name: { bsonType: "string", minLength: 1, maxLength: 100, pattern: "^\\S(.*\\S)?$" },
+      deleted_at: { bsonType: "date" },
+      pending_audits: { bsonType: "array", items: pendingAuditSchema },
+      created_at: { bsonType: "date" },
+      updated_at: { bsonType: "date" },
+    },
+  } },
+  validationLevel: "strict",
+  validationAction: "error",
+};
+
+const interestGroupItemValidation = {
+  validator: { $jsonSchema: {
+    bsonType: "object",
+    required: ["_id", "group_id", "owner_id", "product_id", "created_at"],
+    additionalProperties: false,
+    properties: {
+      _id: { bsonType: "objectId" },
+      group_id: { bsonType: "objectId" },
+      owner_id: { bsonType: "objectId" },
+      product_id: { bsonType: "objectId" },
+      deleted_at: { bsonType: "date" },
+      pending_audits: { bsonType: "array", items: pendingAuditSchema },
+      created_at: { bsonType: "date" },
+    },
+  } },
+  validationLevel: "strict",
+  validationAction: "error",
+};
+
+const monitoringAuditValidation = {
+  validator: { $jsonSchema: {
+    bsonType: "object",
+    required: ["_id", "event_key", "actor_id", "action", "entity_id", "entity_type", "time"],
+    additionalProperties: false,
+    properties: {
+      _id: { bsonType: "objectId" },
+      event_key: { bsonType: "string", pattern: "\\S" },
+      actor_id: { bsonType: "objectId" },
+      action: { enum: auditActionEnum },
+      entity_id: { bsonType: "objectId" },
+      entity_type: { enum: auditEntityTypeEnum },
+      time: { bsonType: "date" },
+      before: { bsonType: ["object", "null"] },
+      after: { bsonType: "object" },
+    },
+  } },
+  validationLevel: "strict",
+  validationAction: "error",
+};

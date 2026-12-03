@@ -5,6 +5,7 @@ try {
   load(base + "schemas/user-profile.js");
   load(base + "schemas/product-identity.js");
   load(base + "schemas/monitoring.js");
+  load(base + "schemas/monitoring-alerts.js");
   load(base + "schemas/catalog-source.js");
   load(base + "schemas/catalog-offer.js");
   load(base + "schemas/catalog-collection.js");
@@ -18,6 +19,12 @@ try {
     user_profiles: userProfileValidation,
     product_identities: productIdentityValidation,
     monitorings: monitoringValidation,
+    alert_rules: alertRuleValidation,
+    alert_notifications: alertNotificationValidation,
+    alert_publication_events: alertPublicationEventValidation,
+    interest_groups: interestGroupValidation,
+    interest_group_items: interestGroupItemValidation,
+    monitoring_audit: monitoringAuditValidation,
     catalog_sources: catalogSourceValidation,
     source_offer_capacity: sourceOfferCapacityValidation,
     catalog_policy_audit: catalogPolicyAuditValidation,

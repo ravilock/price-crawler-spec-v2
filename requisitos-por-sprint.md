@@ -98,7 +98,7 @@ O documento deverá apresentar um breve registro dos principais bugs encontrados
 
 # Entregas obrigatórias - Sprint 6
 
-### 1. Correções apontadas na Pré-Banca
+### 1. Correções apontadas na Pré-Banca - Removido por não termos ido na pré-banca
 A equipe deverá analisar as observações, recomendações e correções apresentadas durante a Pré-Banca e realizar os ajustes necessários no projeto.
 
 O documento deverá apresentar um breve registro das principais observações recebidas, das ações realizadas para atendê-las e, caso exista alguma pendência, das medidas previstas para sua resolução.
