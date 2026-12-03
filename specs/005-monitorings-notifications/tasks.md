@@ -204,3 +204,12 @@ Complete the shared API edits in order: T026, T033, T041, then T050. Complete T0
 3. Deliver Phase 5 (US4: end-to-end Sprint 5 trigger and crash recovery).
 4. Deliver Phase 6 (US3: private interest groups).
 5. Complete Phase 7 (OpenAPI, integration validation, and Sprint 6 delivery evidence).
+
+
+## Phase 8: Convergence
+
+- [ ] T056 CRITICAL: Return cleanup errors in `services/backend/internal/monitoring/services/delivery.go`. Add failure and recovery tests. Trace to Constitution VI and FR-015 (partial).
+- [ ] T057 CRITICAL: Exclude repaired `history_only` approvals from `services/backend/internal/monitoring/repositories/eligibility.go`. Use the publishing review time. Add MongoDB regression tests. Trace to FR-004 and FR-008 (contradicts).
+- [ ] T058 Add pending notification recovery to `services/backend/internal/monitoring/services/delivery.go`. Test each commit and cleanup boundary. Trace to FR-008 and T021 (partial).
+- [ ] T059 Set the publication trigger as the cause offer in `services/backend/internal/monitoring/services/evaluator.go`. Test tied and non-tied triggers. Trace to FR-006 and SC-007 (partial).
+- [ ] T060 Review the repeated lifecycle reset fields in `services/backend/internal/monitoring/repositories/rules.go`. Keep all reset paths consistent. Trace to Constitution VI (partial).
