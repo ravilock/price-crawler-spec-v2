@@ -61,20 +61,20 @@
 
 ### Tests for User Story 1
 
-- [ ] T016 [P] [US1] Add unit tests in `services/backend/internal/monitoring/services/evaluator_test.go`. Test re-arm, `< 24h` boundaries (`23h59m59s`, `24h00m00s`, `24h00m01s`), and product-level `eligible_until`. Also test cooldown clear on reactivation, inactive rule creation, tied `causeOfferId`, and `pending_audits` recovery.
-- [ ] T017 [P] [US1] Add HTTP contract, ownership, and write-error (`503`, zero secrets) tests in `services/backend/internal/monitoring/handlers/rules_test.go`
+- [X] T016 [P] [US1] Add unit tests in `services/backend/internal/monitoring/services/evaluator_test.go`. Test re-arm, `< 24h` boundaries (`23h59m59s`, `24h00m00s`, `24h00m01s`), and product-level `eligible_until`. Also test cooldown clear on reactivation, inactive rule creation, tied `causeOfferId`, and `pending_audits` recovery.
+- [X] T017 [P] [US1] Add HTTP contract, ownership, and write-error (`503`, zero secrets) tests in `services/backend/internal/monitoring/handlers/rules_test.go`
 
 ### Implementation for User Story 1
 
-- [ ] T018 [P] [US1] Add rule CRUD, atomic `pending_notification` staging, atomic `rule_committed` commit, and healing queries in `services/backend/internal/monitoring/repositories/rules.go`
-- [ ] T019 [P] [US1] Implement the full-tuple eligibility reader `S(E)` in `services/backend/internal/monitoring/repositories/eligibility.go`. Apply strict `< 24h` expiry. Exclude `history_only` observations from event and creation-time evaluation.
-- [ ] T020 [US1] Implement `DeliveryChannel` in `services/backend/internal/monitoring/services/delivery.go` after T018. Use a visible record or a saved commit ID as proof of completion. Remove the commit ID after the notification becomes visible. Clear only the matching pending notification. Apply the rule and monitoring commit conditions in the data model.
-- [ ] T021 [US1] Implement `Evaluator` in `services/backend/internal/monitoring/services/evaluator.go`. Support controlled clock, `S(rule.created_at)` reconstruction, sorted tied `causeOfferId`, `< 24h` continuity, three-part cursor, and commit recovery.
-- [ ] T022 [US1] Implement `RuleService` in `services/backend/internal/monitoring/services/rules.go`. Set `initial_eval_pending = monitoring.active`. Read the monitoring again after insert. Save and write pending audit entries for creation and deletion. Evaluate a new rule immediately for an active monitoring. Wait for the first valid price after reactivation for an inactive monitoring.
-- [ ] T023 [P] [US1] Create typed rule request structs (`CreateRule`, path binding) in `services/backend/internal/monitoring/requests/rules.go`. Require positive integer `targetPriceCents` on `target_price` and reject it on `any_drop`.
-- [ ] T024 [P] [US1] Create rule response structs and assemblers in `services/backend/internal/monitoring/responses/rules.go` and `services/backend/internal/monitoring/assemblers/rules.go`
-- [ ] T025 [US1] Implement `RuleHandler` (`List`, `Create`, `Detail`, `Delete`, `no-store`, Swagger) in `services/backend/internal/monitoring/handlers/rules.go`
-- [ ] T026 [US1] Register `/api/v1/monitorings/:id/rules` in `services/backend/internal/httpapi/monitoring.go` and wire `RuleHandler` in `services/backend/cmd/api/main.go`
+- [X] T018 [P] [US1] Add rule CRUD, atomic `pending_notification` staging, atomic `rule_committed` commit, and healing queries in `services/backend/internal/monitoring/repositories/rules.go`
+- [X] T019 [P] [US1] Implement the full-tuple eligibility reader `S(E)` in `services/backend/internal/monitoring/repositories/eligibility.go`. Apply strict `< 24h` expiry. Exclude `history_only` observations from event and creation-time evaluation.
+- [X] T020 [US1] Implement `DeliveryChannel` in `services/backend/internal/monitoring/services/delivery.go` after T018. Use a visible record or a saved commit ID as proof of completion. Remove the commit ID after the notification becomes visible. Clear only the matching pending notification. Apply the rule and monitoring commit conditions in the data model.
+- [X] T021 [US1] Implement `Evaluator` in `services/backend/internal/monitoring/services/evaluator.go`. Support controlled clock, `S(rule.created_at)` reconstruction, sorted tied `causeOfferId`, `< 24h` continuity, three-part cursor, and commit recovery.
+- [X] T022 [US1] Implement `RuleService` in `services/backend/internal/monitoring/services/rules.go`. Set `initial_eval_pending = monitoring.active`. Read the monitoring again after insert. Save and write pending audit entries for creation and deletion. Evaluate a new rule immediately for an active monitoring. Wait for the first valid price after reactivation for an inactive monitoring.
+- [X] T023 [P] [US1] Create typed rule request structs (`CreateRule`, path binding) in `services/backend/internal/monitoring/requests/rules.go`. Require positive integer `targetPriceCents` on `target_price` and reject it on `any_drop`.
+- [X] T024 [P] [US1] Create rule response structs and assemblers in `services/backend/internal/monitoring/responses/rules.go` and `services/backend/internal/monitoring/assemblers/rules.go`
+- [X] T025 [US1] Implement `RuleHandler` (`List`, `Create`, `Detail`, `Delete`, `no-store`, Swagger) in `services/backend/internal/monitoring/handlers/rules.go`
+- [X] T026 [US1] Register `/api/v1/monitorings/:id/rules` in `services/backend/internal/httpapi/monitoring.go` and wire `RuleHandler` in `services/backend/cmd/api/main.go`
 
 **Checkpoint**: Phase 3 demonstrates rule CRUD, creation-time evaluation, and owner isolation through the live API.
 
