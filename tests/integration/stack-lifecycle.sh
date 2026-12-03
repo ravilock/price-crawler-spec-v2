@@ -102,6 +102,7 @@ run_host_integration_suite() {
   cd "$backend_checkout_dir"
   go test -count=1 -tags=integration ./tests/integration
   go test -count=1 -tags=integration ./internal/catalog/services -run '^Test(DomainAdmissionClaims|DomainAdmissionConcurrentClaims|JobRepositoryCycle|JobRepositoryDispatch|SourceGatePersistence|SourceClientStopsRedirect|PublicationDecisions|ControlledCollection|SavedOutcomeSurvivesWriteErrors|RecoveryFromSavedObservation)$'
+  go test -count=1 -tags=integration ./internal/monitoring/repositories
 }
 
 run_end_to_end_suite() {
