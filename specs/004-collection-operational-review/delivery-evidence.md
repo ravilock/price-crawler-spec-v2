@@ -63,6 +63,68 @@ On 2026-12-02 the backend checkout passed `go build`, `go vet`, `go vet -tags=in
 
 Integration result: on 2026-12-02 `make test-integration` passed in a disposable Docker stack (exit 0). It ran the host suite in `tests/integration` (128.7s) and the service tests in `internal/catalog/services` (1.1s). The `make test-api` command also passed (exit 0) with unit tests, `golangci-lint` (0 issues), and the OpenAPI contract check. The controlled store, the broker image, and the retained-volume tests also passed.
 
+## Review results
+
+Phase 5 (US3, T024 through T029) adds two reviews. An identity review examines the offered
+product identity. An anomaly review examines a suspect price.
+
+The backend adds these files. `internal/catalog/models/reviews.go` holds the review records.
+`internal/catalog/review_contract.go` holds the API types.
+`internal/catalog/repositories/reviews.go` reads and writes the review storage.
+`internal/catalog/services/offers.go` matches identity. `internal/catalog/services/reviews.go`
+applies the review rules.
+
+The backend also extends these files. `internal/catalog/handlers/reviews.go` holds the routes.
+`internal/catalog/repositories/public_store.go` and
+`internal/catalog/repositories/publication.go` apply the public rule.
+`internal/catalog/services/collection.go` opens a review for a saved observation. The
+controlled and RoboCore adapters read variant and package facts.
+
+A pending review saves an observation and a match target. The match target is the identity or
+the price that needs a decision. The first manual decision is immutable. The review stores the
+actor, the time, the before and after audit values, and the original collection time.
+
+An identity approval stores the current approved link with exact variant and package evidence.
+An anomaly approval applies the FR-010 threshold. A public result uses a published decision or
+a held decision with an approved review that still applies. An expired approval records the
+decision without a current publication.
+
+The coordination repo adds `infra/mongodb/schemas/catalog-review.js` with `catalog_reviews` and
+`catalog_review_audit`. It adds the related indexes and the exact Sprint 5 grants. It adds the
+schema tests in `tests/integration/catalog-schema.js` and
+`tests/integration/catalog-role-check.js`.
+
+`services/backend/tests/integration/catalog_review_test.go` covers exact identity, variant and
+package conflicts, and insufficient evidence. It covers anomaly approval and rejection, expiry,
+an older approval, lowest-price ties, and public privacy.
+`internal/catalog/services/offers_test.go` covers the identity rules.
+`internal/catalog/services/collection_test.go` keeps the anomaly threshold cases.
+
+Review findings and fixes:
+
+- The worker attaches the review service. Scheduled and manual cycles open reviews.
+- The review decision is recorded before any public-data write. A competing decision cannot
+  apply side effects after the review closes.
+- An identity approval applies the FR-010 anomaly rule. A suspect price stays held and opens an
+  anomaly review.
+- The decision path binds a typed request and converts it to the service input. The repository
+  returns records. The service assembles the response page.
+- A failed review write leaves the cycle open, so recovery saves the review from the observation.
+- The audit uses the review ID and an insert-only write. It needs no update grant. A repeated
+  decision repairs a missing audit, and a saved audit never changes.
+- Each review keeps a `pending` snapshot of its original reason, product candidate, and
+  collection time. The audit records the saved decision actor and time and the exact pending
+  before state. A repaired audit still shows the original change.
+
+Test results on 2026-12-03 (`main`):
+
+- `make test-db` passed the schema, role, upgrade, and retained-volume lifecycle. It made sure
+  that `catalog_reviews` and `catalog_review_audit` exist.
+- `make test-integration` passed in a disposable Docker stack. It ran the backend suite
+  (`go test -tags=integration ./tests/integration`, 125.5s) and the catalog service tests (1.0s).
+- `make test-api` passed `go test ./...`, `golangci-lint` (0 issues), and the OpenAPI contract
+  test. The OpenAPI lists the three review routes.
+
 ## Handoff
 
 The backend gives the partner the OpenAPI and [API handoff](contracts/api.md). The partner supplies the frontend revision and browser evidence. The team records the code review order and Article VI results. Record the agreed backend baseline and the refactor regression results. Record the result of the second mock generation. The [validation guide](quickstart.md) gives the steps for each evidence source.

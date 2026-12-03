@@ -9,6 +9,7 @@ try {
   load(base + "schemas/catalog-collection.js");
   load(base + "schemas/catalog-publication.js");
   load(base + "schemas/catalog-jobs.js");
+  load(base + "schemas/catalog-review.js");
   load(base + "indexes.js");
   const d = authenticatedDatabase();
   const definitions = { user_profiles: userProfileValidation, product_identities: productIdentityValidation, monitorings: monitoringValidation,
@@ -17,7 +18,8 @@ try {
     catalog_offers: catalogOfferValidation, collection_attempts: collectionAttemptValidation,
     price_observations: priceObservationValidation, offer_publications: offerPublicationValidation,
     collection_evidence: collectionEvidenceValidation, discovery_schedules: discoveryScheduleValidation,
-    catalog_jobs: catalogJobValidation, catalog_request_keys: catalogRequestKeyValidation };
+    catalog_jobs: catalogJobValidation, catalog_request_keys: catalogRequestKeyValidation,
+    catalog_reviews: catalogReviewValidation, catalog_review_audit: catalogReviewAuditValidation };
   const canonical = (value) => EJSON.stringify(value, { relaxed: false });
   for (const [name, expected] of Object.entries(definitions)) {
     const info = d.getCollectionInfos({ name });

@@ -44,6 +44,14 @@ const indexSpecifications = {
     { key: { open: 1, lease_expires_at: 1, _id: 1 }, options: { name: "ix_catalog_jobs_lease" } },
   ],
   catalog_request_keys: [],
+  catalog_reviews: [
+    { key: { observation_id: 1, kind: 1 }, options: { name: "uq_catalog_reviews_observation", unique: true } },
+    { key: { offer_id: 1, created_at: -1, _id: -1 }, options: { name: "ix_catalog_reviews_offer" } },
+    { key: { status: 1, kind: 1, created_at: -1, _id: -1 }, options: { name: "ix_catalog_reviews_status" } },
+  ],
+  catalog_review_audit: [
+    { key: { time: -1, _id: -1 }, options: { name: "ix_catalog_review_audit_time" } },
+  ],
   collection_evidence: [
     { key: { expires_at: 1 }, options: { name: "ttl_collection_evidence", expireAfterSeconds: 0 } },
   ],

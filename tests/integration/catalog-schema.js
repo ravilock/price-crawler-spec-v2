@@ -67,9 +67,20 @@ try {
   rejects("invalid decision", 121, () => d.offer_publications.insertOne({ ...publication, _id: "22222222-2222-4222-8222-222222222222", decision: "rejected" }));
   d.collection_evidence.insertOne(evidence);
   rejects("invalid evidence expiry", 121, () => d.collection_evidence.insertOne({ ...evidence, _id: "22222222-2222-4222-8222-222222222222", expires_at: now }));
+  const review = { _id: "44444444-4444-4444-8444-444444444447", kind: "identity", offer_id: offer._id, observation_id: requestID, status: "pending", reason: "insufficient identity", created_at: now };
+  d.catalog_reviews.insertOne(review);
+  rejects("duplicate review observation", 11000, () => d.catalog_reviews.insertOne({ ...review, _id: "44444444-4444-4444-8444-444444444448" }));
+  rejects("invalid review kind", 121, () => d.catalog_reviews.insertOne({ ...review, _id: "44444444-4444-4444-8444-444444444449", kind: "price" }));
+  rejects("final review without actor", 121, () => d.catalog_reviews.insertOne({ ...review, _id: "44444444-4444-4444-8444-44444444444a", status: "approved", decided_at: now }));
+  rejects("approved identity without evidence", 121, () => d.catalog_reviews.insertOne({ ...review, _id: "44444444-4444-4444-8444-44444444444b", status: "approved", actor: "manager", decided_at: now }));
+  const reviewAudit = { _id: "44444444-4444-4444-8444-44444444444c", actor: "manager", action: "decide", entity: { type: "catalog_review", id: review._id }, time: now, before: review, after: { ...review, status: "approved" } };
+  d.catalog_review_audit.insertOne(reviewAudit);
+  rejects("invalid review audit action", 121, () => d.catalog_review_audit.insertOne({ ...reviewAudit, _id: "44444444-4444-4444-8444-44444444444d", action: "remove" }));
   print("catalog schema tests passed");
 } finally {
   for (const name of ["collection_evidence", "offer_publications", "price_observations", "collection_attempts"]) d.getCollection(name).deleteOne({ _id: requestID });
+  d.catalog_reviews.deleteMany({ _id: { $in: ["44444444-4444-4444-8444-444444444447", "44444444-4444-4444-8444-444444444448", "44444444-4444-4444-8444-444444444449", "44444444-4444-4444-8444-44444444444a", "44444444-4444-4444-8444-44444444444b"] } });
+  d.catalog_review_audit.deleteMany({ _id: { $in: ["44444444-4444-4444-8444-44444444444c", "44444444-4444-4444-8444-44444444444d"] } });
   d.catalog_jobs.deleteMany({ _id: { $in: [requestID, "55555555-5555-4555-8555-555555555555", "55555555-5555-4555-8555-555555555556"] } });
   d.catalog_request_keys.deleteOne({ _id: requestID });
   d.catalog_offers.deleteOne({ _id: offer._id });

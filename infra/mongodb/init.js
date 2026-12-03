@@ -10,6 +10,7 @@ try {
   load(base + "schemas/catalog-collection.js");
   load(base + "schemas/catalog-publication.js");
   load(base + "schemas/catalog-jobs.js");
+  load(base + "schemas/catalog-review.js");
   load(base + "indexes.js");
 
   const database = authenticatedDatabase();
@@ -30,6 +31,8 @@ try {
     discovery_schedules: discoveryScheduleValidation,
     catalog_jobs: catalogJobValidation,
     catalog_request_keys: catalogRequestKeyValidation,
+    catalog_reviews: catalogReviewValidation,
+    catalog_review_audit: catalogReviewAuditValidation,
   };
 
   for (const [name, validation] of Object.entries(definitions)) {
