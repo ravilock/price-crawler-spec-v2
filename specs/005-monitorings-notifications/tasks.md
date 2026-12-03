@@ -148,7 +148,7 @@
 - [X] T047 [US3] Implement `GroupService` (CRUD, product add/remove, and `pending_audits` flush) in `services/backend/internal/monitoring/services/groups.go`
 - [X] T048 [P] [US3] Create group requests, responses, and assemblers in `services/backend/internal/monitoring/requests/groups.go`, `services/backend/internal/monitoring/responses/groups.go`, and `services/backend/internal/monitoring/assemblers/groups.go`
 - [X] T049 [US3] Implement `GroupHandler` for group CRUD and product add/remove (`no-store`, Swagger) in `services/backend/internal/monitoring/handlers/groups.go`
-- [ ] T050 [US3] Register `/api/v1/interest-groups` in `services/backend/internal/httpapi/monitoring.go` and wire `GroupHandler` in `services/backend/cmd/api/main.go`
+- [X] T050 [US3] Register `/api/v1/interest-groups` in `services/backend/internal/httpapi/monitoring.go` and wire `GroupHandler` in `services/backend/cmd/api/main.go`
 
 **Checkpoint**: Phase 6 demonstrates private interest groups and owner isolation through the live API.
 
