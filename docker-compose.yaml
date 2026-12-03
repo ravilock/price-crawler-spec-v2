@@ -80,6 +80,7 @@ services:
       start_period: 15s
 
   api:
+    image: ${API_IMAGE:-price-crawler-api:local}
     build:
       context: ${BACKEND_DIR:-./services/backend}
       target: api
@@ -132,6 +133,7 @@ services:
       retries: 24
 
   worker:
+    image: ${WORKER_IMAGE:-price-crawler-worker:local}
     build:
       context: ${BACKEND_DIR:-./services/backend}
       target: worker
@@ -153,6 +155,7 @@ services:
         condition: service_healthy
 
   cron:
+    image: ${CRON_IMAGE:-price-crawler-cron:local}
     build:
       context: ${BACKEND_DIR:-./services/backend}
       target: cron
@@ -167,6 +170,7 @@ services:
         condition: service_healthy
 
   frontend:
+    image: ${FRONTEND_IMAGE:-price-crawler-frontend:local}
     build:
       context: ${FRONTEND_DIR:-./services/frontend}
     environment:

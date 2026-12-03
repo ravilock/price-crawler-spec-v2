@@ -23,6 +23,16 @@ configure_isolated_project() {
   export MONGO_INITDB_ROOT_USERNAME=local_admin MONGO_APP_USERNAME=price_crawler_app KEYCLOAK_ADMIN_USERNAME=local_identity_admin
   export MONGO_IMAGE
   MONGO_IMAGE=$(sed -n 's/^MONGO_IMAGE=//p' "$repo_root/.env.example")
+  # The script owns the image tags for this run, so it never reuses or removes
+  # an image built elsewhere. CI pre-builds the same run-owned tags.
+  if [[ ${GITHUB_ACTIONS:-} == true ]]; then
+    image_suffix="${GITHUB_RUN_ID:-run}-${GITHUB_RUN_ATTEMPT:-0}-${GITHUB_JOB:-job}"
+  else
+    image_suffix=$compose_project_name
+  fi
+  api_image="price-crawler-api:$image_suffix"
+  worker_image="price-crawler-worker:$image_suffix"
+  export API_IMAGE=$api_image WORKER_IMAGE=$worker_image
   select_loopback_ports
   compose_command=(docker compose --env-file "$test_workspace_dir/.env.example" --project-directory "$test_workspace_dir" -p "$compose_project_name" -f "$test_workspace_dir/docker-compose.yaml")
   if [[ $mode == e2e ]]; then
@@ -30,11 +40,26 @@ configure_isolated_project() {
   fi
 }
 
+# Build one service image when it is absent. CI pre-builds this run's tags with a
+# shared BuildKit cache; a local run builds with the Docker layer cache and owns
+# the image for this run only.
+build_service_image() {
+  local service=$1 image=$2
+  if docker image inspect "$image" >/dev/null 2>&1; then
+    return 0
+  fi
+  "${compose_command[@]}" build "$service"
+}
+
 cleanup_isolated_project() {
   local test_exit_status=$?
   trap - EXIT
   if [[ -n ${catalog_store_pid:-} ]]; then kill "$catalog_store_pid" 2>/dev/null || true; wait "$catalog_store_pid" 2>/dev/null || true; fi
-  if "${compose_command[@]}" down --volumes --remove-orphans --rmi local; then
+  if "${compose_command[@]}" down --volumes --remove-orphans; then
+    # Remove only the images this run built; leave shared base images in place.
+    for image in "$api_image" "$worker_image"; do
+      docker image rm -f "$image" >/dev/null 2>&1 || true
+    done
     rm -rf -- "$test_workspace_dir"
   else
     printf 'Cleanup failed for %s; retained %s\n' "$compose_project_name" "$test_workspace_dir" >&2
@@ -67,7 +92,8 @@ start_test_stack() {
   bash "$test_workspace_dir/scripts/db.sh" init
   bash "$test_workspace_dir/scripts/db.sh" seed
   "${compose_command[@]}" up -d --wait --wait-timeout 300 keycloak
-  "${compose_command[@]}" up -d --wait --wait-timeout 300 --build api
+  build_service_image api "$API_IMAGE"
+  "${compose_command[@]}" up -d --wait --wait-timeout 300 --no-build api
   if [[ $mode == e2e ]]; then
     start_collection_workers
   fi
@@ -75,7 +101,8 @@ start_test_stack() {
 
 start_collection_workers() {
   "${compose_command[@]}" up -d --wait --wait-timeout 300 rabbitmq
-  "${compose_command[@]}" up -d --wait --wait-timeout 300 --build --scale worker=2 worker
+  build_service_image worker "$WORKER_IMAGE"
+  "${compose_command[@]}" up -d --wait --wait-timeout 300 --no-build --scale worker=2 worker
   local running_workers
   running_workers=$("${compose_command[@]}" ps --status running -q worker | wc -l | tr -d '[:space:]')
   if [[ "$running_workers" != "2" ]]; then

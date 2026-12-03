@@ -1,4 +1,4 @@
-.PHONY: setup setup-api build build-api run-db init-db seed-db verify-db configure-catalog-sources run-api run-frontend run-all stop-all test test-api test-db test-integration test-e2e check-realm
+.PHONY: setup setup-api build build-api build-images run-db init-db seed-db verify-db configure-catalog-sources run-api run-frontend run-all stop-all test test-api test-db test-integration test-e2e check-realm
 export SOURCE_FILE
 
 compose = docker compose --env-file .env.example $(if $(wildcard .env),--env-file .env) -f docker-compose.yaml
@@ -26,6 +26,11 @@ setup: setup-api
 
 build-api:
 	$(compose) build api
+
+# Build the shared api, worker, and cron images once. Integration and e2e runs
+# reuse these images, so repeat runs skip the build.
+build-images:
+	$(compose) build api worker cron
 
 build:
 	$(compose) build api frontend

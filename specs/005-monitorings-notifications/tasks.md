@@ -88,16 +88,16 @@
 
 ### Tests for User Story 2
 
-- [ ] T027 [P] [US2] Add tests in `services/backend/internal/monitoring/services/notifications_test.go`. Cover event time order, equal-time page boundaries, and late record creation. Cover single, mixed-ID, and all-read requests. Make sure that a read preserves rule state.
-- [ ] T028 [P] [US2] Add contract and write-error tests in `services/backend/internal/monitoring/handlers/notifications_test.go`. Cover `unreadOnly`, mixed IDs, and `all: true`. Include own unread records, own read records, and a second owner's records. Make sure that only own unread records change. Make sure that the errors return `503` with zero secrets.
+- [X] T027 [P] [US2] Add tests in `services/backend/internal/monitoring/services/notifications_test.go`. Cover event time order, equal-time page boundaries, and late record creation. Cover single, mixed-ID, and all-read requests. Make sure that a read preserves rule state.
+- [X] T028 [P] [US2] Add contract and write-error tests in `services/backend/internal/monitoring/handlers/notifications_test.go`. Cover `unreadOnly`, mixed IDs, and `all: true`. Include own unread records, own read records, and a second owner's records. Make sure that only own unread records change. Make sure that the errors return `503` with zero secrets.
 
 ### Implementation for User Story 2
 
-- [ ] T029 [P] [US2] Add visible-only listing in `services/backend/internal/monitoring/repositories/notifications.go`. Sort and page by `occurred_at` and `_id` in descending order. Add `unreadOnly` and idempotent updates to `read_at`.
-- [ ] T030 [US2] Implement `NotificationService` (list, get, mark one read, mark several or all read) in `services/backend/internal/monitoring/services/notifications.go`
-- [ ] T031 [P] [US2] Create notification requests, responses, and assemblers in `services/backend/internal/monitoring/requests/notifications.go`, `services/backend/internal/monitoring/responses/notifications.go`, and `services/backend/internal/monitoring/assemblers/notifications.go`
-- [ ] T032 [US2] Implement `NotificationHandler` (`List`, `Detail`, `MarkRead`, `MarkManyRead`, `no-store`, Swagger) in `services/backend/internal/monitoring/handlers/notifications.go`
-- [ ] T033 [US2] Register `/api/v1/notifications` in `services/backend/internal/httpapi/monitoring.go` and wire `NotificationHandler` in `services/backend/cmd/api/main.go`
+- [X] T029 [P] [US2] Add visible-only listing in `services/backend/internal/monitoring/repositories/notifications.go`. Sort and page by `occurred_at` and `_id` in descending order. Add `unreadOnly` and idempotent updates to `read_at`.
+- [X] T030 [US2] Implement `NotificationService` (list, get, mark one read, mark several or all read) in `services/backend/internal/monitoring/services/notifications.go`
+- [X] T031 [P] [US2] Create notification requests, responses, and assemblers in `services/backend/internal/monitoring/requests/notifications.go`, `services/backend/internal/monitoring/responses/notifications.go`, and `services/backend/internal/monitoring/assemblers/notifications.go`
+- [X] T032 [US2] Implement `NotificationHandler` (`List`, `Detail`, `MarkRead`, `MarkManyRead`, `no-store`, Swagger) in `services/backend/internal/monitoring/handlers/notifications.go`
+- [X] T033 [US2] Register `/api/v1/notifications` in `services/backend/internal/httpapi/monitoring.go` and wire `NotificationHandler` in `services/backend/cmd/api/main.go`
 
 **Checkpoint**: Phase 4 demonstrates notification reads, mixed-ID batch read, and owner isolation through the live API.
 
