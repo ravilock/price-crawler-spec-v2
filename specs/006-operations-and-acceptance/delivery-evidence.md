@@ -98,12 +98,35 @@ isolation. No difference required a correction.
 
 The notification contract adds optional `productTitle` and `storeName` to
 `GET /api/v1/notifications` and `GET /api/v1/notifications/{notificationId}`.
-[The API contract](contracts/api.md) gives the example. The integrated frontend
-revision is `0e1c87a`; it does not yet read the two labels. T053 and T054 remain
-open.
+[The API contract](contracts/api.md) gives the example. The frontend shows the
+product title and the store name in the list and detail, falls back to a plain
+missing-label description, and preserves both labels after a read update.
+
+### T053 Frontend Contract Check
+
+The frontend applies the Sprint 7 and Sprint 8 handoff contract at frontend
+revision `7ad085f` (on the `0e1c87a` baseline).
+
+- Catalog: `GET /catalog/products` uses the server-side `q`, `brand`, `store`,
+  `availability`, and `sort` parameters and shows `bestPrice`,
+  `eligibleOfferCount`, and `offerCount`. `GET /catalog/stores` backs the store
+  filter. The product history read uses `offerId`, `from`, `to`, `store`, and
+  `availability`.
+- Operations: `GET /operations/catalog/dashboard` gives the four counts with
+  their detail links and page controls for `domain` and `status`.
+  `GET /operations/catalog/jobs` gives the paged job list with `operation`,
+  `status`, and `domain` filters. The offer list uses `q`, `domain`, `status`,
+  and `freshness`; the product list uses `q`; the source and review lists show
+  and filter `domain`.
+- The notification list and detail show the available `productTitle` and
+  `storeName`, show a plain description for a missing label, and keep the labels
+  across a read update.
+
+The frontend is checked with `npm run lint` and `npm run build`. Runtime browser
+evidence is T054.
 
 ## Open Items
 
 - Sprint 7 results: Phase 4 backend checks pass; browser acceptance is pending.
-- Sprint 8 results: Phase 5 backend checks pass; T053 frontend labels and T054 browser journeys are pending.
-- Frontend revision for acceptance: `0e1c87a`; notification labels are not yet applied.
+- Sprint 8 results: Phase 5 backend checks pass; the Sprint 7 and Sprint 8 reads are applied in the frontend. T054 browser journeys are pending.
+- Frontend revision for acceptance: `7ad085f` (on the `0e1c87a` baseline).

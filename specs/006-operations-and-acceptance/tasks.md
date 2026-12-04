@@ -138,7 +138,7 @@ description: "Task list for Operations and Acceptance (Sprint 7 and Sprint 8)"
 - [x] T050 [US3] Add post-pagination title and store lookups in `services/backend/internal/monitoring/repositories/notifications.go`. Run lookups after owner and visibility filters. Use display title first and resolve store from `cause_offer_id`.
 - [x] T051 [US3] Extend `services/backend/internal/monitoring/models/notification.go`, `services/backend/internal/monitoring/services/notifications.go`, `services/backend/internal/monitoring/responses/notifications.go`, `services/backend/internal/monitoring/assemblers/notifications.go`, and `services/backend/internal/monitoring/handlers/notifications.go`. Return optional `productTitle` and `storeName` while keeping cursors, order, and read updates unchanged.
 - [x] T052 [US3] Review price validity, alert delivery, recovery, and ownership rules (FR-804) in `services/backend/internal/monitoring/`. Fix any differences and record retests in `specs/006-operations-and-acceptance/delivery-evidence.md`.
-- [ ] T053 [US3] Check that the integrated frontend applies the Sprint 7 and Sprint 8 handoff contract. Record the frontend revision in `specs/006-operations-and-acceptance/delivery-evidence.md`.
+- [x] T053 [US3] Check that the integrated frontend applies the Sprint 7 and Sprint 8 handoff contract. Record the frontend revision in `specs/006-operations-and-acceptance/delivery-evidence.md`.
 - [ ] T054 [US3] Run the visitor and entrepreneur browser journeys, including Sprint 6 UI fixes and missing-label text. Record evidence in `specs/006-operations-and-acceptance/delivery-evidence.md`.
 
 **Checkpoint**: User Story 3 passes API, restart, isolation, and browser journey checks.
