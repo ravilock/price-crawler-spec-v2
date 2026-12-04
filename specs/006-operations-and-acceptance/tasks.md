@@ -48,12 +48,12 @@ description: "Task list for Operations and Acceptance (Sprint 7 and Sprint 8)"
 
 **CRITICAL**: Complete Phase 2 before any user story phase.
 
-- [ ] T011 [P] Implement folded text normalization and literal search helpers in `services/backend/internal/catalog/text_search.go`. Use Unicode NFD, remove combining marks, convert to lowercase, and normalize whitespace. Keep GTIN as an exact string with leading zeros.
-- [ ] T012 [P] Add unit tests for folded text, accents, literal characters, and GTIN matching in `services/backend/internal/catalog/text_search_test.go`.
-- [ ] T013 Implement shared current-price eligibility rules in `services/backend/internal/catalog/repositories/comparison.go`. Select the latest current observation per offer by `collected_at` and `_id`. Exclude `history_only` without a current approval. Require available, non-null price, non-future time, and `< 24h` age. Break ties by lowest offer ID.
-- [ ] T014 Implement opaque cursor binding in `services/backend/internal/catalog/requests/page.go`. Bind route, normalized filters, sort order, product ID, and fixed `asOf` time for freshness or status queries. Keep legacy cursors valid for unchanged default queries. Reject mismatched cursors with `400 invalid_input`.
-- [ ] T015 [P] Add unit tests for cursor binding, legacy cursor compatibility, and `400 invalid_input` rejection in `services/backend/internal/catalog/requests/page_test.go`.
-- [ ] T016 Update the API readiness check for `catalog_change_audit` in `services/backend/cmd/api/main.go`.
+- [X] T011 [P] Implement folded text normalization and literal search helpers in `services/backend/internal/catalog/text_search.go`. Use Unicode NFD, remove combining marks, convert to lowercase, and normalize whitespace. Keep GTIN as an exact string with leading zeros.
+- [X] T012 [P] Add unit tests for folded text, accents, literal characters, and GTIN matching in `services/backend/internal/catalog/text_search_test.go`.
+- [X] T013 Implement shared current-price eligibility rules in `services/backend/internal/catalog/repositories/comparison.go`. Select the latest current observation per offer by `collected_at` and `_id`. Exclude `history_only` without a current approval. Require available, non-null price, non-future time, and `< 24h` age. Break ties by lowest offer ID.
+- [X] T014 Implement opaque cursor binding in `services/backend/internal/catalog/requests/page.go`. Bind route, normalized filters, sort order, product ID, and fixed `asOf` time for freshness or status queries. Keep legacy cursors valid for unchanged default queries. Reject mismatched cursors with `400 invalid_input`.
+- [X] T015 [P] Add unit tests for cursor binding, legacy cursor compatibility, and `400 invalid_input` rejection in `services/backend/internal/catalog/requests/page_test.go`.
+- [X] T016 Update the API readiness check for `catalog_change_audit` in `services/backend/cmd/api/main.go`.
 
 **Checkpoint**: Database upgrade, folded search, shared current-price rules, and cursor binding are ready.
 
