@@ -142,28 +142,47 @@ run_monitoring_services_suite() {
   done
 }
 
+run_monitoring_repository_suite() {
+  local output test_name
+  # Run the whole monitoring repository package with verbose output, then assert
+  # that the notification label tests actually ran. A missing or renamed test
+  # makes `go test` exit 0 with no tests, so fail the job unless each one passed.
+  if ! output=$(go test -count=1 -v -tags=integration ./internal/monitoring/repositories 2>&1); then
+    printf '%s\n' "$output"
+    printf 'The monitoring repository integration suite failed.\n' >&2
+    exit 1
+  fi
+  printf '%s\n' "$output"
+  for test_name in TestNotificationLabelLookups TestMarkReadSurvivesStoreRestart; do
+    if ! grep -q -- "--- PASS: ${test_name}" <<<"$output"; then
+      printf 'The monitoring repository test %s did not run; failing the job.\n' "$test_name" >&2
+      exit 1
+    fi
+  done
+}
+
 run_host_integration_suite() {
   export_integration_settings
   cd "$backend_checkout_dir"
   local output test_name
   # Run the whole host integration package with verbose output, then assert that
-  # the public catalog tests actually ran. A missing or renamed test makes
-  # `go test` exit 0 with no tests, so fail the job unless each one passed.
+  # the named tests actually ran. A missing or renamed test makes `go test` exit
+  # 0 with no tests, so fail the job unless each one passed.
   if ! output=$(go test -count=1 -v -tags=integration ./tests/integration 2>&1); then
     printf '%s\n' "$output"
     printf 'The host integration suite failed.\n' >&2
     exit 1
   fi
   printf '%s\n' "$output"
-  for test_name in TestPublicCatalogJourney TestPublicCatalogSearchAndFilters TestPublicCatalogBeyondTwoThousand TestCatalogDashboardAgreement TestCatalogChangeAuditRecovery TestJobListOrderAndFilters TestOfferSearchMatchesObservationTitleAndURL TestOfferCursorPagination; do
+  for test_name in TestPublicCatalogJourney TestPublicCatalogSearchAndFilters TestPublicCatalogBeyondTwoThousand TestCatalogDashboardAgreement TestCatalogChangeAuditRecovery TestJobListOrderAndFilters TestOfferSearchMatchesObservationTitleAndURL TestOfferCursorPagination TestLiveMonitorings TestLiveNotificationLabels; do
     if ! grep -q -- "--- PASS: ${test_name}" <<<"$output"; then
-      printf 'The public catalog integration test %s did not run; failing the job.\n' "$test_name" >&2
+      printf 'The host integration test %s did not run; failing the job.\n' "$test_name" >&2
       exit 1
     fi
   done
   # Run each package, not a name allowlist, so new integration tests run.
   go test -count=1 -tags=integration ./internal/catalog/...
-  go test -count=1 -tags=integration ./internal/monitoring/repositories
+  run_monitoring_repository_suite
   run_monitoring_services_suite
 }
 

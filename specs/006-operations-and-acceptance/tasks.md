@@ -129,15 +129,15 @@ description: "Task list for Operations and Acceptance (Sprint 7 and Sprint 8)"
 
 ### Tests for User Story 3
 
-- [ ] T047 [P] [US3] Add label unit tests in `services/backend/internal/monitoring/services/notifications_test.go`. Cover `productTitle`, `storeName`, `causeOfferId` ties, missing-label omission, and `503` errors.
-- [ ] T048 [P] [US3] Add HTTP contract tests for `productTitle` and `storeName` on `/notifications` and `/notifications/{notificationId}` in `services/backend/internal/monitoring/handlers/notifications_test.go`.
-- [ ] T049 [P] [US3] Add integration tests in `services/backend/internal/monitoring/repositories/notifications_integration_test.go` and `services/backend/tests/integration/monitoring_test.go`. Cover notification labels, read persistence after restart, and cross-owner `404` denial.
+- [x] T047 [P] [US3] Add label unit tests in `services/backend/internal/monitoring/services/notifications_test.go`. Cover `productTitle`, `storeName`, `causeOfferId` ties, missing-label omission, and `503` errors.
+- [x] T048 [P] [US3] Add HTTP contract tests for `productTitle` and `storeName` on `/notifications` and `/notifications/{notificationId}` in `services/backend/internal/monitoring/handlers/notifications_test.go`.
+- [x] T049 [P] [US3] Add integration tests in `services/backend/internal/monitoring/repositories/notifications_integration_test.go` and `services/backend/tests/integration/monitoring_test.go`. Cover notification labels, read persistence after restart, and cross-owner `404` denial.
 
 ### Implementation for User Story 3
 
-- [ ] T050 [US3] Add post-pagination title and store lookups in `services/backend/internal/monitoring/repositories/notifications.go`. Run lookups after owner and visibility filters. Use display title first and resolve store from `cause_offer_id`.
-- [ ] T051 [US3] Extend `services/backend/internal/monitoring/models/notification.go`, `services/backend/internal/monitoring/services/notifications.go`, `services/backend/internal/monitoring/responses/notifications.go`, `services/backend/internal/monitoring/assemblers/notifications.go`, and `services/backend/internal/monitoring/handlers/notifications.go`. Return optional `productTitle` and `storeName` while keeping cursors, order, and read updates unchanged.
-- [ ] T052 [US3] Review price validity, alert delivery, recovery, and ownership rules (FR-804) in `services/backend/internal/monitoring/`. Fix any differences and record retests in `specs/006-operations-and-acceptance/delivery-evidence.md`.
+- [x] T050 [US3] Add post-pagination title and store lookups in `services/backend/internal/monitoring/repositories/notifications.go`. Run lookups after owner and visibility filters. Use display title first and resolve store from `cause_offer_id`.
+- [x] T051 [US3] Extend `services/backend/internal/monitoring/models/notification.go`, `services/backend/internal/monitoring/services/notifications.go`, `services/backend/internal/monitoring/responses/notifications.go`, `services/backend/internal/monitoring/assemblers/notifications.go`, and `services/backend/internal/monitoring/handlers/notifications.go`. Return optional `productTitle` and `storeName` while keeping cursors, order, and read updates unchanged.
+- [x] T052 [US3] Review price validity, alert delivery, recovery, and ownership rules (FR-804) in `services/backend/internal/monitoring/`. Fix any differences and record retests in `specs/006-operations-and-acceptance/delivery-evidence.md`.
 - [ ] T053 [US3] Check that the integrated frontend applies the Sprint 7 and Sprint 8 handoff contract. Record the frontend revision in `specs/006-operations-and-acceptance/delivery-evidence.md`.
 - [ ] T054 [US3] Run the visitor and entrepreneur browser journeys, including Sprint 6 UI fixes and missing-label text. Record evidence in `specs/006-operations-and-acceptance/delivery-evidence.md`.
 

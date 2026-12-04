@@ -63,6 +63,15 @@ jobs:
           GOBIN="$GITHUB_WORKSPACE/artifacts/bin" go install github.com/go-swagger/go-swagger/cmd/swagger@v0.36.8
       - name: Run unit tests, lint, and contract
         run: make test-api
+      - name: Run and assert the notification label unit tests
+        working-directory: services/backend
+        run: |
+          set -o pipefail
+          output=$(go test -count=1 -v ./internal/monitoring/services ./internal/monitoring/handlers -run '^TestNotification' 2>&1) || { printf '%s\n' "$output"; exit 1; }
+          printf '%s\n' "$output"
+          for name in TestNotificationServiceListResolvesLabels TestNotificationServiceListDeduplicatesLabelLookups TestNotificationServiceListOmitsMissingLabels TestNotificationServiceListReturnsUnavailableOnLabelError TestNotificationServiceGetResolvesLabels TestNotificationServiceMarkReadKeepsReadUpdatesUnchanged TestNotificationResponsesIncludeLabels TestNotificationResponsesOmitBlankLabels; do
+            printf '%s' "$output" | grep -q -- "--- PASS: ${name}" || { printf 'notification unit test %s did not run\n' "$name" >&2; exit 1; }
+          done
       - name: Compile integration and e2e tagged backend tests
         working-directory: services/backend
         run: |

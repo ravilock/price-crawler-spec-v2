@@ -60,8 +60,50 @@ The OpenAPI contract adds `GET /api/v1/operations/catalog/dashboard` and
 and `domain` to the review list. Response examples are in
 [contracts/api.md](contracts/api.md).
 
+## Phase 5 Evidence (T047-T052)
+
+Recorded on 2026-12-04. Phase 5 is User Story 3: the notification product and
+store labels, with the visitor and entrepreneur journey review.
+
+The notification list and detail responses add optional `productTitle` and
+`storeName`. The service resolves the labels after the owner and visibility
+filters, so a label never widens the result set. The product title uses the
+display title first and falls back to the normalized title. The store name
+resolves from the source of `causeOfferId`, which can differ from the tied best
+offers. An absent or blank reference omits only its label. A label lookup error
+returns the normal storage error, so the handler returns
+`503 temporarily_unavailable`. A read update keeps its existing response and
+state.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Unit tests | `go test ./...` | Pass |
+| Lint | `golangci-lint run ./...` | Pass, 0 issues |
+| OpenAPI contract | `bash scripts/check-contract.sh` | Pass after regenerating `docs/swagger.json` |
+| Notification label unit tests | `go test ./internal/monitoring/services ./internal/monitoring/handlers -run '^TestNotification'` | Asserts in CI through the `unit` job |
+| Repository labels and store restart | `TestNotificationLabelLookups`, `TestMarkReadSurvivesStoreRestart` | Asserts in CI through `make test-integration` |
+| Host labels, ownership, and reads | `TestLiveNotificationLabels`, `TestLiveMonitorings` | Asserts in CI through `make test-integration` |
+| End-to-end labels, restart, ownership | `TestControlledStackEndToEndCollection` | Asserts in CI through `make test-e2e` |
+
+### FR-804 Review
+
+The team reviewed price validity, alert delivery, recovery, and ownership in
+`services/backend/internal/monitoring/`. The label change reads each page after
+the owner and visibility filters. It does not change cursors, order, read
+updates, delivery, or recovery. The existing monitoring service, repository, and
+end-to-end suites still cover alert delivery, restart recovery, and cross-owner
+isolation. No difference required a correction.
+
+### Sprint 8 Notification Handoff
+
+The notification contract adds optional `productTitle` and `storeName` to
+`GET /api/v1/notifications` and `GET /api/v1/notifications/{notificationId}`.
+[The API contract](contracts/api.md) gives the example. The integrated frontend
+revision is `0e1c87a`; it does not yet read the two labels. T053 and T054 remain
+open.
+
 ## Open Items
 
 - Sprint 7 results: Phase 4 backend checks pass; browser acceptance is pending.
-- Sprint 8 results: pending.
-- Frontend revision for acceptance: pending integration.
+- Sprint 8 results: Phase 5 backend checks pass; T053 frontend labels and T054 browser journeys are pending.
+- Frontend revision for acceptance: `0e1c87a`; notification labels are not yet applied.
