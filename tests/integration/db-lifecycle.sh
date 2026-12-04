@@ -79,4 +79,28 @@ db stop
 if db verify; then echo 'stopped database unexpectedly verified' >&2; exit 1; fi
 db start
 db verify
+# Run the production recovery and worker code on the retained database. The
+# database-only environment has no backend checkout, so skip the recovery run.
+if backend_dir=$(bash "$root/scripts/setup-local.sh" path api 2>/dev/null) && command -v go >/dev/null 2>&1; then
+  mkdir -p "$tmp/backend"
+  cp -R "$backend_dir/." "$tmp/backend/"
+  rm -rf "$tmp/backend/.git"
+  app_user=$(sed -n 's/^MONGO_APP_USERNAME=//p' "$tmp/.env.example")
+  app_password=$(<"$tmp/.secrets/mongo-app-password")
+  binding=$("${compose[@]}" port mongodb 27017)
+  retained_mongo_uri="mongodb://${app_user}:${app_password}@127.0.0.1:${binding##*:}/price_crawler?authSource=price_crawler"
+  printf 'recovery: running the production recovery on the retained database\n'
+  if ! backend_output=$(RETAINED_MONGO_URI="$retained_mongo_uri" go -C "$tmp/backend" test -count=1 -v -tags=integration ./internal/monitoring/services -run '^TestRetainedLifecycleRecovery$' 2>&1); then
+    printf '%s\n' "$backend_output"
+    printf 'The retained recovery test failed.\n' >&2
+    exit 1
+  fi
+  printf '%s\n' "$backend_output"
+  if ! grep -q -- '--- PASS: TestRetainedLifecycleRecovery' <<<"$backend_output"; then
+    printf 'The retained recovery test did not run; failing the job.\n' >&2
+    exit 1
+  fi
+else
+  printf 'recovery: skipped (no backend checkout or Go toolchain)\n'
+fi
 printf 'Lifecycle passed; retained volume: %s\n' "$volume"

@@ -16,6 +16,8 @@ The Phase 10 and Phase 11 convergence runs started from coordination revision `4
 
 The Phase 12 convergence run started from coordination revision `5bf807b` and backend revision `592e516`. Both working trees were clean at the start. The frontend stayed clean at revision `0e1c87a6`.
 
+The Phase 13 convergence run started from coordination revision `2faec1f` and backend revision `0e1717a`. The coordination tree held the Phase 13 task addition. The backend tree was clean. The frontend stayed clean at revision `0e1c87a6`.
+
 The Sprint 5 baseline is backend revision `ae4a9c3`. [Sprint 5 evidence](../004-collection-operational-review/delivery-evidence.md).
 
 ## Success Criteria
@@ -54,6 +56,7 @@ The Sprint 5 baseline is backend revision `ae4a9c3`. [Sprint 5 evidence](../004-
 | Phase 12 eligibility integration | `go test -count=1 -tags=integration ./internal/monitoring/repositories -run 'TestEligiblePrices'` | Passed. All ten eligibility tests, including the T072 approval-without-publication tests. |
 | Phase 12 recovery integration | `go test -count=1 -tags=integration ./internal/monitoring/services -run 'TestMonitoringRecovery\|TestWorker\|TestRecoverVisibleCommitID\|TestPublicationRecoveryUsesLater\|TestRecoverIdentityApprovalLink\|TestOrphanedGroupItemRecovery\|TestStagingNotificationWithoutPendingRule\|TestGroupAuditRecovery'` | Passed. Includes T065, T088, T089, T090, and T091. |
 | Phase 12 stack suite | `bash tests/integration/stack-lifecycle.sh` (isolated stack) | Passed. Exit 0. 91 tests passed and none failed. `tests/integration` 140.0s includes `TestLiveInterestGroups`. `internal/catalog/services` 1.1s. `internal/monitoring/repositories` 1.0s. `internal/monitoring/services` 2.7s includes T088 through T091. |
+| Phase 13 retained recovery | `bash tests/integration/db-lifecycle.sh` (isolated stack, copied backend) | Passed. `TestRetainedLifecycleRecovery` passed three subtests in 0.44s. Each scan order created one event and one visible notification. The history-only approval created zero events. |
 
 ## Publication and Recovery Results
 
@@ -118,6 +121,7 @@ The automated suites cover the [validation guide](quickstart.md) scenarios. The 
 | New rule creation boundary and recovery | `TestInactiveRuleCreationWaitsForReactivation`, `TestCreationHealsNewerReactivation`, `TestReactivationPreservesCreationEvaluation`. |
 | Extended downtime recovery | `TestMonitoringRecovery` uses a 27-hour floor. |
 | Incomplete approval repair | `TestMonitoringRecovery/approval_repair_before_publication_scan`. |
+| Retained production recovery | `TestRetainedLifecycleRecovery` in `db-lifecycle.sh`. |
 | Lifecycle fence and crash safety | `TestDeliveryKeepsPendingWhenRuleCommitLosesRace`, `TestMonitoringRecovery/rule_deletion_wins_before_commit`. |
 | Monitoring deletion recovery | `TestMonitoringRecovery/monitoring_deletion_before_first_rule`, `monitoring_deletion_after_first_rule`. |
 | Visible notification recovery | `TestMonitoringRecovery/visible_notification_after_deactivation`, `TestRecoverPendingVisibleWithoutCommitID`. |
@@ -170,6 +174,8 @@ Read the changed entry point and its module paths in this order.
 16. `services/backend/internal/monitoring/services/reconciler.go` `reconcileOffer` uses the later of collection and decision time.
 17. `services/backend/internal/monitoring/services/reconciler.go` `recoverIdentityApprovalLinks` repairs the offer link.
 18. `services/backend/tests/integration/groups_test.go` and `internal/monitoring/services/recovery_integration_test.go` hold the Phase 12 tests.
+19. `tests/integration/db-lifecycle.sh` copies the backend module and runs the retained recovery test.
+20. `services/backend/internal/monitoring/services/retained_lifecycle_integration_test.go` holds the retained recovery test.
 
 ### Trace from the entry point
 
@@ -243,7 +249,25 @@ The Phase 12 pass closed the remaining gaps. The table maps each task to its fix
 | T091 | `recoverIdentityApprovalLinks` saves the offer link for a current identity approval before the offer enters the scan. | `TestRecoverIdentityApprovalLink`. |
 | T093 | A live API test creates a group for each of two owners, adds the shared catalog product, and checks isolation and group deletion. | `TestLiveInterestGroups`. |
 
-T092 stays open. `db-lifecycle.sh` proves the database schema and role lifecycle without an application checkout. It cannot run the Go recovery code on the retained data, because it copies no backend module. The host suite covers the production recovery path in `TestMonitoringRetainedSprint5Recovery` (T067), and the retained-data scan runs in both orders in `monitoring-approval.js` (T082).
+T092 is complete through T094. `db-lifecycle.sh` now copies the backend module into the isolated workspace. It runs the production recovery and worker code on the retained database. The upgraded application role authorizes that run. It asserts one event and one visible notification per scan order, and zero events for a history-only approval.
+
+## Phase 13 Convergence
+
+The Phase 13 pass closed the last gap. `tests/integration/db-lifecycle.sh` now copies the backend module into the isolated lifecycle workspace. It then runs the production recovery and worker code on the retained Sprint 5 database through the upgraded application role.
+
+| Task | Fix | Retest |
+| --- | --- | --- |
+| T094 | `db-lifecycle.sh` copies the backend checkout and runs `TestRetainedLifecycleRecovery` with `RETAINED_MONGO_URI`. The test arms each scan order and drives the production reconciler and worker. It skips only without a backend checkout or a Go toolchain. | `TestRetainedLifecycleRecovery` inside `db-lifecycle.sh`. |
+
+The recovery run reported these results.
+
+| Scan order | Event time | Publication state | Result |
+| --- | --- | --- | --- |
+| Approval repair first | `visible_at=2024-01-01T00:00:00Z`, `effective_at=2024-01-01T00:00:00Z` | `published` | One event and one visible notification. |
+| Publication scan first | `visible_at=2024-01-01T01:00:00Z`, `effective_at=2024-01-01T01:00:00Z` | `published` | One event and one visible notification. |
+| History-only approval | n/a | n/a | Zero events. |
+
+The `database` CI job has no backend checkout, so it prints `recovery: skipped`. The `integration` CI job checks out the backend, so the recovery run executes there.
 
 ## Specification Language Check
 
@@ -283,9 +307,9 @@ The frontend team owns these screens. They are a separate delivery scope at fron
 
 ## Open Work
 
-- Phases 3 through 11 are complete in `tasks.md`.
+- Phases 3 through 13 are complete in `tasks.md`. No task is open.
 - Phase 12 tasks T072, T075, T076, T077, T083, T087, T088, T089, T090, T091, and T093 are complete. See the Phase 12 table and the language check.
-- T092 stays open. `db-lifecycle.sh` has no application checkout, so it cannot run the Go recovery code on the retained data. The production recovery path is covered by `TestMonitoringRetainedSprint5Recovery` (T067). The retained-data scan runs in both orders in `monitoring-approval.js` (T082).
+- Phase 13 task T094 is complete. It closes T092. See the Phase 13 table.
 - T067 uses Sprint 5-shaped documents through the upgraded application role. It does not replay a separate retained Sprint 5 volume. The volume migration itself stays covered by `make test-db`.
 - The frontend UI and navigation work stays deferred to the frontend phase. The backend, database upgrade, and API contract are complete.
 
