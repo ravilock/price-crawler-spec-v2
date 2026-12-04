@@ -146,21 +146,35 @@ run_host_integration_suite() {
   export_integration_settings
   cd "$backend_checkout_dir"
   go test -count=1 -tags=integration ./tests/integration
-  # Run the whole package, not a name allowlist, so new integration tests run.
-  go test -count=1 -tags=integration ./internal/catalog/services
+  # Run each package, not a name allowlist, so new integration tests run.
+  go test -count=1 -tags=integration ./internal/catalog/...
   go test -count=1 -tags=integration ./internal/monitoring/repositories
   run_monitoring_services_suite
+}
+
+# e2e_test_pattern lists the test names in the end-to-end build. The pattern
+# runs every end-to-end test, so a new test file needs no script change.
+e2e_test_pattern() {
+  local files pattern
+  files=$(grep -rl --include='*_test.go' 'go:build integration && e2e' tests/integration || true)
+  pattern=$(printf '%s\n' "$files" | xargs -r grep -hoE '^func (Test[A-Za-z0-9_]+)' | awk '{print $2}' | paste -sd'|' - || true)
+  if [[ -z $pattern ]]; then
+    printf 'No end-to-end test files were found.\n' >&2
+    exit 1
+  fi
+  printf '%s' "$pattern"
 }
 
 run_end_to_end_suite() {
   export_integration_settings
   cd "$backend_checkout_dir"
-  local output
+  local output pattern
+  pattern=$(e2e_test_pattern)
   # A missing or renamed test makes `go test -run` exit 0 with no tests. Fail
-  # the job unless the named test actually passes.
-  if ! output=$(go test -count=1 -v -tags=integration,e2e ./tests/integration -run '^TestControlledStackEndToEndCollection$' 2>&1); then
+  # the job unless every end-to-end test actually passes.
+  if ! output=$(go test -count=1 -v -tags=integration,e2e ./tests/integration -run "^(${pattern})$" 2>&1); then
     printf '%s\n' "$output"
-    printf 'The end-to-end test failed.\n' >&2
+    printf 'The end-to-end tests failed.\n' >&2
     exit 1
   fi
   printf '%s\n' "$output"
