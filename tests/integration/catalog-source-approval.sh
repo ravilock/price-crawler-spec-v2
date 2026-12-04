@@ -56,4 +56,5 @@ state allow-retry >/dev/null
 configure
 state assert-clear
 state assert-audit
+state assert-recovered
 printf 'Catalog source approval tests passed.\n'

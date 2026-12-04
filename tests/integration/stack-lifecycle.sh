@@ -155,7 +155,7 @@ run_host_integration_suite() {
     exit 1
   fi
   printf '%s\n' "$output"
-  for test_name in TestPublicCatalogJourney TestPublicCatalogSearchAndFilters TestPublicCatalogBeyondTwoThousand; do
+  for test_name in TestPublicCatalogJourney TestPublicCatalogSearchAndFilters TestPublicCatalogBeyondTwoThousand TestCatalogDashboardAgreement TestCatalogChangeAuditRecovery TestJobListOrderAndFilters TestOfferSearchMatchesObservationTitleAndURL TestOfferCursorPagination; do
     if ! grep -q -- "--- PASS: ${test_name}" <<<"$output"; then
       printf 'The public catalog integration test %s did not run; failing the job.\n' "$test_name" >&2
       exit 1
@@ -193,10 +193,12 @@ run_end_to_end_suite() {
     exit 1
   fi
   printf '%s\n' "$output"
-  if ! grep -q -- '--- PASS: TestControlledStackEndToEndCollection' <<<"$output"; then
-    printf 'The end-to-end test did not run; failing the job.\n' >&2
-    exit 1
-  fi
+  for test_name in TestControlledStackEndToEndCollection TestOperationsDashboardEndToEnd; do
+    if ! grep -q -- "--- PASS: ${test_name}" <<<"$output"; then
+      printf 'The end-to-end test %s did not run; failing the job.\n' "$test_name" >&2
+      exit 1
+    fi
+  done
 }
 
 configure_isolated_project

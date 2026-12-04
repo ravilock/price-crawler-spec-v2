@@ -25,6 +25,15 @@ if (action === "snapshot") {
 } else if (action === "assert-audit") {
   const actions = d.catalog_policy_audit.find({ "entity.id": source }).toArray().map((record) => record.action).sort();
   if (actions.join(",") !== "apply,clear_block") throw new Error("policy audit differs: " + actions.join(","));
+} else if (action === "assert-recovered") {
+  for (const collection of ["catalog_sources", "source_request_state", "domain_request_state"]) {
+    const id = collection === "domain_request_state" ? host : source;
+    if (d.getCollection(collection).findOne({ _id: id, "pending_audit._id": { $exists: true } })) throw new Error("pending policy audit was not recovered in " + collection);
+  }
+  const records = d.catalog_policy_audit.countDocuments({ "entity.id": source, approval_id: { $exists: true } });
+  if (records < 2) throw new Error("policy audit entries are missing");
+  const leaked = d.catalog_policy_audit.findOne({ "entity.id": source, $or: [{ "after.sample_urls": /[?]/ }, { "before.sample_urls": /[?]/ }] });
+  if (leaked) throw new Error("policy audit kept a URL query value");
 } else if (action === "cleanup") {
   d.source_request_state.deleteMany({ _id: source });
   d.domain_request_state.deleteMany({ _id: host });
