@@ -29,16 +29,16 @@ description: "Task list for Operations and Acceptance (Sprint 7 and Sprint 8)"
 
 **Purpose**: Prepare MongoDB validators, indexes, app role grants, and safe upgrade scripts for retained volumes.
 
-- [ ] T001 Add optional `display_title`, `display_variant`, `display_packaging`, `search`, and `pending_audit` fields in `infra/mongodb/schemas/product-identity.js`.
-- [ ] T002 [P] Add optional `pending_audit` field in `infra/mongodb/schemas/catalog-offer.js`.
-- [ ] T003 [P] Add optional `identity_evidence.title` and `identity_evidence.title_search` fields in `infra/mongodb/schemas/catalog-collection.js`.
-- [ ] T004 [P] Add optional `listed_at` BSON date field in `infra/mongodb/schemas/catalog-jobs.js`.
-- [ ] T005 [P] Add optional `pending_audit` field for source policy and request-state documents in `infra/mongodb/schemas/catalog-source.js`.
-- [ ] T006 [P] Create the insert-only `catalog_change_audit` validator in `infra/mongodb/schemas/catalog-change-audit.js`. Require string `_id`, actor, action, entity type, entity ID, time, and allowed `before` and `after` objects.
-- [ ] T007 Register `catalog_change_audit` in `infra/mongodb/init.js` and add new indexes in `infra/mongodb/indexes.js`. Add `(listed_at: -1, _id: -1)`, `(offer_id: 1, collected_at: -1, _id: -1)`, pending audit ID indexes, and a time index on `catalog_change_audit`.
-- [ ] T008 Update `price_crawler_application` grants in `infra/mongodb/init-app-user.js`. Give insert access to `catalog_change_audit` and minimum recovery reads. Keep policy updates and audit reads with admin.
-- [ ] T009 Add idempotent backfills and guarded display repair in `infra/mongodb/bootstrap.js`, `infra/mongodb/seed.js`, and `infra/mongodb/fixture-seed.js`. Backfill missing `listed_at` from `started_at` or `due_at`. Backfill missing `search` keys. Repair `Standard` to `Padrão` and `One unit` to `Uma unidade` on missing display fields. Support an optional local manifest (product ID, expected old title, new `display_title`) for retained corrupted titles. Update `search` keys and record each repair in `catalog_change_audit`.
-- [ ] T010 Update `infra/mongodb/verify.js`, `tests/integration/catalog-upgrade.js`, and `tests/integration/catalog-upgrade-check.js`. Record clean baseline revisions for all three repositories. Test double initialization on fresh and retained volumes. Make sure that indexes, legacy keys, links, and audit counts stay valid.
+- [x] T001 Add optional `display_title`, `display_variant`, `display_packaging`, `search`, and `pending_audit` fields in `infra/mongodb/schemas/product-identity.js`.
+- [x] T002 [P] Add optional `pending_audit` field in `infra/mongodb/schemas/catalog-offer.js`.
+- [x] T003 [P] Add optional `identity_evidence.title` and `identity_evidence.title_search` fields in `infra/mongodb/schemas/catalog-collection.js`.
+- [x] T004 [P] Add optional `listed_at` BSON date field in `infra/mongodb/schemas/catalog-jobs.js`.
+- [x] T005 [P] Add optional `pending_audit` field for source policy and request-state documents in `infra/mongodb/schemas/catalog-source.js`.
+- [x] T006 [P] Create the insert-only `catalog_change_audit` validator in `infra/mongodb/schemas/catalog-change-audit.js`. Require string `_id`, actor, action, entity type, entity ID, time, and allowed `before` and `after` objects.
+- [x] T007 Register `catalog_change_audit` in `infra/mongodb/init.js` and add new indexes in `infra/mongodb/indexes.js`. Add `(listed_at: -1, _id: -1)`, `(offer_id: 1, collected_at: -1, _id: -1)`, pending audit ID indexes, and a time index on `catalog_change_audit`.
+- [x] T008 Update `price_crawler_application` grants in `infra/mongodb/init-app-user.js`. Give insert access to `catalog_change_audit` and minimum recovery reads. Keep policy updates and audit reads with admin.
+- [x] T009 Add idempotent backfills and guarded display repair in `infra/mongodb/bootstrap.js`, `infra/mongodb/seed.js`, and `infra/mongodb/fixture-seed.js`. Backfill missing `listed_at` from `started_at` or `due_at`. Backfill missing `search` keys. Repair `Standard` to `Padrão` and `One unit` to `Uma unidade` on missing display fields. Support an optional local manifest (product ID, expected old title, new `display_title`) for retained corrupted titles. Update `search` keys and record each repair in `catalog_change_audit`.
+- [x] T010 Update `infra/mongodb/verify.js`, `tests/integration/catalog-upgrade.js`, and `tests/integration/catalog-upgrade-check.js`. Record clean baseline revisions for all three repositories. Test double initialization on fresh and retained volumes. Make sure that indexes, legacy keys, links, and audit counts stay valid.
 
 ---
 

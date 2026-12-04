@@ -3,6 +3,7 @@ try {
   const base = "/opt/price-crawler/mongodb/";
   load(base + "bootstrap.js");
   load(base + "schemas/user-profile.js");
+  load(base + "schemas/catalog-change-audit.js");
   load(base + "schemas/product-identity.js");
   load(base + "schemas/monitoring.js");
   load(base + "schemas/monitoring-alerts.js");
@@ -40,6 +41,7 @@ try {
     catalog_request_keys: catalogRequestKeyValidation,
     catalog_reviews: catalogReviewValidation,
     catalog_review_audit: catalogReviewAuditValidation,
+    catalog_change_audit: catalogChangeAuditValidation,
   };
 
   for (const [name, validation] of Object.entries(definitions)) {

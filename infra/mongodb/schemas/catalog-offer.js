@@ -17,6 +17,8 @@ const catalogOfferValidation = {
       reactivated_at: { bsonType: "date" },
       created_at: { bsonType: "date" },
       updated_at: { bsonType: "date" },
+      // One pending change audit, flushed by recovery. Mirrors catalog_change_audit.
+      pending_audit: catalogPendingAuditSchema,
       image: {
         bsonType: "object",
         required: ["source_url", "content_type", "data_base64", "fetched_at"],

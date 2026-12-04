@@ -59,13 +59,21 @@ db init
 db seed
 db verify
 bash "$tmp/tests/integration/fixture-rerun.sh"
+# The new Sprint 7 indexes must exist after a double initialization.
+index_snapshot=$(upgrade_check index-snapshot)
+for expected_index in ix_catalog_change_audit_time ix_product_identities_pending_audit ix_catalog_offers_pending_audit ix_price_observations_offer_time ix_catalog_jobs_listed; do
+  grep -q -- "$expected_index" <<<"$index_snapshot" || { echo "missing index $expected_index" >&2; exit 1; }
+done
 # The $set expressions belong to the MongoDB script.
 # shellcheck disable=SC2016
 "${compose[@]}" exec -T mongodb mongosh --nodb --quiet --eval 'load("/opt/price-crawler/mongodb/bootstrap.js"); const d=authenticatedDatabase(); const sentinel=d.user_profiles.findOne({_id:ObjectId("650000000000000000000099")}); const original={_id:ObjectId("650000000000000000000099"),keycloak_subject:"test:sentinel",name:"Sentinel",email:"sentinel@example.com",created_at:new Date("2024-01-01"),updated_at:new Date("2024-01-01")}; if(EJSON.stringify(sentinel,{relaxed:false})!==EJSON.stringify(original,{relaxed:false})) quit(1); d.user_profiles.updateOne({_id:ObjectId("650000000000000000000001")},{$set:{name:"Changed fixture"}}); d.monitorings.updateOne({_id:ObjectId("670000000000000000000001")},{$set:{active:false}});'
 db snapshot "$tmp/artifacts/rerun.json"
+audit_count_before=$(upgrade_check audit-count)
 db init
 db seed
 db assert-snapshot "$tmp/artifacts/rerun.json"
+audit_count_after=$(upgrade_check audit-count)
+[[ $audit_count_before == "$audit_count_after" ]] || { echo 'a repeat init and seed changed the catalog change audit count' >&2; exit 1; }
 db snapshot "$tmp/artifacts/restart.json"
 volume=$(docker volume inspect "${project}_mongo_data" --format '{{.Name}}')
 db down

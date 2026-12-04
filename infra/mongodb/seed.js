@@ -3,6 +3,7 @@ try {
   const base = "/opt/price-crawler/mongodb/";
   load(base + "bootstrap.js");
   load(base + "schemas/user-profile.js");
+  load(base + "schemas/catalog-change-audit.js");
   load(base + "schemas/product-identity.js");
   load(base + "schemas/monitoring.js");
   load(base + "fixture-seed.js");
@@ -24,7 +25,7 @@ try {
       { _id: id("670000000000000000000002"), owner_id: id("650000000000000000000002"), product_id: id("660000000000000000000001"), active: true, ...dates },
     ],
   };
-  seedFixtures(d, manifest);
+  seedFixtures(d, manifest, { manifest: readCatalogManifest({}) });
 } catch (error) {
   // Errors generated above contain only collection names, fixture IDs, and field names.
   const message = /^(user_profiles|product_identities|monitorings)[/:]/.test(error.message) ? error.message : "operation failed; fixture insertion may be incomplete and can be retried";

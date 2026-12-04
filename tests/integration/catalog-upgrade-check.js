@@ -13,6 +13,15 @@ if (action === "add-index") {
 } else if (action === "role-snapshot") {
   const role = d.getRole("price_crawler_application", { showPrivileges: true });
   print(EJSON.stringify({ roles: role.roles, privileges: role.privileges }, { relaxed: false }));
+} else if (action === "audit-count") {
+  // A stable count proves that a repeat init or seed added no audit record.
+  print(String(d.catalog_change_audit.countDocuments({})));
+} else if (action === "index-snapshot") {
+  const snapshot = {};
+  for (const name of ["catalog_change_audit", "product_identities", "catalog_offers", "price_observations", "catalog_jobs"]) {
+    snapshot[name] = d.getCollection(name).getIndexes().map((index) => index.name).sort();
+  }
+  print(EJSON.stringify(snapshot, { relaxed: false }));
 } else {
   throw new Error("invalid upgrade test action");
 }

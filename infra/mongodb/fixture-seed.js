@@ -1,5 +1,5 @@
 // Shared fixture preflight and insert-only implementation.
-function seedFixtures(d, manifest) {
+function seedFixtures(d, manifest, options) {
   const schemas = { user_profiles: userProfileSchema, product_identities: productIdentitySchema, monitorings: monitoringSchema };
   const fixed = { user_profiles: ["keycloak_subject"], product_identities: ["brand", "model", "gtin", "variant", "packaging"], monitorings: ["owner_id", "product_id"] };
   const canonical = (value) => EJSON.stringify(value, { relaxed: false });
@@ -35,5 +35,9 @@ function seedFixtures(d, manifest) {
   for (const [name, records] of Object.entries(manifest)) {
     for (const record of records) d.getCollection(name).updateOne({ _id: record._id }, { $setOnInsert: record }, { upsert: true });
     print("seed: " + name + " fixtures ready");
+  }
+  const backfill = backfillCatalogData(d, options);
+  if (backfill.jobs + backfill.search + backfill.display + backfill.manifest > 0) {
+    print("seed: catalog backfill " + JSON.stringify(backfill));
   }
 }

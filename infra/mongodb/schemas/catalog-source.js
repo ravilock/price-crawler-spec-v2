@@ -6,6 +6,29 @@ const maxActiveOfferLimit = (() => {
   return Number.isInteger(parsed) && parsed >= 1 ? parsed : 600;
 })();
 
+// Source policy audit record. The same object is the `pending_audit` copy on a
+// changed source or request-state document, so recovery inserts it unchanged.
+const catalogPolicyAuditSchema = {
+  bsonType: "object",
+  required: ["_id", "actor", "action", "entity", "time", "before", "after", "approval_id"],
+  additionalProperties: false,
+  properties: {
+    _id: { bsonType: "string", pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+    actor: { bsonType: "string", pattern: "\\S" },
+    action: { enum: ["apply", "clear_block"] },
+    entity: {
+      bsonType: "object",
+      required: ["type", "id"],
+      additionalProperties: false,
+      properties: { type: { enum: ["catalog_source"] }, id: { bsonType: "string", pattern: "\\S" } },
+    },
+    time: { bsonType: "date" },
+    before: { bsonType: ["object", "null"] },
+    after: { bsonType: "object" },
+    approval_id: { bsonType: "string", pattern: "\\S" },
+  },
+};
+
 const catalogSourceValidation = {
   validator: { $jsonSchema: {
     bsonType: "object",
@@ -31,6 +54,8 @@ const catalogSourceValidation = {
       approval_id: { bsonType: "string", pattern: "\\S" },
       discovery_mode: { enum: ["category", "store_wide"] },
       entry_urls: { bsonType: "array", minItems: 1, items: { bsonType: "string", pattern: "^https?://" } },
+      // One pending policy audit, flushed by the administrator recovery path.
+      pending_audit: { ...catalogPolicyAuditSchema, bsonType: ["object", "null"] },
     },
     allOf: [
       { anyOf: [{ not: { required: ["discovery_mode"] } }, { required: ["entry_urls"] }] },
@@ -70,26 +95,7 @@ const sourceOfferCapacityValidation = {
 };
 
 const catalogPolicyAuditValidation = {
-  validator: { $jsonSchema: {
-    bsonType: "object",
-    required: ["_id", "actor", "action", "entity", "time", "before", "after", "approval_id"],
-    additionalProperties: false,
-    properties: {
-      _id: { bsonType: "string", pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
-      actor: { bsonType: "string", pattern: "\\S" },
-      action: { enum: ["apply", "clear_block"] },
-      entity: {
-        bsonType: "object",
-        required: ["type", "id"],
-        additionalProperties: false,
-        properties: { type: { enum: ["catalog_source"] }, id: { bsonType: "string", pattern: "\\S" } },
-      },
-      time: { bsonType: "date" },
-      before: { bsonType: ["object", "null"] },
-      after: { bsonType: "object" },
-      approval_id: { bsonType: "string", pattern: "\\S" },
-    },
-  } },
+  validator: { $jsonSchema: catalogPolicyAuditSchema },
   validationLevel: "strict",
   validationAction: "error",
 };
@@ -109,6 +115,8 @@ const sourceRequestStateValidation = {
       block_reason: { bsonType: "string", pattern: "\\S" },
       retry_at: { bsonType: "date" },
       updated_at: { bsonType: "date" },
+      // One pending policy audit for a block clear, flushed by recovery.
+      pending_audit: { ...catalogPolicyAuditSchema, bsonType: ["object", "null"] },
     },
   } },
   validationLevel: "strict",

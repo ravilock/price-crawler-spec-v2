@@ -4,7 +4,9 @@ const indexSpecifications = {
   user_profiles: [
     { key: { keycloak_subject: 1 }, options: { name: "uq_user_profiles_subject", unique: true } },
   ],
-  product_identities: [],
+  product_identities: [
+    { key: { "pending_audit._id": 1 }, options: { name: "ix_product_identities_pending_audit", partialFilterExpression: { "pending_audit._id": { $exists: true } } } },
+  ],
   monitorings: [
     // No partial filter or activation in the key.
     { key: { owner_id: 1, product_id: 1 }, options: { name: "uq_monitorings_owner_product", unique: true } },
@@ -60,11 +62,14 @@ const indexSpecifications = {
     { key: { active: 1, next_due_at: 1, _id: 1 }, options: { name: "ix_catalog_offers_due" } },
     { key: { source_id: 1, active: 1 }, options: { name: "ix_catalog_offers_source_active" } },
     { key: { "link.product_id": 1 }, options: { name: "ix_catalog_offers_product" } },
+    { key: { "pending_audit._id": 1 }, options: { name: "ix_catalog_offers_pending_audit", partialFilterExpression: { "pending_audit._id": { $exists: true } } } },
   ],
   collection_attempts: [
     { key: { offer_id: 1, started_at: -1, status: 1 }, options: { name: "ix_collection_attempts_offer" } },
   ],
-  price_observations: [],
+  price_observations: [
+    { key: { offer_id: 1, collected_at: -1, _id: -1 }, options: { name: "ix_price_observations_offer_time" } },
+  ],
   offer_publications: [
     { key: { offer_id: 1, decision: 1, collected_at: -1, _id: -1 }, options: { name: "ix_offer_publications_history" } },
     { key: { decision: 1, decided_at: 1, _id: 1 }, options: { name: "ix_offer_publications_decided" } },
@@ -78,6 +83,7 @@ const indexSpecifications = {
     { key: { open: 1, dispatch_state: 1, dispatch_lease_expires_at: 1, _id: 1 }, options: { name: "ix_catalog_jobs_dispatch_lease" } },
     { key: { open: 1, retry_at: 1, _id: 1 }, options: { name: "ix_catalog_jobs_retry" } },
     { key: { open: 1, lease_expires_at: 1, _id: 1 }, options: { name: "ix_catalog_jobs_lease" } },
+    { key: { listed_at: -1, _id: -1 }, options: { name: "ix_catalog_jobs_listed" } },
   ],
   catalog_request_keys: [],
   catalog_reviews: [
@@ -88,6 +94,9 @@ const indexSpecifications = {
   ],
   catalog_review_audit: [
     { key: { time: -1, _id: -1 }, options: { name: "ix_catalog_review_audit_time" } },
+  ],
+  catalog_change_audit: [
+    { key: { time: -1, _id: -1 }, options: { name: "ix_catalog_change_audit_time" } },
   ],
   collection_evidence: [
     { key: { expires_at: 1 }, options: { name: "ttl_collection_evidence", expireAfterSeconds: 0 } },

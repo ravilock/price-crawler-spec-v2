@@ -34,7 +34,7 @@ try {
     { resource: { db: database.getName(), collection: "catalog_reviews" }, actions: ["find", "insert", "update"] },
     { resource: { db: database.getName(), collection: "catalog_review_audit" }, actions: ["find", "insert"] },
   ];
-  const privileges = [
+  const sprint6Privileges = [
     ...sprint5Privileges,
     { resource: { db: database.getName(), collection: "alert_rules" }, actions: ["find", "insert", "update", "remove"] },
     { resource: { db: database.getName(), collection: "alert_notifications" }, actions: ["find", "insert", "update", "remove"] },
@@ -43,12 +43,17 @@ try {
     { resource: { db: database.getName(), collection: "interest_group_items" }, actions: ["find", "insert", "update", "remove"] },
     { resource: { db: database.getName(), collection: "monitoring_audit" }, actions: ["find", "insert"] },
   ];
+  const privileges = [
+    ...sprint6Privileges,
+    // Insert the catalog change audit; allow the minimum recovery read on it.
+    { resource: { db: database.getName(), collection: "catalog_change_audit" }, actions: ["find", "insert"] },
+  ];
   const normalize = (entries) => entries.map(({ resource, actions }) =>
     JSON.stringify([resource.db, resource.collection, [...actions].sort()])).sort().join("\n");
   const savedRole = database.getRole(role, { showPrivileges: true });
   if (!savedRole) {
     database.createRole({ role, privileges, roles: [] });
-  } else if (!savedRole.roles.length && (normalize(savedRole.privileges) === normalize(previousPrivileges) || normalize(savedRole.privileges) === normalize(sprint4Privileges) || normalize(savedRole.privileges) === normalize(phase2Privileges) || normalize(savedRole.privileges) === normalize(phase5Privileges) || normalize(savedRole.privileges) === normalize(sprint5Privileges))) {
+  } else if (!savedRole.roles.length && (normalize(savedRole.privileges) === normalize(previousPrivileges) || normalize(savedRole.privileges) === normalize(sprint4Privileges) || normalize(savedRole.privileges) === normalize(phase2Privileges) || normalize(savedRole.privileges) === normalize(phase5Privileges) || normalize(savedRole.privileges) === normalize(sprint5Privileges) || normalize(savedRole.privileges) === normalize(sprint6Privileges))) {
     database.updateRole(role, { privileges, roles: [] });
   }
   const finalRole = database.getRole(role, { showPrivileges: true });

@@ -2,6 +2,7 @@ try {
   const base = "/opt/price-crawler/mongodb/";
   load(base + "bootstrap.js");
   load(base + "schemas/user-profile.js");
+  load(base + "schemas/catalog-change-audit.js");
   load(base + "schemas/product-identity.js");
   load(base + "schemas/monitoring.js");
   load(base + "schemas/monitoring-alerts.js");
@@ -22,7 +23,8 @@ try {
     price_observations: priceObservationValidation, offer_publications: offerPublicationValidation,
     collection_evidence: collectionEvidenceValidation, discovery_schedules: discoveryScheduleValidation,
     catalog_jobs: catalogJobValidation, catalog_request_keys: catalogRequestKeyValidation,
-    catalog_reviews: catalogReviewValidation, catalog_review_audit: catalogReviewAuditValidation };
+    catalog_reviews: catalogReviewValidation, catalog_review_audit: catalogReviewAuditValidation,
+    catalog_change_audit: catalogChangeAuditValidation };
   const canonical = (value) => EJSON.stringify(value, { relaxed: false });
   for (const [name, expected] of Object.entries(definitions)) {
     const info = d.getCollectionInfos({ name });
@@ -88,6 +90,22 @@ try {
       print("verify: offer image accepted");
       expectError("offer image wrong type", 121, () => d.catalog_offers.insertOne({ ...offer, _id: ObjectId(), image: { source_url: "https://example.com/i.svg", content_type: "image/svg+xml", data_base64: "AAAA", fetched_at: now } }));
     } finally { d.catalog_offers.deleteOne({ _id: offerID }); }
+    const auditID = require("crypto").randomUUID();
+    const changeAudit = { _id: auditID, actor: "system", action: "display_correct", entity_type: "product_identity", entity_id: productId.toHexString(), time: now, before: null, after: { display_variant: "Padrão" } };
+    try {
+      d.catalog_change_audit.insertOne(changeAudit);
+      print("verify: catalog change audit accepted");
+      expectError("duplicate change audit", 11000, () => d.catalog_change_audit.insertOne(changeAudit));
+      expectError("invalid change action", 121, () => d.catalog_change_audit.insertOne({ ...changeAudit, _id: require("crypto").randomUUID(), action: "remove" }));
+      expectError("wrong change entity type", 121, () => d.catalog_change_audit.insertOne({ ...changeAudit, _id: require("crypto").randomUUID(), entity_type: "catalog_source" }));
+    } finally { d.catalog_change_audit.deleteOne({ _id: auditID }); }
+    const displayID = ObjectId();
+    try {
+      d.product_identities.insertOne({ _id: displayID, title_normalized: "café", display_title: "Café", display_variant: "Padrão", display_packaging: "Uma unidade", search: { title: "cafe", brand: "", model: "" }, variant: { description: "Standard" }, packaging: { description: "One unit", unit_count: NumberInt(1) }, created_at: now, updated_at: now });
+      print("verify: product display and search keys accepted");
+      expectError("invalid search type", 121, () => d.product_identities.insertOne({ _id: ObjectId(), title_normalized: "x", search: "plain", variant: { description: "Standard" }, packaging: { description: "One", unit_count: NumberInt(1) }, created_at: now, updated_at: now }));
+      expectError("invalid pending audit", 121, () => d.product_identities.insertOne({ _id: ObjectId(), title_normalized: "y", pending_audit: { _id: "not-a-uuid", actor: "a", action: "display_correct", entity_type: "product_identity", entity_id: "z", time: now, before: null, after: {} }, variant: { description: "Standard" }, packaging: { description: "One", unit_count: NumberInt(1) }, created_at: now, updated_at: now }));
+    } finally { d.product_identities.deleteOne({ _id: displayID }); }
     expectError("monitoring nonboolean", 121, () => d.monitorings.insertOne({ ...monitoring, active: "true" }));
     expectError("invalid update", 121, () => d.monitorings.updateOne({ _id: monitoringId }, { $set: { active: "true" } }));
     expectError("duplicate subject", 11000, () => d.user_profiles.insertOne({ ...profile, keycloak_subject: "fixture:verify:" + ownerId }));

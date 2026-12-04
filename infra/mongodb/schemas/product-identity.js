@@ -8,6 +8,22 @@ const productIdentitySchema = {
     title_normalized: { bsonType: "string", pattern: "\\S" },
     brand: { bsonType: "string", pattern: "\\S", description: "Nonblank when known." },
     model: { bsonType: "string", pattern: "\\S", description: "Nonblank model/MPN when known." },
+    // User-visible text. Absent values fall back to the identity value on read.
+    display_title: { bsonType: "string", pattern: "\\S" },
+    display_variant: { bsonType: "string", pattern: "\\S" },
+    display_packaging: { bsonType: "string", pattern: "\\S" },
+    // Folded keys for literal search: case and accents removed. Query uses the same fold.
+    search: {
+      bsonType: "object",
+      additionalProperties: false,
+      properties: {
+        title: { bsonType: "string" },
+        brand: { bsonType: "string" },
+        model: { bsonType: "string" },
+      },
+    },
+    // One pending change audit, flushed by recovery. Mirrors catalog_change_audit.
+    pending_audit: catalogPendingAuditSchema,
     // Preserve leading zeros; digits only with length 8, 12, 13 or 14 when supplied. Checksum/semantic identity verification belongs to catalogue/matching work, not this structural rule.
     gtin: { bsonType: "string", pattern: "^(?:[0-9]{8}|[0-9]{12,14})$" },
     // Required nonblank `description` string describing the specific variant, including an explicit standard variant when applicable.

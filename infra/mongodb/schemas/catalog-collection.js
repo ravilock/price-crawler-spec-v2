@@ -31,6 +31,9 @@ const priceObservationValidation = {
           brand: { bsonType: "string", pattern: "\\S" }, model: { bsonType: "string", pattern: "\\S" },
           variant: { bsonType: "string", pattern: "\\S" }, packaging: { bsonType: "string", pattern: "\\S" },
           unit_count: { bsonType: "int", minimum: 1 },
+          // Observed title and its folded key for literal search.
+          title: { bsonType: "string", pattern: "\\S" },
+          title_search: { bsonType: "string" },
         },
       },
       stock_evidence: {

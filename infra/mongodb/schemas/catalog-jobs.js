@@ -18,6 +18,8 @@ const catalogJobValidation = {
       dispatch_token: { bsonType: "string", pattern: "\\S" }, dispatch_lease_expires_at: { bsonType: "date" },
       claim_token: { bsonType: "string", pattern: "\\S" }, lease_expires_at: { bsonType: "date" },
       started_at: { bsonType: "date" },
+      // Stable list order time. Set on insert and kept on retry; optional for retained jobs.
+      listed_at: { bsonType: "date" },
       attempt_count: { bsonType: "int", minimum: 0 }, retry_at: { bsonType: "date" },
       request_count: { bsonType: "int", minimum: 0 },
       outcome: { bsonType: "string", pattern: "\\S" }, reason: { bsonType: "string", pattern: "\\S" },
