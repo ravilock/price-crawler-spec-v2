@@ -3,7 +3,6 @@ try {
   const base = "/opt/price-crawler/mongodb/";
   load(base + "bootstrap.js");
   load(base + "schemas/user-profile.js");
-  load(base + "schemas/catalog-change-audit.js");
   load(base + "schemas/product-identity.js");
   load(base + "schemas/monitoring.js");
   load(base + "fixture-seed.js");

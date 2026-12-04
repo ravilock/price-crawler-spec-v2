@@ -73,6 +73,7 @@ db init
 db seed
 db assert-snapshot "$tmp/artifacts/rerun.json"
 audit_count_after=$(upgrade_check audit-count)
+[[ $audit_count_before =~ ^[0-9]+$ && $audit_count_before -gt 0 ]] || { echo 'the catalog backfill recorded no audit' >&2; exit 1; }
 [[ $audit_count_before == "$audit_count_after" ]] || { echo 'a repeat init and seed changed the catalog change audit count' >&2; exit 1; }
 db snapshot "$tmp/artifacts/restart.json"
 volume=$(docker volume inspect "${project}_mongo_data" --format '{{.Name}}')

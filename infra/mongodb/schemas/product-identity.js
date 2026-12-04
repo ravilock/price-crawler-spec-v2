@@ -1,3 +1,22 @@
+// One pending change audit on a changed product. Mirrors catalog_change_audit,
+// so recovery inserts the saved object unchanged. Defined locally to keep this
+// schema file self-contained.
+const productPendingAuditSchema = {
+  bsonType: ["object", "null"],
+  required: ["_id", "actor", "action", "entity_type", "entity_id", "time", "before", "after"],
+  additionalProperties: false,
+  properties: {
+    _id: { bsonType: "string", pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+    actor: { bsonType: "string", pattern: "\\S" },
+    action: { enum: ["product_create", "offer_create", "offer_link", "offer_reactivate", "display_correct"] },
+    entity_type: { enum: ["product_identity", "catalog_offer"] },
+    entity_id: { bsonType: "string", pattern: "\\S" },
+    time: { bsonType: "date" },
+    before: { bsonType: ["object", "null"] },
+    after: { bsonType: "object" },
+  },
+};
+
 const productIdentitySchema = {
   bsonType: "object",
   required: ["_id", "title_normalized", "variant", "packaging", "created_at", "updated_at"],
@@ -23,7 +42,7 @@ const productIdentitySchema = {
       },
     },
     // One pending change audit, flushed by recovery. Mirrors catalog_change_audit.
-    pending_audit: catalogPendingAuditSchema,
+    pending_audit: productPendingAuditSchema,
     // Preserve leading zeros; digits only with length 8, 12, 13 or 14 when supplied. Checksum/semantic identity verification belongs to catalogue/matching work, not this structural rule.
     gtin: { bsonType: "string", pattern: "^(?:[0-9]{8}|[0-9]{12,14})$" },
     // Required nonblank `description` string describing the specific variant, including an explicit standard variant when applicable.

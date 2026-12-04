@@ -11,7 +11,7 @@ function denied(label, operation) {
 }
 
 app.catalog_sources.findOne({});
-for (const name of ["discovery_schedules", "catalog_jobs", "catalog_request_keys", "domain_request_state", "source_offer_capacity", "catalog_reviews", "catalog_review_audit"]) {
+for (const name of ["discovery_schedules", "catalog_jobs", "catalog_request_keys", "domain_request_state", "source_offer_capacity", "catalog_reviews", "catalog_review_audit", "catalog_change_audit"]) {
   app.getCollection(name).findOne({});
   denied(name + " deletion", () => app.getCollection(name).deleteOne({}));
 }

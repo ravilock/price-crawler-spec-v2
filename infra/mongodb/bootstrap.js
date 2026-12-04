@@ -92,8 +92,19 @@ function backfillCatalogData(database, options) {
       set.display_packaging = "Uma unidade";
       corrections.push({ field: "display_packaging", after: { display_packaging: set.display_packaging } });
     }
-    if (product.search === undefined) {
-      set.search = catalogSearchKeys(product);
+    // Fill each missing search key, so a partial object becomes complete.
+    const searchKeys = catalogSearchKeys(product);
+    const existingSearch = product.search && typeof product.search === "object" ? product.search : null;
+    const search = existingSearch ? { ...existingSearch } : {};
+    let searchChanged = existingSearch === null;
+    for (const key of ["title", "brand", "model"]) {
+      if (search[key] === undefined) {
+        search[key] = searchKeys[key];
+        searchChanged = true;
+      }
+    }
+    if (searchChanged) {
+      set.search = search;
       summary.search += 1;
     }
     if (Object.keys(set).length === 0) continue;

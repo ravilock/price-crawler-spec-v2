@@ -106,6 +106,26 @@ try {
       expectError("invalid search type", 121, () => d.product_identities.insertOne({ _id: ObjectId(), title_normalized: "x", search: "plain", variant: { description: "Standard" }, packaging: { description: "One", unit_count: NumberInt(1) }, created_at: now, updated_at: now }));
       expectError("invalid pending audit", 121, () => d.product_identities.insertOne({ _id: ObjectId(), title_normalized: "y", pending_audit: { _id: "not-a-uuid", actor: "a", action: "display_correct", entity_type: "product_identity", entity_id: "z", time: now, before: null, after: {} }, variant: { description: "Standard" }, packaging: { description: "One", unit_count: NumberInt(1) }, created_at: now, updated_at: now }));
     } finally { d.product_identities.deleteOne({ _id: displayID }); }
+    const policyPending = { _id: require("crypto").randomUUID(), actor: "verify", action: "apply", entity: { type: "catalog_source", id: "verify-source" }, time: now, before: null, after: {}, approval_id: "verify" };
+    const pendingOfferID = ObjectId();
+    try {
+      d.catalog_offers.insertOne({ ...offer, _id: pendingOfferID, normalized_url: "https://example.com/pending", pending_audit: changeAudit });
+      print("verify: offer pending audit accepted");
+      expectError("invalid offer pending audit", 121, () => d.catalog_offers.insertOne({ ...offer, _id: ObjectId(), normalized_url: "https://example.com/pending-bad", pending_audit: { ...changeAudit, _id: "bad-id" } }));
+    } finally { d.catalog_offers.deleteOne({ _id: pendingOfferID }); }
+    const verifySource = { _id: "verify-source", scope: "test", host: "verify.test", store_name: "Verify", category: "test", allowed_paths: ["/"], allowed_query_parameters: [], sample_urls: ["https://verify.test/"], data_use: "test", retention_days: NumberInt(30), block_policy: "stop", active: true, minimum_interval_seconds: NumberInt(10), active_offer_limit: NumberInt(100), redirect_hosts: [], adapter_version: "test", approval_id: "verify" };
+    try {
+      d.catalog_sources.insertOne({ ...verifySource, pending_audit: policyPending });
+      print("verify: source pending audit accepted");
+      expectError("invalid source pending audit", 121, () => d.catalog_sources.insertOne({ ...verifySource, _id: "verify-source-bad", host: "verify-bad.test", pending_audit: { ...policyPending, approval_id: "" } }));
+    } finally { d.catalog_sources.deleteMany({ _id: { $in: ["verify-source", "verify-source-bad"] } }); }
+    const requestStateID = "verify-request-state";
+    try {
+      d.source_request_state.insertOne({ _id: requestStateID, next_start_at: now, updated_at: now, pending_audit: policyPending });
+      d.source_request_state.insertOne({ _id: requestStateID + "-null", next_start_at: now, updated_at: now, pending_audit: null });
+      print("verify: request-state pending audit accepted");
+      expectError("invalid request-state pending audit", 121, () => d.source_request_state.insertOne({ _id: requestStateID + "-bad", next_start_at: now, updated_at: now, pending_audit: { ...policyPending, action: "remove" } }));
+    } finally { d.source_request_state.deleteMany({ _id: { $in: [requestStateID, requestStateID + "-null", requestStateID + "-bad"] } }); }
     expectError("monitoring nonboolean", 121, () => d.monitorings.insertOne({ ...monitoring, active: "true" }));
     expectError("invalid update", 121, () => d.monitorings.updateOne({ _id: monitoringId }, { $set: { active: "true" } }));
     expectError("duplicate subject", 11000, () => d.user_profiles.insertOne({ ...profile, keycloak_subject: "fixture:verify:" + ownerId }));
