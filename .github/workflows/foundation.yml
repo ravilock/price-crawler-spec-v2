@@ -63,6 +63,11 @@ jobs:
           GOBIN="$GITHUB_WORKSPACE/artifacts/bin" go install github.com/go-swagger/go-swagger/cmd/swagger@v0.36.8
       - name: Run unit tests, lint, and contract
         run: make test-api
+      - name: Compile integration and e2e tagged backend tests
+        working-directory: services/backend
+        run: |
+          go vet -tags=integration ./...
+          go vet -tags=integration,e2e ./...
   integration:
     runs-on: ubuntu-24.04
     timeout-minutes: 30

@@ -146,7 +146,8 @@ run_host_integration_suite() {
   export_integration_settings
   cd "$backend_checkout_dir"
   go test -count=1 -tags=integration ./tests/integration
-  go test -count=1 -tags=integration ./internal/catalog/services -run '^Test(DomainAdmissionClaims|DomainAdmissionConcurrentClaims|JobRepositoryCycle|JobRepositoryDispatch|SourceGatePersistence|SourceClientStopsRedirect|PublicationDecisions|ControlledCollection|SavedOutcomeSurvivesWriteErrors|RecoveryFromSavedObservation)$'
+  # Run the whole package, not a name allowlist, so new integration tests run.
+  go test -count=1 -tags=integration ./internal/catalog/services
   go test -count=1 -tags=integration ./internal/monitoring/repositories
   run_monitoring_services_suite
 }
