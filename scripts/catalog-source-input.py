@@ -6,6 +6,16 @@ import re
 import sys
 from urllib.parse import parse_qsl, urlsplit
 
+DEFAULT_MAX_ACTIVE_OFFER_LIMIT = 600
+
+
+def max_active_offer_limit():
+    try:
+        value = int(os.environ.get("MAX_ACTIVE_OFFER_LIMIT", ""))
+    except ValueError:
+        value = DEFAULT_MAX_ACTIVE_OFFER_LIMIT
+    return max(1, value)
+
 
 def read_json(path):
     with open(path, encoding="utf-8") as stream:
@@ -112,7 +122,7 @@ def check_policy(policy):
     if type(policy["active"]) is not bool:
         raise ValueError("invalid policy")
     limits = (("minimum_interval_seconds", 10, 2147483647),
-              ("active_offer_limit", 1, 100), ("retention_days", 30, 2147483647))
+              ("active_offer_limit", 1, max_active_offer_limit()), ("retention_days", 30, 2147483647))
     for key, minimum, maximum in limits:
         if type(policy[key]) is not int or not minimum <= policy[key] <= maximum:
             raise ValueError("invalid policy")

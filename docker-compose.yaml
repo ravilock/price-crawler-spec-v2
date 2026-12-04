@@ -9,6 +9,7 @@ services:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:-local_admin}
       MONGO_INITDB_ROOT_PASSWORD_FILE: /run/secrets/mongo_root_password
       MONGO_DATABASE: price_crawler
+      MAX_ACTIVE_OFFER_LIMIT: ${MAX_ACTIVE_OFFER_LIMIT:-600}
     secrets:
       - mongo_root_password
     volumes:
@@ -94,6 +95,7 @@ services:
       RABBITMQ_HOST: rabbitmq:5672
       RABBITMQ_USERNAME: ${RABBITMQ_USERNAME:-price_crawler}
       RABBITMQ_PASSWORD_FILE: /run/secrets/rabbitmq_password
+      MAX_ACTIVE_OFFER_LIMIT: ${MAX_ACTIVE_OFFER_LIMIT:-600}
     secrets:
       - mongo_app_password
       - rabbitmq_password
@@ -145,6 +147,7 @@ services:
       RABBITMQ_USERNAME: ${RABBITMQ_USERNAME:-price_crawler}
       RABBITMQ_PASSWORD_FILE: /run/secrets/rabbitmq_password
       WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-1}
+      MAX_ACTIVE_OFFER_LIMIT: ${MAX_ACTIVE_OFFER_LIMIT:-600}
     secrets:
       - mongo_app_password
       - rabbitmq_password

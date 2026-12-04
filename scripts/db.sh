@@ -20,7 +20,7 @@ esac
 config=$root/.env
 [[ -f $config ]] || config=$root/.env.example
 [[ -r $config ]] || invalid 'missing .env and .env.example configuration'
-image='' username=local_admin database=price_crawler app_username=price_crawler_app project=price-crawler-v2
+image='' username=local_admin database=price_crawler app_username=price_crawler_app project=price-crawler-v2 max_offer_limit=''
 while IFS= read -r line || [[ -n $line ]]; do
   [[ -z $line || $line =~ ^[[:space:]]*# ]] && continue
   [[ $line =~ ^([A-Za-z_][A-Za-z0-9_]*)=([A-Za-z0-9_./:@+-]+)$ ]] || invalid 'configuration must contain literal KEY=value lines'
@@ -31,8 +31,10 @@ while IFS= read -r line || [[ -n $line ]]; do
     MONGO_DATABASE) database=$value ;;
     MONGO_APP_USERNAME) app_username=$value ;;
     COMPOSE_PROJECT_NAME) project=$value ;;
+    MAX_ACTIVE_OFFER_LIMIT) max_offer_limit=$value ;;
   esac
 done < "$config"
+export MAX_ACTIVE_OFFER_LIMIT="${MAX_ACTIVE_OFFER_LIMIT:-${max_offer_limit:-600}}"
 image=${MONGO_IMAGE:-$image}
 username=${MONGO_INITDB_ROOT_USERNAME:-$username}
 [[ $image =~ ^mongo:7\.0\.[0-9]+$ ]] || invalid 'MONGO_IMAGE must specify a MongoDB 7.0 tag'

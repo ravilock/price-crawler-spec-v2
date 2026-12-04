@@ -1,3 +1,11 @@
+// Cap on a source's active offer limit. Configurable via MAX_ACTIVE_OFFER_LIMIT;
+// defaults to 600 so it is not hard-capped in code.
+const maxActiveOfferLimit = (() => {
+  const raw = typeof process !== "undefined" && process.env ? process.env.MAX_ACTIVE_OFFER_LIMIT : "";
+  const parsed = Number.parseInt(raw, 10);
+  return Number.isInteger(parsed) && parsed >= 1 ? parsed : 600;
+})();
+
 const catalogSourceValidation = {
   validator: { $jsonSchema: {
     bsonType: "object",
@@ -17,7 +25,7 @@ const catalogSourceValidation = {
       block_policy: { bsonType: "string", pattern: "\\S" },
       active: { bsonType: "bool" },
       minimum_interval_seconds: { bsonType: "int", minimum: 10 },
-      active_offer_limit: { bsonType: "int", minimum: 1, maximum: 100 },
+      active_offer_limit: { bsonType: "int", minimum: 1, maximum: maxActiveOfferLimit },
       redirect_hosts: { bsonType: "array", items: { bsonType: "string", pattern: "^[a-z0-9.-]+$" } },
       adapter_version: { bsonType: "string", pattern: "\\S" },
       approval_id: { bsonType: "string", pattern: "\\S" },
