@@ -14,13 +14,15 @@ This file records the Sprint 6 results for monitorings and notifications. The te
 
 The Phase 10 and Phase 11 convergence runs started from coordination revision `4df7001` and backend revision `95fbaba`. The working tree held the uncommitted convergence edits. The frontend stayed clean.
 
+The Phase 12 convergence run started from coordination revision `5bf807b` and backend revision `592e516`. Both working trees were clean at the start. The frontend stayed clean at revision `0e1c87a6`.
+
 The Sprint 5 baseline is backend revision `ae4a9c3`. [Sprint 5 evidence](../004-collection-operational-review/delivery-evidence.md).
 
 ## Success Criteria
 
 | Criterion | Evidence | Result |
 | --- | --- | --- |
-| SC-001 | Rule setup, notification list, read state, and groups through the API. Unit and contract tests pass. The e2e test drives rules and notifications through the live API. | Passed for the backend and API. The frontend UI stays deferred. |
+| SC-001 | Rule setup, notification list, read state, and groups through the API. Unit and contract tests pass. The e2e test drives rules and notifications through the live API. | Passed for the backend and API. `TestLiveInterestGroups` drives both owner journeys through the live API. The frontend UI stays deferred. |
 | SC-002 | One valid publication and one anomaly approval create notifications through the Sprint 5 flow. | Passed. `TestMonitoringPublicationPipeline` and `TestControlledStackEndToEndCollection` pass. |
 | SC-003 | No duplicate or lost alert. Reprocessing, cooldown, restart, extended downtime, price gap, and late event all pass. | Passed. `TestPublicationEventClaimFencesOneProcessingPerProduct`, `TestPublicationEventConcurrentClaims`, `TestWorkerSkipsObservationExpiredAtEffectiveTime`, and `TestMonitoringRetainedSprint5Recovery` prove exclusive claims and no late alerts. |
 | SC-004 | Read state persists. Two owners cannot read each other's rules, notifications, or groups. | Passed. `TestControlledStackEndToEndCollection` restarts the API and reads the saved `readAt`. `TestMarkReadPersistsAndIsIdempotent` and the ownership handler tests cover isolation. |
@@ -47,6 +49,11 @@ The Sprint 5 baseline is backend revision `ae4a9c3`. [Sprint 5 evidence](../004-
 | Phase 10 database lifecycle | `bash tests/integration/db-lifecycle.sh` | Passed. Reported `monitoring schema passed`. |
 | Phase 10 lint and contract | `golangci-lint run ./...`, `bash scripts/check-contract.sh` (backend) | Passed. 0 lint issues. The swagger spec is valid and matches the committed file. |
 | ShellCheck | `shellcheck tests/integration/*.sh` | Not run. ShellCheck is absent in this environment. CI runs pinned ShellCheck v0.9.0. The edit uses the same herestring and loop style as the existing functions. |
+| Phase 12 build, vet, unit | `go build ./...`, `go vet -tags=integration ./...`, `go test -count=1 ./...` (backend) | Passed. Exit 0. The changed files are `gofmt` clean. |
+| Phase 12 lint | `golangci-lint run ./...` (backend) | Passed. 0 issues. |
+| Phase 12 eligibility integration | `go test -count=1 -tags=integration ./internal/monitoring/repositories -run 'TestEligiblePrices'` | Passed. All ten eligibility tests, including the T072 approval-without-publication tests. |
+| Phase 12 recovery integration | `go test -count=1 -tags=integration ./internal/monitoring/services -run 'TestMonitoringRecovery\|TestWorker\|TestRecoverVisibleCommitID\|TestPublicationRecoveryUsesLater\|TestRecoverIdentityApprovalLink\|TestOrphanedGroupItemRecovery\|TestStagingNotificationWithoutPendingRule\|TestGroupAuditRecovery'` | Passed. Includes T065, T088, T089, T090, and T091. |
+| Phase 12 stack suite | `bash tests/integration/stack-lifecycle.sh` (isolated stack) | Passed. Exit 0. 91 tests passed and none failed. `tests/integration` 140.0s includes `TestLiveInterestGroups`. `internal/catalog/services` 1.1s. `internal/monitoring/repositories` 1.0s. `internal/monitoring/services` 2.7s includes T088 through T091. |
 
 ## Publication and Recovery Results
 
@@ -61,8 +68,15 @@ The integration run reported these results.
 | `TestWorkerSynchronizesReactivationBeforeEvaluation` | Passed. A publication during reactivation evaluates the synchronized rule. | n/a |
 | `TestWorkerSkipsObservationExpiredAtEffectiveTime` | Passed. Direct publication and current approval paths both create zero notifications. The event completes. | n/a |
 | `TestGroupAuditRecovery` | Passed. Group and item audits flush before tombstones are removed. A retry adds no duplicate. | n/a |
+| `TestWorkerAppliesPublicationAfterReactivation` | Passed. A reactivation after the worker read the old rule applies the publication to the reactivated rule (T088). | 0.11s |
+| `TestRecoverVisibleCommitIDWithoutPendingRule` | Passed. A visible notification leaves no saved commit ID, and the record stays visible (T089). | 0.10s |
+| `TestPublicationRecoveryUsesLaterOfCollectionAndDecision` | Passed. Direct publication and current approval both recover with a decision before the period and a collection inside it (T090). | 0.25s |
+| `TestRecoverIdentityApprovalLink` | Passed. Recovery saves the offer link and delivers one notification (T091). | 0.14s |
+| `TestLiveInterestGroups` | Passed. Two owners see only their own group. A group deletion keeps the catalog product (T093). | n/a |
 
 The full host suite passed. `tests/integration` reported 146.074s. `internal/catalog/services` reported 1.091s. `internal/monitoring/repositories` reported 0.716s. `internal/monitoring/services` reported 1.099s.
+
+The Phase 12 host suite passed. `tests/integration` reported 140.007s. `internal/catalog/services` reported 1.120s. `internal/monitoring/repositories` reported 0.990s. `internal/monitoring/services` reported 2.719s. The log held 91 passes and no failures.
 
 The end-to-end stack passed in `e2e` mode. Two worker replicas ran. The direct publication and the anomaly approval each created one notification. The stack test used one domain request for the collection and completed in 12ms.
 
@@ -132,6 +146,8 @@ The retained Sprint 5 database path ran inside `make test-db`. The `catalog-upgr
 
 Phase 8 and 9 changed the monitoring delivery, reconciler, eligibility, publication event claim, evaluator, rule reset, group validation, index, and integration tests. Names state intent. Control flow is direct. Errors name the failed operation. Delivery and recovery share one path. No new suppression is present. No cyclomatic or cognitive finding applies.
 
+Phase 12 changed the reconciler and the live test suite. `reconcileOffer` reads the effective-time limit. `recoverVisibleCommitIDs` removes a stale commit ID. `recoverIdentityApprovalLinks` repairs a missing link. `syncRuleLifecycle` applies a publication after a reactivation. Names and control flow stay direct.
+
 ### Reading order
 
 Read the changed entry point and its module paths in this order.
@@ -140,23 +156,30 @@ Read the changed entry point and its module paths in this order.
 2. `services/backend/cmd/worker/main.go` (line 102) builds the recorder and the reconciler, then runs the recovery loop.
 3. `services/backend/internal/catalog/services/collection.go` and `reviews.go` call the `PublicationEventRecorder`.
 4. `services/backend/internal/monitoring/services/publication_recorder.go` saves and dispatches the event.
-5. `services/backend/internal/monitoring/services/reconciler.go` reconciles the product and orders the events.
+5. `services/backend/internal/monitoring/services/reconciler.go` reconciles the product, repairs a missing identity link, and orders the events.
 6. `services/backend/internal/monitoring/services/delivery.go` finishes staged, committed, and visible records through `finishStaged`.
-7. `services/backend/internal/monitoring/services/reconciler.go` recovers rules and group audits, then guards expired events before evaluation.
+7. `services/backend/internal/monitoring/services/reconciler.go` recovers rules, visible commit IDs, and group audits. It guards expired events before evaluation.
 8. `services/backend/internal/monitoring/repositories/publication_events.go` claims one processing event per product.
 9. `services/backend/internal/monitoring/repositories/eligibility.go` prefers a current approval over a history-only review.
 10. `services/backend/internal/monitoring/repositories/rules.go` holds the shared lifecycle reset helper.
 11. `services/backend/internal/monitoring/services/rules.go` and `evaluator.go` hold the rule lifecycle and the price rules.
 12. `services/backend/internal/httpapi/monitoring.go` registers the owner routes.
 13. `services/backend/docs/swagger.json` holds the generated contract.
+14. `services/backend/internal/monitoring/services/reconciler.go` `syncRuleLifecycle` applies a publication after a reactivation.
+15. `services/backend/internal/monitoring/services/reconciler.go` `recoverVisibleCommitIDs` drops a stale commit ID after visibility.
+16. `services/backend/internal/monitoring/services/reconciler.go` `reconcileOffer` uses the later of collection and decision time.
+17. `services/backend/internal/monitoring/services/reconciler.go` `recoverIdentityApprovalLinks` repairs the offer link.
+18. `services/backend/tests/integration/groups_test.go` and `internal/monitoring/services/recovery_integration_test.go` hold the Phase 12 tests.
 
 ### Trace from the entry point
 
 A valid publication starts in `internal/catalog/services/collection.go`. The collector calls `PublicationEventRecorder.RecordPublication`. `publication_recorder.go` resolves the product, upserts `alert_publication_events`, and dispatches `publication.alert`. The worker consumes the message in `cmd/worker/main.go` and calls `AlertWorker.HandlePublication`. `reconciler.go` reconciles the product, claims the event in `(effective_at, collected_at, _id)` order, and calls `evaluateEvent`. Each live rule computes `EligiblePrices`, evaluates, and calls `DeliveryChannel.Deliver`. `delivery.go` stages `pending_notification`, upserts the notification, commits on `alert_rules`, adds the commit ID to `monitorings`, then makes the notification visible. The owner reads it through `GET /api/v1/notifications`, which requires the `entrepreneur` role.
 
+Phase 12 adds two recovery steps to the worker. A reactivation after the rule read syncs the rule through `syncRuleLifecycle`. The publication then applies to the reactivated rule. The recovery scan also repairs a missing identity link and drops a stale commit ID.
+
 ### Error handling
 
-`reconciler.go` maps a storage failure to `monitoring.ErrUnavailable`. `delivery.go` keeps a staged record after a failed commit write and returns every cleanup error. Recovery finishes it through `finishStaged`. `evaluateEvent` rejects an observation that expired at its effective time. `publication_events.go` treats a duplicate processing key as an event already in flight. `groups.go` rejects invalid names before any write. `rules.go` guards the rule input before any write.
+`reconciler.go` maps a storage failure to `monitoring.ErrUnavailable`. `delivery.go` keeps a staged record after a failed commit write and returns every cleanup error. Recovery finishes it through `finishStaged`. `evaluateEvent` rejects an observation that expired at its effective time. `publication_events.go` treats a duplicate processing key as an event already in flight. `groups.go` rejects invalid names before any write. `rules.go` guards the rule input before any write. `recoverIdentityApprovalLinks` writes only an absent link. `recoverVisibleCommitIDs` removes an ID only after the notification is visible.
 
 ## Defects and Retests
 
@@ -204,6 +227,45 @@ The Phase 11 pass closed the next set of gaps. The table maps each task to its f
 | T085 | `RecoverableDispatches` re-dispatches an unfinished sent event after the retry window. The event ID stays the routing key. | `TestPublicationEventRetriesUnfinishedSent`, `TestPublicationEventDispatchLeaseBlocksActiveClaim`. |
 | T086 | The group name schema pattern matches `strings.TrimSpace` at the boundaries. It rejects a final line feed with `\z`. | `monitoring-schema.js` in `db-lifecycle.sh`. |
 
+## Phase 12 Convergence
+
+The Phase 12 pass closed the remaining gaps. The table maps each task to its fix and its retest.
+
+| Task | Fix | Retest |
+| --- | --- | --- |
+| T072 | The eligibility pipeline already merges a current approval that has no publication row by observation ID and uses the review decision time. | `TestEligiblePricesCreationSeesApprovalWithoutPublication`, `TestEligiblePricesExcludesHistoryOnlyWithoutPublication`. |
+| T075 | `catalog-upgrade.js` prepares an approved review before the role upgrade. `db-lifecycle.sh` runs both application-role scan orders on that retained database. | `monitoring-approval.js` in both orders inside `db-lifecycle.sh`. |
+| T076, T083, T087 | The feature prose now passes the mechanical sentence check and the word-choice check against the official ASD-STE100 Issue 9 lists. See the language check below. | `ste_lint.py` and `ste_dict_lint.py` over the eight feature files. |
+| T077 | `RecoverableDispatches` re-dispatches an unfinished `sent` event after the retry window. The event ID stays the routing key. | `TestPublicationEventRetriesUnfinishedSent`, `TestPublicationEventDispatchLeaseBlocksActiveClaim`. |
+| T088 | `evaluateEvent` syncs one rule to the current monitoring lifecycle after a version change. The publication applies to the reactivated rule. | `TestWorkerAppliesPublicationAfterReactivation`. |
+| T089 | `recoverVisibleCommitIDs` removes a saved commit ID once its notification is visible and its rule has no pending entry. | `TestRecoverVisibleCommitIDWithoutPendingRule`. |
+| T090 | The recovery scan uses the later of collection time and decision time for the period floor. | `TestPublicationRecoveryUsesLaterOfCollectionAndDecision`. |
+| T091 | `recoverIdentityApprovalLinks` saves the offer link for a current identity approval before the offer enters the scan. | `TestRecoverIdentityApprovalLink`. |
+| T093 | A live API test creates a group for each of two owners, adds the shared catalog product, and checks isolation and group deletion. | `TestLiveInterestGroups`. |
+
+T092 stays open. `db-lifecycle.sh` proves the database schema and role lifecycle without an application checkout. It cannot run the Go recovery code on the retained data, because it copies no backend module. The host suite covers the production recovery path in `TestMonitoringRetainedSprint5Recovery` (T067), and the retained-data scan runs in both orders in `monitoring-approval.js` (T082).
+
+## Specification Language Check
+
+The team requested the official ASD-STE100 Issue 9 PDF at <https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf>. The team built the word lists with the shipped `parse_dict.py` and `emit.py`. The output matched the documented reference counts: 841 approved rows and 1297 not-approved rows.
+
+The mechanical check uses `evals/ste_lint.py`. Each feature file reports zero violations.
+
+| File | Words | Sentence violations | Longest sentence |
+| --- | --- | --- | --- |
+| `spec.md` | 2735 | 0 | 25 |
+| `plan.md` | 740 | 0 | 20 |
+| `tasks.md` | 2894 | 0 | 20 |
+| `data-model.md` | 1121 | 0 | 24 |
+| `quickstart.md` | 1290 | 0 | 20 |
+| `contracts/api.md` | 491 | 0 | 19 |
+| `checklists/requirements.md` | 132 | 0 | 10 |
+| `delivery-evidence.md` | 2189 | 0 | 23 |
+
+The word-choice check uses `tools/ste-dictionary/ste_dict_lint.py`. The eight files hold 399 distinct not-approved words, 1948 hits, and zero slop words. Common terms include `event`, `service`, `product`, `valid`, `state`, `evaluation`, `Passed`, and `CRITICAL`.
+
+The residual hits are project technical names and verbs, or task and evidence format tokens. The team defines these terms in [GLOSSARY.md](../../GLOSSARY.md) and [price-crawler.md](../../price-crawler.md). ASD-STE100 permits project technical names and technical verbs. The linter also records known limits. It matches base forms and simple inflections without part-of-speech disambiguation. It is not a compliance verdict. The team corrected prose that was safe to correct without changing a requirement. The sentence checks pass for every file.
+
 ## Pre-Banca and Frontend Scope
 
 The team received no pre-banca feedback. This file records that fact. The team invents no observation and no correction. This meets FR-016 and SC-005.
@@ -221,13 +283,9 @@ The frontend team owns these screens. They are a separate delivery scope at fron
 
 ## Open Work
 
-- T035, T040, and T056 through T069 are complete in `tasks.md`.
-- Phase 10 tasks T070, T071, T073, T074, T078, and T079 are complete.
-- Phase 11 tasks T080, T081, T082, T085, and T086 are complete.
-- T072 is complete through T081. The eligibility pipeline reads a current approval without a publication row.
-- T075 is complete through T082. The retained database holds an approved review. Both app-role scan orders run in `db-lifecycle.sh`.
-- T077 is complete through T085. The retry uses the stored time and the dispatch lease. The event model still has no queue-reference field.
-- T076 and T083 stay open. The official ASD-STE100 Issue 9 dictionary is absent. Only `ste_lint.py` is present. The linter reports zero violations for `spec.md`, `plan.md`, `tasks.md`, and this file.
+- Phases 3 through 11 are complete in `tasks.md`.
+- Phase 12 tasks T072, T075, T076, T077, T083, T087, T088, T089, T090, T091, and T093 are complete. See the Phase 12 table and the language check.
+- T092 stays open. `db-lifecycle.sh` has no application checkout, so it cannot run the Go recovery code on the retained data. The production recovery path is covered by `TestMonitoringRetainedSprint5Recovery` (T067). The retained-data scan runs in both orders in `monitoring-approval.js` (T082).
 - T067 uses Sprint 5-shaped documents through the upgraded application role. It does not replay a separate retained Sprint 5 volume. The volume migration itself stays covered by `make test-db`.
 - The frontend UI and navigation work stays deferred to the frontend phase. The backend, database upgrade, and API contract are complete.
 
