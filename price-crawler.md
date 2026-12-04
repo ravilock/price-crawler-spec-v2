@@ -38,8 +38,8 @@ Os três módulos funcionais usados nas entregas acadêmicas são: **catálogo e
 ### 2.1. Pesquisa, filtros, dashboard e relatórios
 
 - Catálogo: pesquisa por título, marca, modelo e GTIN; filtros por loja e disponibilidade. Os resultados respeitam a publicação e a validade de preços definidas na seção 5.
-- Dashboard do empresário: quantidade de monitoramentos ativos, produtos monitorados com preço atual disponível e notificações recentes, com acesso aos respectivos detalhes.
-- Dashboard operacional: ofertas atualizadas ou vencidas, coletas com falha e revisões pendentes, com filtros por domínio e situação.
+- The operations dashboard shows counts of fresh offers, expired offers, failed collections, and pending reviews. Managers and admins can filter by domain and status. Each count opens its filtered list.
+- Entrepreneurs use the existing monitoring and notification screens. Sprint 7 delivers the operations dashboard only.
 - Relatório de histórico por produto/oferta: consulta em tela com período e filtros por loja e disponibilidade, apresentando data da coleta, preço, condição de pagamento e disponibilidade. Usar somente observações publicadas nas consultas públicas; não tratar preço histórico como preço atual.
 - Pesquisas, filtros, indicadores e relatórios consultam dados persistidos e respeitam permissões. Prever estados de carregamento, ausência de resultados, erro e navegação entre resumo e detalhe.
 
@@ -121,7 +121,7 @@ A justificativa dessa separação está no [ADR 0001](docs/adr/0001-separar-obse
 
 ## 6. Monitoramentos e notificações
 
-O empresário monitora um produto canônico e configura regras sobre seu **menor preço válido**, não sobre uma loja específica nem sobre a soma de um grupo. Notificações são persistidas no dashboard e têm estado de leitura. Dados pessoais de um empresário não são acessíveis a outro.
+The entrepreneur monitors a canonical product. Alert rules use the lowest valid price for that product across eligible offers. The system saves notifications and their read state. Entrepreneurs use the notification screen to see their own notifications. The system protects each entrepreneur's personal data.
 
 Monitoramentos constituem o **CRUD principal** demonstrado na Sprint 3: criar para um produto existente, listar/consultar, atualizar a ativação e excluir. Todas as operações funcionam pela interface e API, com persistência e controle de propriedade. A exclusão encerra as regras associadas e impede novos disparos, preservando notificações já emitidas, sua identificação histórica e a auditoria; não remove produtos, ofertas nem histórico de preços. Uma recriação começa com novas regras e estado de avaliação. O catálogo mínimo necessário ao CRUD pode ser cadastrado pela operação antes da conclusão do crawler.
 
@@ -271,7 +271,7 @@ A pesquisa e validação de fonte da seção 3.1 começa no início do projeto e
 | 4 | Módulo de catálogo e comparação completo, com coleta mínima real, histórico e consultas integradas. Comprovar persistência após reinício, validações, mensagens de erro, navegação e commits organizados. |
 | 5 | Deliver collection and operational review. Support discovery within an approved category and across an approved store. Include store operation logs, a queue, scheduler, matching, and anomaly review. Record rules, tests, bugs, and corrections. |
 | 6 | Módulo de monitoramentos e notificações completo, com grupos e integração de ponta a ponta. Revisar interface/navegação e registrar tratamento das observações efetivamente recebidas na pré-banca. |
-| 7 | Dashboards, relatório em tela, pesquisa, filtros e auditoria funcionais, conforme seções 2.1 e 10. Documentar a justificativa de não incluir exportação no MVP. |
+| 7 | Deliver the operations dashboard, in-app report, search, filters, and audit records. Record the export decision. Use the [Sprint 7 and Sprint 8 specification](specs/006-operations-and-acceptance/spec.md) for acceptance. |
 | 8 | Todas as funcionalidades integradas; permissões demonstradas, usabilidade e regras de negócio revisadas. Registrar e justificar qualquer alteração ou retirada de escopo. |
 | 9 | Executar e registrar testes funcionais, validações e navegação, corrigir bugs e atualizar documentação. Consolidar também o experimento de paralelismo e seus resultados. |
 | 10 | Sistema estável, interface final, modelo e banco documental consistentes com a implementação, OpenAPI completa e README atualizado. |
