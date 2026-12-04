@@ -134,7 +134,7 @@ run_monitoring_services_suite() {
     exit 1
   fi
   printf '%s\n' "$output"
-  for test_name in TestMonitoringPublicationPipeline TestMonitoringRecovery; do
+  for test_name in TestMonitoringPublicationPipeline TestMonitoringRecovery TestMonitoringRetainedSprint5Recovery; do
     if ! grep -q -- "--- PASS: ${test_name}" <<<"$output"; then
       printf 'The monitoring services test %s did not run; failing the job.\n' "$test_name" >&2
       exit 1

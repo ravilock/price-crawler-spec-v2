@@ -26,6 +26,7 @@ const indexSpecifications = {
     { key: { status: 1, created_at: 1, _id: 1 }, options: { name: "ix_alert_notifications_staging" } },
   ],
   alert_publication_events: [
+    { key: { product_id: 1 }, options: { name: "uq_alert_pub_events_processing_product", unique: true, partialFilterExpression: { status: "processing" } } },
     { key: { product_id: 1, status: 1, effective_at: 1, collected_at: 1, _id: 1 }, options: { name: "ix_alert_pub_events_product_order" } },
     { key: { status: 1, dispatch_state: 1, created_at: 1, _id: 1 }, options: { name: "ix_alert_pub_events_dispatch" } },
     { key: { status: 1, lease_expires_at: 1, _id: 1 }, options: { name: "ix_alert_pub_events_lease" } },

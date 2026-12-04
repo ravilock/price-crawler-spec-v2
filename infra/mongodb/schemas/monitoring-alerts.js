@@ -7,6 +7,15 @@ const nullableDateSchema = { bsonType: ["date", "null"] };
 const auditActionEnum = ["rule_create", "rule_delete", "group_create", "group_rename", "group_delete", "group_item_add", "group_item_remove"];
 const auditEntityTypeEnum = ["alert_rule", "interest_group", "interest_group_item"];
 
+// groupNamePattern matches one trimmed group name. The boundary class lists the
+// code points Go's strings.TrimSpace removes: ASCII space, \t, \n, \v, \f, \r,
+// U+0085, U+00A0, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F,
+// and U+3000. The inner class rejects CR, LF, U+2028, and U+2029 anywhere.
+const groupNameBoundary = "[^\\s\\x{0085}\\x{00A0}\\x{1680}\\x{2000}-\\x{200A}\\x{2028}\\x{2029}\\x{202F}\\x{205F}\\x{3000}]";
+const groupNameInner = "[^\\r\\n\\x{2028}\\x{2029}]";
+// \z is the absolute end. A plain $ would accept a name with a final line feed.
+const groupNamePattern = "^" + groupNameBoundary + "(" + groupNameInner + "*" + groupNameBoundary + ")?\\z";
+
 const pendingAuditSchema = {
   bsonType: "object",
   required: ["event_key", "action", "actor_id", "entity_id", "entity_type", "time"],
@@ -160,7 +169,11 @@ const interestGroupValidation = {
     properties: {
       _id: { bsonType: "objectId" },
       owner_id: { bsonType: "objectId" },
-      name: { bsonType: "string", minLength: 1, maxLength: 100, pattern: "^\\S(.*\\S)?$" },
+      // The API trims the name with strings.TrimSpace before it writes. The
+      // schema rejects the same boundary characters, so a name without a
+      // service trim cannot store leading or trailing whitespace. The inner
+      // class rejects CR, LF, U+2028, and U+2029 anywhere in the name.
+      name: { bsonType: "string", minLength: 1, maxLength: 100, pattern: groupNamePattern },
       deleted_at: nullableDateSchema,
       pending_audits: { bsonType: "array", items: pendingAuditSchema },
       created_at: { bsonType: "date" },

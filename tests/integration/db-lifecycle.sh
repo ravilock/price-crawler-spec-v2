@@ -52,6 +52,9 @@ role_after=$(upgrade_check role-snapshot)
 upgrade_check drop-privilege >/dev/null
 db init
 "${compose[@]}" exec -T mongodb mongosh --nodb --quiet --file /dev/stdin < "$tmp/tests/integration/catalog-schema.js"
+"${compose[@]}" exec -T mongodb mongosh --nodb --quiet --file /dev/stdin < "$tmp/tests/integration/monitoring-schema.js"
+"${compose[@]}" exec -T -e CATALOG_APPROVAL_ORDER=approval mongodb mongosh --nodb --quiet --file /dev/stdin < "$tmp/tests/integration/monitoring-approval.js"
+"${compose[@]}" exec -T -e CATALOG_APPROVAL_ORDER=publication mongodb mongosh --nodb --quiet --file /dev/stdin < "$tmp/tests/integration/monitoring-approval.js"
 "${compose[@]}" exec -T mongodb mongosh --nodb --quiet --file /dev/stdin < "$tmp/tests/integration/catalog-role-check.js"
 db seed
 db verify

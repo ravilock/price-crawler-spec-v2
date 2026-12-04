@@ -114,7 +114,7 @@
 ### Tests for User Story 4
 
 - [X] T034 [P] [US4] Add `TestMonitoringPublicationPipeline` with the `integration` tag in `services/backend/internal/monitoring/services/pipeline_integration_test.go`. Cover direct publication, current approval, reprocessing, ties, visibility, and `100 -> 80 -> 120`. Make sure that one publication can create one notification for each of two satisfied rules. Publish a valid price after a `history_only` approval. Make sure that the historical price cannot satisfy a rule. Cover identity approval with effect `none` before the anomaly approval that publishes the same observation. Extend `services/backend/tests/integration/collection_stack_e2e_test.go` to show both publication paths create notifications through the live API.
-- [ ] T035 [P] [US4] Add `TestMonitoringRecovery` with the `integration` tag in `services/backend/internal/monitoring/services/recovery_integration_test.go`. Cover restart after deactivation and the single-rule deletion race. Cover both scan orders on retained Sprint 5 data. Stop after commit ID removal with a visible notification and a matching pending record. Stop monitoring deletion after committed notifications become visible and before rule deletion. Repeat with one of two rules stopped. Make sure that recovery preserves alerts and saves one deletion audit entry per rule. Cover extended downtime and consecutive pending audit entries.
+- [x] T035 [P] [US4] Add `TestMonitoringRecovery` with the `integration` tag in `services/backend/internal/monitoring/services/recovery_integration_test.go`. Cover restart after deactivation and the single-rule deletion race. Cover both scan orders on retained Sprint 5 data. Stop after commit ID removal with a visible notification and a matching pending record. Stop monitoring deletion after committed notifications become visible and before rule deletion. Repeat with one of two rules stopped. Make sure that recovery preserves alerts and saves one deletion audit entry per rule. Cover extended downtime and consecutive pending audit entries.
 
 ### Implementation for User Story 4
 
@@ -122,7 +122,7 @@
 - [X] T037 [P] [US4] Bind routing key `publication.alert` on `crawler.jobs` and `crawler.work` in `services/backend/internal/catalog/services/job_transport.go`
 - [X] T038 [US4] Add publishing approval repair in `services/backend/internal/catalog/services/reviews.go`. Pass `review.DecidedAt` from the publishing approval on insert. Keep `offer_publications` insert-only.
 - [X] T039 [US4] Call `PublicationEventRecorder` in `services/backend/internal/catalog/services/collection.go`, `services/backend/internal/catalog/services/collection_service.go`, and `services/backend/internal/catalog/services/reviews.go`. Exclude `history_only` approvals. Use the decision that published the observation for `visible_at`.
-- [ ] T040 [US4] Implement `AlertReconciler` and `AlertWorker` in `services/backend/internal/monitoring/services/reconciler.go`. Scan periodically from the earliest live rule period. Reconcile the product before each claim. Repair the publishing approval and use its time for `visible_at`. Resume monitoring deletion and stop orphaned rules with pending deletion audits. Recover staged and visible notifications with pending records. Recover pending audit entries.
+- [x] T040 [US4] Implement `AlertReconciler` and `AlertWorker` in `services/backend/internal/monitoring/services/reconciler.go`. Scan periodically from the earliest live rule period. Reconcile the product before each claim. Repair the publishing approval and use its time for `visible_at`. Resume monitoring deletion and stop orphaned rules with pending deletion audits. Recover staged and visible notifications with pending records. Recover pending audit entries.
 - [X] T041 [US4] Wire `PublicationEventRecorder` and `JobTransport` dispatch in `services/backend/cmd/api/main.go`
 - [X] T042 [US4] Wire `PublicationEventRecorder` into worker `collectionService`, plus `publication.alert` consumer and ten-second `AlertReconciler` loop, in `services/backend/cmd/worker/main.go`
 
@@ -210,8 +210,45 @@ Complete the shared API edits in order: T026, T033, T041, then T050. Complete T0
 
 ## Phase 8: Convergence
 
-- [ ] T056 CRITICAL: Return cleanup errors in `services/backend/internal/monitoring/services/delivery.go`. Add failure and recovery tests. Trace to Constitution VI and FR-015 (partial).
-- [ ] T057 CRITICAL: Exclude repaired `history_only` approvals from `services/backend/internal/monitoring/repositories/eligibility.go`. Use the publishing review time. Add MongoDB regression tests. Trace to FR-004 and FR-008 (contradicts).
-- [ ] T058 Add pending notification recovery to `services/backend/internal/monitoring/services/delivery.go`. Test each commit and cleanup boundary. Trace to FR-008 and T021 (partial).
-- [ ] T059 Set the publication trigger as the cause offer in `services/backend/internal/monitoring/services/evaluator.go`. Test tied and non-tied triggers. Trace to FR-006 and SC-007 (partial).
-- [ ] T060 Review the repeated lifecycle reset fields in `services/backend/internal/monitoring/repositories/rules.go`. Keep all reset paths consistent. Trace to Constitution VI (partial).
+- [x] T056 CRITICAL: Return cleanup errors in `services/backend/internal/monitoring/services/delivery.go`. Add failure and recovery tests. Trace to Constitution VI and FR-015 (partial).
+- [x] T057 CRITICAL: Exclude repaired `history_only` approvals from `services/backend/internal/monitoring/repositories/eligibility.go`. Use the publishing review time. Add MongoDB regression tests. Trace to FR-004 and FR-008 (contradicts).
+- [x] T058 Add pending notification recovery to `services/backend/internal/monitoring/services/delivery.go`. Test each commit and cleanup boundary. Trace to FR-008 and T021 (partial).
+- [x] T059 Set the publication trigger as the cause offer in `services/backend/internal/monitoring/services/evaluator.go`. Test tied and non-tied triggers. Trace to FR-006 and SC-007 (partial).
+- [x] T060 Review the repeated lifecycle reset fields in `services/backend/internal/monitoring/repositories/rules.go`. Keep all reset paths consistent. Trace to Constitution VI (partial).
+
+## Phase 9: Convergence
+
+- [x] T061 CRITICAL. Recover pending group and item audits in `services/backend/internal/monitoring/services/reconciler.go`. Remove deleted records after audit recovery. Add interruption tests per Constitution I, FR-013, and T040 (missing).
+- [x] T062 CRITICAL. Use one recovery path in `services/backend/internal/monitoring/services/delivery.go` for pending notifications, staging records, and commit IDs. Add tests for interruptions and concurrent retries per Constitution I and VI, FR-008, and T058 (partial).
+- [x] T063 CRITICAL. Record the defects, fixes, retest results, and open actions in `specs/005-monitorings-notifications/delivery-evidence.md`. Cite the tests for each acceptance result per Constitution V, FR-017, and T055 (partial).
+- [x] T064 CRITICAL. Make event claims exclusive for each product in `services/backend/internal/monitoring/repositories/publication_events.go`. Add tests for concurrent claims and late events per FR-008, SC-003, and T036 (contradicts).
+- [x] T065 CRITICAL. Synchronize live rules with the active monitoring before the worker completes a publication in `services/backend/internal/monitoring/services/reconciler.go`. Add a test for a publication during reactivation per FR-020, FR-021, and T012 (contradicts).
+- [x] T066 CRITICAL. Prevent an observation that expired at its effective time from starting an evaluation in `services/backend/internal/monitoring/services`. Add direct publication and approval tests per FR-004, FR-005, and T039 (contradicts).
+- [x] T067 Add a retained Sprint 5 database to the approval recovery tests in `tests/integration/stack-lifecycle.sh`. Use the upgraded application role. Do both scan orders per T004, T035, and T054 (partial).
+- [x] T068 Add an API restart to `services/backend/tests/integration/collection_stack_e2e_test.go` after the owner marks a notification as read. Make sure that the API returns the saved read state per US2/AC1 and SC-004 (partial).
+- [x] T069 Use the same group name rules in `infra/mongodb/schemas/monitoring-alerts.js` and `services/backend/internal/monitoring/services/groups.go`. Add a test with an embedded line break per FR-015, T002, and T045 (partial).
+
+
+## Phase 10: Convergence
+
+- [x] T070 CRITICAL. Preserve item audits during concurrent product addition and group deletion. Recover items without a live group in `services/backend/internal/monitoring/services/reconciler.go`. Add interruption tests per Constitution I, FR-011, FR-013, and T061 (contradicts).
+- [x] T071 CRITICAL. Claim the earliest pending event in one operation in `services/backend/internal/monitoring/repositories/publication_events.go`. Add a test with an earlier event during a claim per Constitution I, FR-008, and T036 (contradicts).
+- [ ] T072 CRITICAL. Include current approvals without a publication row in `services/backend/internal/monitoring/repositories/eligibility.go`. Add a test for rule creation before publication recovery per Constitution I, FR-004, FR-020, and T019 (partial).
+- [x] T073 CRITICAL. Recover staging records without a pending rule entry in `services/backend/internal/monitoring/services/reconciler.go`. Preserve committed notifications during concurrent cleanup. Add an interruption test per Constitution I, FR-008, T058, and T062 (partial).
+- [x] T074 CRITICAL. Use `notificationIds` for the batch request in `services/backend/docs/swagger.json`. Make sure that the generated request matches the API per Constitution IV, FR-007, and T051 (contradicts).
+- [ ] T075 CRITICAL. Add approved reviews to the retained Sprint 5 database before the role upgrade in `tests/integration/db-lifecycle.sh`. Use the upgraded application role to do both publication scan orders on that database. Record both results per Constitution II, T035, T054, and T067 (partial).
+- [ ] T076 CRITICAL. Use the official ASD-STE100 dictionary for the prose in `specs/005-monitorings-notifications/`. Preserve the requirements and task IDs. Do the vocabulary and sentence checks per Constitution VII (contradicts).
+- [ ] T077 Resume unfinished publication events with `dispatch_state: sent` and missing queue references. Add a test for pending events and expired processing claims per SC-003, T036, and T040 (partial).
+- [x] T078 Match the group name rule in `infra/mongodb/schemas/monitoring-alerts.js` to the API. Add database tests for embedded carriage returns and Unicode line separators per FR-015 and T069 (partial).
+- [x] T079 Review the rule, notification, and interest group screens in `services/frontend/src/`. Record their separate delivery scope or remove them from this feature per FR-018 and the plan scope (unrequested).
+
+
+## Phase 11: Convergence
+
+- [x] T080 CRITICAL. Keep items with pending audits during deletion in `services/backend/internal/monitoring/repositories/groups.go`. Add a test for item removal during orphan cleanup per Constitution I, FR-013, and T070 (contradicts).
+- [x] T081 CRITICAL. Merge current approvals from `catalog_reviews` with publication rows by observation ID in `services/backend/internal/monitoring/repositories/eligibility.go`. Use the review decision time for eligibility. Add a test for rule creation before publication repair per Constitution I, FR-004, FR-020, and T072 (partial).
+- [x] T082 CRITICAL. Add approved reviews to the retained database before `db init` in `tests/integration/db-lifecycle.sh`. Do each scan first in a separate test with the upgraded application role. Record both results per Constitution II, T035, and T075 (partial).
+- [ ] T083 CRITICAL. Use the ASD-STE100 Issue 9 dictionary to correct the feature prose. Preserve the requirements and task IDs. Record the vocabulary and sentence checks per Constitution VII and T076 (contradicts). [Official dictionary](https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf)
+- [x] T084 CRITICAL. Correct the completion status in `specs/005-monitorings-notifications/delivery-evidence.md`. Record the open backend tasks and the next actions per Constitution V, FR-017, and T063 (contradicts).
+- [x] T085 Use the stored time and lease to retry unfinished `sent` events in `services/backend/internal/monitoring/repositories/publication_events.go`. Keep the event order and the notification key. Add tests for pending events and expired or active claims per SC-003 and T077 (partial).
+- [x] T086 Match the database name rule to `strings.TrimSpace` in `infra/mongodb/schemas/monitoring-alerts.js`. Add tests for final line feeds and Unicode whitespace at name boundaries per FR-015 and T078 (partial).
