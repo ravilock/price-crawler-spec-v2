@@ -72,6 +72,15 @@ jobs:
           for name in TestNotificationServiceListResolvesLabels TestNotificationServiceListDeduplicatesLabelLookups TestNotificationServiceListOmitsMissingLabels TestNotificationServiceListReturnsUnavailableOnLabelError TestNotificationServiceGetResolvesLabels TestNotificationServiceMarkReadKeepsReadUpdatesUnchanged TestNotificationResponsesIncludeLabels TestNotificationResponsesOmitBlankLabels; do
             printf '%s' "$output" | grep -q -- "--- PASS: ${name}" || { printf 'notification unit test %s did not run\n' "$name" >&2; exit 1; }
           done
+      - name: Run and assert the review preview unit tests
+        working-directory: services/backend
+        run: |
+          set -o pipefail
+          output=$(go test -count=1 -v ./internal/catalog/services ./internal/httpapi -run 'TestReviewPreview|TestReviewDetailObservationPreview|TestCatalogOperatorRoleAuthorization' 2>&1) || { printf '%s\n' "$output"; exit 1; }
+          printf '%s\n' "$output"
+          for name in TestReviewPreviewIncludesAvailableFields TestReviewPreviewMissingObservationStaysAccessible TestReviewPreviewOmitsRawEvidenceAndCredentials TestReviewPreviewOmitsEmptyIdentity TestReviewPreviewStorageErrorReturnsError TestReviewDetailObservationPreview TestCatalogOperatorRoleAuthorization; do
+            printf '%s' "$output" | grep -q -- "--- PASS: ${name}" || { printf 'review preview unit test %s did not run\n' "$name" >&2; exit 1; }
+          done
       - name: Compile integration and e2e tagged backend tests
         working-directory: services/backend
         run: |

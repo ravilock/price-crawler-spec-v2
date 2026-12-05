@@ -174,7 +174,7 @@ run_host_integration_suite() {
     exit 1
   fi
   printf '%s\n' "$output"
-  for test_name in TestPublicCatalogJourney TestPublicCatalogSearchAndFilters TestPublicCatalogBeyondTwoThousand TestCatalogDashboardAgreement TestCatalogChangeAuditRecovery TestJobListOrderAndFilters TestOfferSearchMatchesObservationTitleAndURL TestOfferCursorPagination TestLiveMonitorings TestLiveNotificationLabels; do
+  for test_name in TestPublicCatalogJourney TestPublicCatalogSearchAndFilters TestPublicCatalogBeyondTwoThousand TestCatalogDashboardAgreement TestCatalogChangeAuditRecovery TestJobListOrderAndFilters TestOfferSearchMatchesObservationTitleAndURL TestOfferCursorPagination TestLiveMonitorings TestLiveNotificationLabels TestReviewObservationPreview TestLiveOperationsReviewAuthorization; do
     if ! grep -q -- "--- PASS: ${test_name}" <<<"$output"; then
       printf 'The host integration test %s did not run; failing the job.\n' "$test_name" >&2
       exit 1
@@ -212,7 +212,7 @@ run_end_to_end_suite() {
     exit 1
   fi
   printf '%s\n' "$output"
-  for test_name in TestControlledStackEndToEndCollection TestOperationsDashboardEndToEnd; do
+  for test_name in TestControlledStackEndToEndCollection TestOperationsDashboardEndToEnd TestReviewObservationPreviewEndToEnd; do
     if ! grep -q -- "--- PASS: ${test_name}" <<<"$output"; then
       printf 'The end-to-end test %s did not run; failing the job.\n' "$test_name" >&2
       exit 1

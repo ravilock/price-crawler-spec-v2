@@ -153,15 +153,15 @@ description: "Task list for Operations and Acceptance (Sprint 7 and Sprint 8)"
 
 ### Tests for User Story 4
 
-- [ ] T055 [P] [US4] Add `observationPreview` unit tests in `services/backend/internal/catalog/services/reviews_repair_test.go`. Cover available fields, missing observation fallback, zero raw content or credentials, and `503` errors.
-- [ ] T056 [P] [US4] Add HTTP contract and role tests in `services/backend/internal/httpapi/catalog_operator_test.go` and `services/backend/internal/httpapi/authorization_test.go`. Cover `GET /operations/catalog/reviews/{reviewId}` and admin-only actions.
-- [ ] T057 [P] [US4] Add integration tests in `services/backend/tests/integration/catalog_review_test.go` and `services/backend/tests/integration/authorization_test.go`. Cover review previews, incomplete evidence, and role denials across all five roles.
+- [X] T055 [P] [US4] Add `observationPreview` unit tests in `services/backend/internal/catalog/services/reviews_repair_test.go`. Cover available fields, missing observation fallback, zero raw content or credentials, and `503` errors.
+- [X] T056 [P] [US4] Add HTTP contract and role tests in `services/backend/internal/httpapi/catalog_operator_test.go` and `services/backend/internal/httpapi/authorization_test.go`. Cover `GET /operations/catalog/reviews/{reviewId}` and admin-only actions.
+- [X] T057 [P] [US4] Add integration tests in `services/backend/tests/integration/catalog_review_test.go` and `services/backend/tests/integration/authorization_test.go`. Cover review previews, incomplete evidence, and role denials across all five roles.
 
 ### Implementation for User Story 4
 
-- [ ] T058 [US4] Add bounded observation lookup by `(observation_id, offer_id)` in `services/backend/internal/catalog/repositories/reviews.go` and `services/backend/internal/catalog/models/reviews.go`. Exclude raw evidence reads.
-- [ ] T059 [US4] Add optional `observationPreview` in `services/backend/internal/catalog/services/reviews.go`, `services/backend/internal/catalog/review_contract.go`, `services/backend/internal/catalog/assemblers/reviews.go`, and `services/backend/internal/catalog/handlers/reviews.go`. Include `identity`, `collectedAt`, `availability`, and `price`. Keep missing observations accessible and omit unavailable fields.
-- [ ] T060 [US4] Review identity, collection, publication, and review rules (FR-804) in `services/backend/internal/catalog/`. Fix any differences and record retests in `specs/006-operations-and-acceptance/delivery-evidence.md`.
+- [X] T058 [US4] Add bounded observation lookup by `(observation_id, offer_id)` in `services/backend/internal/catalog/repositories/reviews.go` and `services/backend/internal/catalog/models/reviews.go`. Exclude raw evidence reads.
+- [X] T059 [US4] Add optional `observationPreview` in `services/backend/internal/catalog/services/reviews.go`, `services/backend/internal/catalog/review_contract.go`, `services/backend/internal/catalog/assemblers/reviews.go`, and `services/backend/internal/catalog/handlers/reviews.go`. Include `identity`, `collectedAt`, `availability`, and `price`. Keep missing observations accessible and omit unavailable fields.
+- [X] T060 [US4] Review identity, collection, publication, and review rules (FR-804) in `services/backend/internal/catalog/`. Fix any differences and record retests in `specs/006-operations-and-acceptance/delivery-evidence.md`.
 - [ ] T061 [US4] Run manager and admin browser journeys and the approved live source walkthrough separately from controlled tests. Record results in `specs/006-operations-and-acceptance/delivery-evidence.md`.
 
 **Checkpoint**: All four Sprint 7 and Sprint 8 user stories pass independent and integrated acceptance.

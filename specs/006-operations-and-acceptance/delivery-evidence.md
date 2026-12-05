@@ -138,8 +138,79 @@ backend `cdaa02f`, frontend `7ad085f`.
 | Missing-label text: an alert with a missing store reference keeps the product title and shows the missing-store description | Pass |
 | Read persistence: a marked alert stays read after an API restart | Pass |
 
+## Phase 6 Evidence (T055-T060)
+
+Recorded on 2026-12-04. Phase 6 is User Story 4: the restricted review
+observation preview and the manager and admin role check.
+
+The restricted review detail adds an optional `observationPreview` object to
+`GET /api/v1/operations/catalog/reviews/{reviewId}`. The preview reads a
+bounded observation projection by `(observation_id, offer_id)` and never the
+raw evidence collection. It gives the saved identity, collection time,
+availability, and price with its payment condition. It omits actor
+identifiers, raw evidence, and credentials. A missing observation keeps the
+review accessible without a preview. A storage error returns the normal
+`503 temporarily_unavailable` response. The list, order, cursors, and
+decision behavior stay unchanged.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Unit tests | `go test ./...` | Pass |
+| Lint | `golangci-lint run ./...` | Pass, 0 issues |
+| OpenAPI contract | `bash scripts/check-contract.sh` | Pass after regenerating `docs/swagger.json` |
+| Integration and e2e compile | `go vet -tags=integration ./...` and `go vet -tags=integration,e2e ./...` | Pass |
+| Review preview unit tests | `go test ./internal/catalog/services ./internal/httpapi -run 'TestReviewPreview\|TestReviewDetailObservationPreview\|TestCatalogOperatorRoleAuthorization'` | Pass; asserts in CI through the `unit` job |
+| Review preview and role integration | `TestReviewObservationPreview`, `TestLiveOperationsReviewAuthorization` | Pass in a local `make test-integration` run; asserted in CI through `make test-integration` |
+| Review preview end-to-end | `TestReviewObservationPreviewEndToEnd` | Pass in a local `make test-e2e` run; asserted in CI through `make test-e2e` |
+
+### FR-804 Review
+
+The team reviewed identity, collection, publication, and review rules in
+`services/backend/internal/catalog/`. The preview change is read-only. It adds
+one bounded observation read to the review detail. It does not change identity
+matching, the publication window, the anomaly hold rule, the review decision
+gate, or the audit recovery. The identity rule still requires a valid GTIN or
+an exact normalized brand and model with exact variant and package agreement.
+The publication rule still uses the 24-hour window and the seven-price anomaly
+threshold. The review decision still records the final decision before its
+public side effects. No difference required a correction.
+
+### Sprint 8 Review Handoff
+
+The review contract adds the optional `observationPreview` to
+`GET /api/v1/operations/catalog/reviews/{reviewId}`. [The API contract](contracts/api.md)
+gives the example. The handoff is a backend contract change. The frontend
+integration is pending: the review screen must render the available identity,
+price, availability, and collection time, omit missing fields, and keep the
+review visible when the preview is absent. The frontend has no
+`observationPreview` reference yet. `services/frontend` was not changed in this
+phase.
+
+### T061 Manager and Admin Acceptance
+
+The controlled checks run in CI through `make test-integration` and
+`make test-e2e`. The manager and admin browser journeys and the approved live
+source walkthrough in `quickstart.md` are a manual acceptance step. Run them
+on the local Compose stack with an approved live source. Record the source,
+the result, and the frontend revision.
+
+| Check | Result |
+| --- | --- |
+| Manager registers an offer URL and reads the resulting job | Pending manual run |
+| Manager reads an identity review and an anomaly review with the observation preview | Pending manual run |
+| A review with incomplete saved evidence stays accessible and shows the available fields | Pending manual run |
+| Admin applies source policy and limits and starts discovery and collection | Pending manual run |
+| Manager is denied admin-only source, limit, and audit actions | Pending manual run |
+| Visitor, consumer, and entrepreneur are denied the operations review route | Pending manual run |
+| The live source discovery and collection record the source, result, and revisions | Pending manual run |
+
 ## Open Items
 
 - Sprint 7 results: Phase 4 backend checks pass; browser acceptance is pending.
-- Sprint 8 results: Phase 5 backend and frontend checks pass, including the T054 browser journeys for the visitor and entrepreneur. The manager and admin journeys (T061) are pending.
+- Sprint 8 results: Phase 5 backend, frontend, and contract checks pass,
+  including the T054 visitor and entrepreneur browser journeys. Phase 6 backend
+  and contract checks pass. The `observationPreview` change is a backend
+  handoff; the frontend integration is pending. The manager and admin browser
+  journeys and the live source walkthrough (T061) remain a manual acceptance
+  step.
 - Frontend revision for acceptance: `7ad085f` (on the `0e1c87a` baseline).
