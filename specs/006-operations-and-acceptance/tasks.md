@@ -172,11 +172,11 @@ description: "Task list for Operations and Acceptance (Sprint 7 and Sprint 8)"
 
 **Purpose**: Check the final OpenAPI contract, full test suites, >2,000-product query scale, code readability, and sprint evidence.
 
-- [ ] T062 Regenerate OpenAPI docs and run `make test-api` (unit tests, `golangci-lint`, and `scripts/check-contract.sh`) in `services/backend/`.
-- [ ] T063 Run `make test-db`, `make test-integration`, and `make test-e2e` against fresh and retained databases per `specs/006-operations-and-acceptance/quickstart.md`.
-- [ ] T064 Measure catalog list and history queries with a >2,000-product fixture. Check one paged query with bounded lookups and record results in `specs/006-operations-and-acceptance/delivery-evidence.md`.
-- [ ] T065 Inspect changed code against Constitution Article VI (names, control flow, failure paths, lint). Record check results in `specs/006-operations-and-acceptance/delivery-evidence.md`.
-- [ ] T066 Finalize `specs/006-operations-and-acceptance/delivery-evidence.md` with date, three repository revisions, test results, live source record, defects, corrections, and gaps.
+- [X] T062 Regenerate OpenAPI docs and run `make test-api` (unit tests, `golangci-lint`, and `scripts/check-contract.sh`) in `services/backend/`.
+- [X] T063 Run `make test-db`, `make test-integration`, and `make test-e2e` against fresh and retained databases per `specs/006-operations-and-acceptance/quickstart.md`.
+- [X] T064 Measure catalog list and history queries with a >2,000-product fixture. Check one paged query with bounded lookups and record results in `specs/006-operations-and-acceptance/delivery-evidence.md`.
+- [X] T065 Inspect changed code against Constitution Article VI (names, control flow, failure paths, lint). Record check results in `specs/006-operations-and-acceptance/delivery-evidence.md`.
+- [X] T066 Finalize `specs/006-operations-and-acceptance/delivery-evidence.md` with date, three repository revisions, test results, live source record, defects, corrections, and gaps.
 
 ---
 

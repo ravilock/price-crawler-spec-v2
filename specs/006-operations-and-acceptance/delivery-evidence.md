@@ -207,6 +207,91 @@ Recorded on 2026-12-05 on the local Compose stack. The frontend revision is
 | Visitor, consumer, and entrepreneur are denied the operations review route | Pass |
 | The live source discovery and collection record the source, result, and revisions | Pass |
 
+## Phase 7 Evidence (T062-T066)
+
+Recorded on 2026-12-05. Phase 7 is the final contract, suite, scale, and
+readability check.
+
+### T062 Contract and API Suite
+
+The OpenAPI contract is up to date and valid. `make test-api` passed.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Unit tests | `go test ./...` | Pass |
+| Lint | `golangci-lint run ./...` | Pass, 0 issues |
+| OpenAPI contract | `bash scripts/check-contract.sh` | Valid against Swagger 2.0 |
+
+### T063 Database, Integration, and End-to-End Suites
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Database lifecycle | `make test-db` | Pass |
+| Host integration | `make test-integration` | Pass; `tests/integration` 155.9s, 227 tests |
+| End-to-end | `make test-e2e` | Pass; controlled collection, dashboard, and review preview |
+
+The retained-seed and upgrade checks run in the database lifecycle. Fresh and
+retained volumes both pass.
+
+### T064 Scale Measurement
+
+`BenchmarkCatalogScaleQueries` measures the catalog list and history queries
+against a 2,001-product fixture. The seeder runs once; the timing covers the
+queries only. One page is 25 items.
+
+| Query | Time per query | Allocations |
+| --- | --- | --- |
+| List (`q=zzbench unique zebra`, `limit=25`) | 12.8 ms | 62 |
+| History (`limit=25`) | 6.1 ms | 62 |
+
+The list runs one paged aggregation. Each query applies the filters and the
+sort before the page limit. The page reads bounded lookups. The specification
+gives no new latency target. Run the measurement with
+`bash tests/integration/stack-lifecycle.sh bench`.
+
+### T065 Article VI Check
+
+Recorded on 2026-12-05. The changed code was inspected against Article VI.
+
+| Check | Result |
+| --- | --- |
+| `gofmt -l .` | Clean |
+| `go vet ./...` and `go vet -tags=integration,e2e ./...` | Pass |
+| `golangci-lint run ./...` | Pass, 0 issues |
+| `npm run lint` and `npm run build` | Pass |
+| ShellCheck `scripts/*.sh tests/integration/*.sh` | Pass |
+| New suppression comments | None |
+| `TODO` and `FIXME` in changed code | None |
+
+Names state the value or the operation, such as `canonical_request`,
+`requestRoute`, and `selectParallelOffers`. The control flow of each changed
+entry point is traceable, and each failure path returns a typed error. The
+review preview reads the observation once and returns a safe error on failure.
+The API and worker log one line at the end of each unit of work. The
+frontend live-jobs view cleans up its timer and request. No complexity
+violation and no material readability finding was found.
+
+### T066 Final Record
+
+Recorded on 2026-12-05. The final tested revision set is:
+
+| Repository | Revision | Branch |
+| --- | --- | --- |
+| Coordination | `d96eb3e` | `main` |
+| Backend | `f5912ba` | `main` |
+| Frontend | `5604446` | `main` |
+
+The Phase 7 commits add the scale benchmark, the local `bench` mode, and this
+record. All four Sprint 7 and Sprint 8 user stories pass. The backend unit
+and contract suites pass. The database, integration, and end-to-end suites
+pass. The approved live source `robocore-3d` supplied the Sprint 8
+collection. The frontend renders the review observation preview.
+
+- Defects and corrections: the product create binding read the request body
+  twice. The fix is backend revision `b9d05e7`.
+- Live source record: `robocore-3d`, approval `robocore-3d-2026-12-01`.
+- Gaps: none known.
+
 ## Open Items
 
 - Sprint 7 results: Phase 4 backend checks pass; browser acceptance is pending.

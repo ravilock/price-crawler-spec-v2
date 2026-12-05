@@ -4,7 +4,7 @@ set -euo pipefail
 
 repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
 mode=${1:-full}
-[[ $mode == full || $mode == e2e ]] || { printf 'Unknown mode %s; use full or e2e\n' "$mode" >&2; exit 2; }
+[[ $mode == full || $mode == e2e || $mode == bench ]] || { printf 'Unknown mode %s; use full, e2e, or bench\n' "$mode" >&2; exit 2; }
 
 select_loopback_ports() {
   # Keep the sockets open while selecting distinct ports; Compose reports later conflicts.
@@ -220,6 +220,14 @@ run_end_to_end_suite() {
   done
 }
 
+# run_scale_benchmarks measures the catalog list and history queries against a
+# large fixture. It is a local measurement mode; CI runs full and e2e only.
+run_scale_benchmarks() {
+  export_integration_settings
+  cd "$backend_checkout_dir"
+  go test -count=1 -tags=integration -run '^$' -bench '^BenchmarkCatalogScaleQueries$' -benchtime 20x ./tests/integration
+}
+
 configure_isolated_project
 trap cleanup_isolated_project EXIT
 prepare_test_workspace
@@ -227,6 +235,8 @@ start_test_stack
 bash "$repo_root/tests/integration/catalog-source-approval.sh" "$test_workspace_dir"
 if [[ $mode == e2e ]]; then
   run_end_to_end_suite
+elif [[ $mode == bench ]]; then
+  run_scale_benchmarks
 else
   run_host_integration_suite
 fi
