@@ -1,7 +1,7 @@
 You are preparing a video-recording and code-walkthrough guide for one specific flow of the Price Crawler v2 repository.
 
 ## Input
-- **FLOW:** UF-04
+- **FLOW:** UF-05
 - **OUTPUT_PATH (optional):** /home/raylok/projects/price-crawler-v2/docs/flows/FLOW_NAME
 
 ## Repository Layout
