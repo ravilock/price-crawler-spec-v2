@@ -277,7 +277,7 @@ Recorded on 2026-12-05. The final tested revision set is:
 
 | Repository | Revision | Branch |
 | --- | --- | --- |
-| Coordination | `d96eb3e` | `main` |
+| Coordination | `00ad4d2` | `main` |
 | Backend | `f5912ba` | `main` |
 | Frontend | `5604446` | `main` |
 
