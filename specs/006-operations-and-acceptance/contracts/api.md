@@ -25,7 +25,7 @@ Use opaque cursors. Bind new cursors to the route, normalized filters, and sort 
 | `GET /catalog/stores` | `cursor` and `limit`. Return stores with public offer history. Each item gives `id` and `name`. Sort by name and then ID. |
 | `GET /catalog/products/{productId}/history` | `offerId`, `from`, `to`, `store`, and `availability`. |
 
-Use `q` for a case-insensitive and accent-insensitive substring of title, brand, or model. Match a full GTIN as a string. Preserve leading zeros. For `brand`, use exact equality after case, accent, and space normalization. Use one store ID from `/catalog/stores` for `store`. Accept `available`, `unavailable`, and `unknown` for `availability`.
+Use `q` for a case-insensitive and accent-insensitive substring of title, brand, or model. Match a full GTIN as a string. Preserve leading zeros. For `brand`, use a literal substring after case, accent, and space normalization. Use one store ID from `/catalog/stores` for `store`. Accept `available`, `unavailable`, and `unknown` for `availability`.
 
 Use `sort=title` by default. Sort by the existing normalized title and product ID. Use `sort=best_price` for increasing best price, then normalized title and ID. Put products without an eligible price last. If both offer filters are present, match both on the same public offer. Apply filters before selecting a page.
 
