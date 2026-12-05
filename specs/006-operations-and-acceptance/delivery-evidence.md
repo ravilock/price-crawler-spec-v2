@@ -122,11 +122,24 @@ revision `7ad085f` (on the `0e1c87a` baseline).
   `storeName`, show a plain description for a missing label, and keep the labels
   across a read update.
 
-The frontend is checked with `npm run lint` and `npm run build`. Runtime browser
-evidence is T054.
+The frontend is checked with `npm run lint` and `npm run build`.
+
+### T054 Browser Acceptance
+
+Recorded on 2026-12-04 on the local Compose stack. Coordination `b2ec5ff`,
+backend `cdaa02f`, frontend `7ad085f`.
+
+| Check | Result |
+| --- | --- |
+| Visitor catalog: server-side search, brand and store filters, availability, best-price sort, price and offer counts | Pass |
+| Visitor detail: comparison, offers, and filtered price history | Pass |
+| Entrepreneur alerts: list and detail show `productTitle` and the cause-offer `storeName` | Pass |
+| Notification label: the cause offer differs from the tied offer and the store label matches the cause store | Pass |
+| Missing-label text: an alert with a missing store reference keeps the product title and shows the missing-store description | Pass |
+| Read persistence: a marked alert stays read after an API restart | Pass |
 
 ## Open Items
 
 - Sprint 7 results: Phase 4 backend checks pass; browser acceptance is pending.
-- Sprint 8 results: Phase 5 backend checks pass; the Sprint 7 and Sprint 8 reads are applied in the frontend. T054 browser journeys are pending.
+- Sprint 8 results: Phase 5 backend and frontend checks pass, including the T054 browser journeys for the visitor and entrepreneur. The manager and admin journeys (T061) are pending.
 - Frontend revision for acceptance: `7ad085f` (on the `0e1c87a` baseline).
