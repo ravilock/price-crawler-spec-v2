@@ -38,9 +38,9 @@ A carga inicial não garante essas revisões. Elas dependem de coletas e dos dad
 ## 2. Roteiro Passo a Passo para Gravação de Tela
 
 1. Abra `http://127.0.0.1:8080`, clique em “Entrar” e use a conta preparada. Mostre “Operação” no menu. Narração: “A conta de gerente tem acesso às revisões da operação.”
-2. Clique em “Operação” e depois em “Revisões”, ou abra `http://127.0.0.1:8080/operations/reviews`. Mostre as seções “Painel”, “Fontes”, “Ofertas”, “Produtos”, “Revisões” e “Execuções”. Narração: “A lista reúne revisões que precisam de análise.”
-3. Em “Tipo”, selecione “Identidade”. Em “Situação”, selecione “Pendentes”. Em “Domínio”, informe o domínio de uma loja com revisão preparada. Mostre a lista filtrada. Limpe o domínio se precisar ampliar a busca. Narração: “Os filtros ajudam a encontrar revisões por tipo, situação e loja.”
-4. Clique em “Identidade” para abrir a revisão. Mostre “Situação”, “Motivo”, “Oferta” e os campos disponíveis em “Evidência observada”. A prévia pode mostrar “Título”, “Marca”, “Modelo”, “GTIN”, “Variante”, “Embalagem”, “Disponibilidade”, “Preço” e “Coletado em”. Narração: “A evidência observada mostra os dados salvos pela coleta.”
+2. Clique em “Operação” e depois em “Revisões”, ou abra `http://127.0.0.1:8080/operations/reviews`. Mostre as seções “Painel”, “Fontes”, “Ofertas”, “Produtos”, “Revisões” e “Execuções”. Narração: “A lista identifica cada revisão pela oferta e pelos dados observados.”
+3. Em “Tipo”, selecione “Identidade”. Em “Situação”, selecione “Pendentes”. Em “Domínio”, informe o domínio de uma loja com revisão preparada. Mostre o título observado, a loja, a URL da oferta e a data de coleta em cada resultado. Limpe o domínio se precisar ampliar a busca. Narração: “Os filtros ajudam a encontrar revisões por tipo, situação e loja.”
+4. Clique em “Identidade” para abrir a revisão. Mostre “Situação”, “Motivo”, “Oferta”, “Loja”, “URL da oferta” e os campos disponíveis em “Evidência observada”. A URL abre a página da loja e “Oferta” abre o detalhe interno. A prévia pode mostrar “Título”, “Marca”, “Modelo”, “GTIN”, “Variante”, “Embalagem”, “Disponibilidade”, “Preço” e “Coletado em”. Narração: “A evidência observada mostra os dados salvos pela coleta.”
 5. Em “Decisão”, escolha “Aprovar” em “Resultado” e preencha “Motivo”. Selecione o produto correspondente. Em “Evidência”, escolha “GTIN” ou “Marca e modelo” e preencha “Referência” e os campos observados correspondentes. Preencha “Variante observada”, “Embalagem observada” e “Unidades” com os dados compatíveis. Clique em “Registrar decisão” e mostre “Aprovada” e a “Publicação” retornada. Narração: “A aprovação de identidade registra o produto e a evidência que sustenta a ligação.”
 6. Clique em “Voltar às revisões”. Em “Tipo”, selecione “Anomalia” e mantenha “Pendentes” em “Situação”. Abra uma revisão e mostre os dados disponíveis em “Evidência observada”. Em “Decisão”, escolha “Recusar”, preencha “Motivo” e clique em “Registrar decisão”. Mostre “Recusada” e “Sem publicação”. Narração: “A recusa registra a decisão e mantém a observação sem publicação.”
 7. Se existir uma revisão sem a observação salva, abra seu detalhe e mostre que a revisão continua acessível sem a seção “Evidência observada”. Se não existir, mostre o teste indicado nos pré-requisitos e informe que essa condição não foi demonstrada na interface. Narração: “A revisão continua acessível mesmo quando a observação não está disponível.”
@@ -48,40 +48,32 @@ A carga inicial não garante essas revisões. Elas dependem de coletas e dos dad
 
 ## 3. Trechos de Código e Explicações
 
-### 1. Filtros da lista
+### 1. Dados de identificação na lista
 
-Arquivo: `services/frontend/src/operations/OperationsPage.tsx:870-891`
+Arquivo: `services/frontend/src/operations/OperationsPage.tsx:912-925`
 
 ```tsx
-      <div className="panel stack">
-        <label className="field" htmlFor="review-kind">
-          Tipo
-          <select id="review-kind" value={kind} onChange={(event) => { setLoading(true); setItems([]); setCursor(null); setKind(event.target.value) }}>
-            <option value="">Todos</option>
-            <option value="identity">Identidade</option>
-            <option value="anomaly">Anomalia</option>
-          </select>
-        </label>
-        <label className="field" htmlFor="review-status">
-          Situação
-          <select id="review-status" value={status} onChange={(event) => { setLoading(true); setItems([]); setCursor(null); setStatus(event.target.value) }}>
-            <option value="">Todas</option>
-            <option value="pending">Pendentes</option>
-            <option value="approved">Aprovadas</option>
-            <option value="rejected">Recusadas</option>
-          </select>
-        </label>
-        <label className="field" htmlFor="review-domain">
-          Domínio
-          <input id="review-domain" placeholder="loja.exemplo" value={domain} onChange={(event) => { setLoading(true); setItems([]); setCursor(null); setDomain(event.target.value) }} />
-        </label>
+              <a href={`${operationsPath}/reviews/${review.id}`} onClick={navigate}>{label(review.kind)}</a>
+              <span className="status pending">{label(review.status)}</span>
+              <span className="muted">{review.reason}</span>
+              <div className="review-context">
+                <p>{review.observedTitle || 'Título observado indisponível'}</p>
+                <p>Loja: {review.storeName || 'indisponível'}</p>
+                <p>URL da oferta: <OfferURL url={review.offerUrl} /></p>
+                <p>Coletado em: {review.collectedAt ? formatDate(review.collectedAt) : 'indisponível'}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      {cursor && <button type="button" className="btn" onClick={() => void api.reviews(new AbortController().signal, { kind, status, domain, cursor }).then((page) => {
 ```
 
-A interface oferece filtros por tipo, situação e domínio. Cada alteração atualiza a consulta da lista.
+A lista mostra título, loja, URL e data quando os dados estão disponíveis. Ela também informa quando esses dados faltam.
 
 ### 2. Envio da decisão
 
-Arquivo: `services/frontend/src/operations/OperationsPage.tsx:977-1004`
+Arquivo: `services/frontend/src/operations/OperationsPage.tsx:996-1023`
 
 ```tsx
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -100,7 +92,7 @@ Arquivo: `services/frontend/src/operations/OperationsPage.tsx:977-1004`
     setPending(true)
     setNotice('')
     try {
-      setReview(await api.decide(id, {
+      const result = await api.decide(id, {
         decision,
         reason: reason.trim(),
         ...(identity ? {
@@ -111,14 +103,14 @@ Arquivo: `services/frontend/src/operations/OperationsPage.tsx:977-1004`
           observedVariant: { description: variant.trim() },
           observedPackaging: { description: packaging.trim(), unitCount },
         } : {}),
-      }, new AbortController().signal))
+      }, new AbortController().signal)
 ```
 
-A interface exige um motivo e inclui os dados de identidade quando a pessoa aprova esse tipo de revisão. Ela envia a decisão ao serviço.
+A interface exige um motivo e inclui os dados de identidade na aprovação. Ela envia a decisão ao serviço.
 
 ### 3. Chamadas da interface
 
-Arquivo: `services/frontend/src/operations/api.ts:181-190`
+Arquivo: `services/frontend/src/operations/api.ts:184-193`
 
 ```ts
     products: (signal: AbortSignal, filter: { q?: string; cursor?: string; limit?: number } = {}) =>
@@ -135,46 +127,42 @@ Arquivo: `services/frontend/src/operations/api.ts:181-190`
 
 O cliente consulta a lista e os detalhes de revisão. Ele envia a decisão por uma requisição PUT.
 
-### 4. Tratamento da requisição de detalhes
+### 4. Contexto da revisão
 
-Arquivo: `services/backend/internal/catalog/handlers/reviews.go:71-84`
+Arquivo: `services/backend/internal/catalog/services/reviews.go:80-89`
 
 ```go
-func (h ReviewHandler) Get(c *echo.Context) error {
-	review, err := h.service.GetReview(c.Request().Context(), c.Param("id"))
-	switch {
-	case err == nil:
-	case errors.Is(err, catalog.ErrInvalidInput):
-		return writeCatalogError(c, "invalid_input", nil, "", nil)
-	case errors.Is(err, catalog.ErrNotFound):
-		return writeCatalogError(c, "review_not_found", nil, "", nil)
-	default:
-		return writeCatalogError(c, "temporarily_unavailable", nil, "", nil)
-	}
-	c.Response().Header().Set("Cache-Control", "no-store")
-	return c.JSON(http.StatusOK, review)
+func reviewWithContext(record models.ReviewWithContext) catalog.Review {
+	view := assemblers.Review(record.ReviewRecord)
+	view.OfferURL = record.OfferURL
+	view.StoreName = record.StoreName
+	view.ObservedTitle = record.ObservedTitle
+	return view
 }
+
+// GetReview reads one private review. It adds the bounded observation preview
+// when the saved observation exists. A missing observation keeps the review
 ```
 
-O servidor consulta a revisão e traduz erros para a resposta HTTP. Ele impede o armazenamento da resposta em cache.
+O serviço acrescenta a URL, a loja e o título observado ao retorno. Esses campos ajudam a identificar a revisão.
 
 ### 5. Observação ausente
 
-Arquivo: `services/backend/internal/catalog/services/reviews.go:82-103`
+Arquivo: `services/backend/internal/catalog/services/reviews.go:91-112`
 
 ```go
 func (s *ReviewService) GetReview(ctx context.Context, id string) (catalog.Review, error) {
 	if !observationID.MatchString(id) {
 		return catalog.Review{}, catalog.ErrInvalidInput
 	}
-	record, err := s.reviews.GetReview(ctx, id)
+	record, err := s.reviews.GetReviewWithContext(ctx, id)
 	if err != nil {
 		if errors.Is(err, models.ErrRecordMissing) {
 			return catalog.Review{}, catalog.ErrNotFound
 		}
 		return catalog.Review{}, err
 	}
-	view := assemblers.Review(record)
+	view := reviewWithContext(record)
 	observation, err := s.reviews.ObservationForReview(ctx, record.ObservationID, record.OfferID)
 	if err != nil {
 		if !errors.Is(err, models.ErrRecordMissing) {
@@ -189,35 +177,36 @@ func (s *ReviewService) GetReview(ctx context.Context, id string) (catalog.Revie
 
 O serviço inclui a prévia quando encontra a observação. Se ela estiver ausente, ele ainda retorna a revisão.
 
-### 6. Dados da prévia
+### 6. Consulta da página
 
-Arquivo: `services/backend/internal/catalog/assemblers/reviews.go:34-50`
+Arquivo: `services/backend/internal/catalog/repositories/reviews.go:167-184`
 
 ```go
-// ObservationPreview renders the bounded observation facts for a review
-// detail. It never exposes raw evidence or actor identifiers. A missing
-// identity section is omitted.
-func ObservationPreview(observation models.ReviewObservation) *catalog.ObservationPreview {
-	preview := &catalog.ObservationPreview{
-		Identity:     observationIdentity(observation.IdentityEvidence),
-		Availability: observation.Availability,
+	pipeline = append(pipeline,
+		bson.D{{Key: "$sort", Value: bson.D{{Key: "created_at", Value: -1}, {Key: "_id", Value: -1}}}},
+		bson.D{{Key: "$limit", Value: int64(limit + 1)}},
+	)
+	pipeline = append(pipeline, reviewContextStages(domain != "")...)
+	rows, err := r.collection().Aggregate(ctx, pipeline)
+	if err != nil {
+		return nil, nil, err
 	}
-	if !observation.CollectedAt.IsZero() {
-		collected := observation.CollectedAt.UTC()
-		preview.CollectedAt = &collected
+	defer func() { _ = rows.Close(ctx) }()
+	var saved []models.ReviewWithContext
+	if err := rows.All(ctx, &saved); err != nil {
+		return nil, nil, err
 	}
-	if observation.PriceCents != nil {
-		preview.Price = &catalog.Price{AmountCents: *observation.PriceCents, Currency: "BRL", PaymentCondition: observation.PaymentCondition}
-	}
-	return preview
-}
+	var next *string
+	if len(saved) > limit {
+		saved = saved[:limit]
+		last := saved[len(saved)-1]
 ```
 
-A prévia contém identidade, disponibilidade, data e preço quando disponíveis. Ela não expõe a evidência bruta.
+A consulta ordena e limita as revisões antes de acrescentar os dados relacionados. Ela mantém o cursor para a próxima página.
 
 ### 7. Registro da decisão
 
-Arquivo: `services/backend/internal/catalog/services/reviews.go:169-193`
+Arquivo: `services/backend/internal/catalog/services/reviews.go:178-202`
 
 ```go
 	now := s.now()
@@ -252,7 +241,7 @@ O serviço prepara o resultado e registra a decisão final por uma operação at
 ## 4. Checklist da Gravação
 
 - A conta de gerente ou administrador abre “Revisões”.
-- Os filtros mostram revisões do tipo e da situação escolhidos.
+- Os filtros mostram revisões do tipo e da situação escolhidos, com a URL e a loja disponíveis.
 - O detalhe mostra a evidência disponível ou permanece acessível sem ela.
 - Uma revisão mostra “Aprovada” e outra mostra “Recusada” após atualizar a página.
 - A revisão recusada mostra “Sem publicação”.
