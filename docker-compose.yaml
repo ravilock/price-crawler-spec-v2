@@ -32,6 +32,8 @@ services:
       - identity_db_password
     volumes:
       - identity_data:/var/lib/postgresql
+    ports:
+      - 5432:5432
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "keycloak", "-d", "keycloak"]
       interval: 3s

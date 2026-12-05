@@ -36,7 +36,7 @@ You are preparing a video-recording and code-walkthrough guide for one specific 
 
 ## Input
 - **FLOW:** <PASTE FLOW ID, NAME, AND ROW FROM THE CATALOG ABOVE>
-- **OUTPUT_PATH (optional):** <e.g., docs/presentation/UF-01-public-catalog.md, or "reply in chat only">
+- **OUTPUT_PATH (optional):** /home/raylok/projects/price-crawler-v2/docs/flows/FLOW_NAME
 
 ## Repository Layout
 - Coordination repo (Compose, MongoDB schemas/scripts, specs): `.`
