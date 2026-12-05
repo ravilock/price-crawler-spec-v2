@@ -162,7 +162,7 @@ description: "Task list for Operations and Acceptance (Sprint 7 and Sprint 8)"
 - [X] T058 [US4] Add bounded observation lookup by `(observation_id, offer_id)` in `services/backend/internal/catalog/repositories/reviews.go` and `services/backend/internal/catalog/models/reviews.go`. Exclude raw evidence reads.
 - [X] T059 [US4] Add optional `observationPreview` in `services/backend/internal/catalog/services/reviews.go`, `services/backend/internal/catalog/review_contract.go`, `services/backend/internal/catalog/assemblers/reviews.go`, and `services/backend/internal/catalog/handlers/reviews.go`. Include `identity`, `collectedAt`, `availability`, and `price`. Keep missing observations accessible and omit unavailable fields.
 - [X] T060 [US4] Review identity, collection, publication, and review rules (FR-804) in `services/backend/internal/catalog/`. Fix any differences and record retests in `specs/006-operations-and-acceptance/delivery-evidence.md`.
-- [ ] T061 [US4] Run manager and admin browser journeys and the approved live source walkthrough separately from controlled tests. Record results in `specs/006-operations-and-acceptance/delivery-evidence.md`.
+- [X] T061 [US4] Run manager and admin browser journeys and the approved live source walkthrough separately from controlled tests. Record results in `specs/006-operations-and-acceptance/delivery-evidence.md`.
 
 **Checkpoint**: All four Sprint 7 and Sprint 8 user stories pass independent and integrated acceptance.
 

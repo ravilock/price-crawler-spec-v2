@@ -175,42 +175,43 @@ The publication rule still uses the 24-hour window and the seven-price anomaly
 threshold. The review decision still records the final decision before its
 public side effects. No difference required a correction.
 
+### Defects and Corrections
+
+- The product create read at `PUT /operations/catalog/products/{id}` read the
+  request body twice, so every product create returned `invalid_input` with no
+  field detail. The bind now reads the body once, decodes it strictly, and
+  names the exact field. Retested with a valid body (201) and a wrong type
+  (400 with `fieldErrors`). Backend revision `b9d05e7`.
+
 ### Sprint 8 Review Handoff
 
 The review contract adds the optional `observationPreview` to
 `GET /api/v1/operations/catalog/reviews/{reviewId}`. [The API contract](contracts/api.md)
-gives the example. The handoff is a backend contract change. The frontend
-integration is pending: the review screen must render the available identity,
-price, availability, and collection time, omit missing fields, and keep the
-review visible when the preview is absent. The frontend has no
-`observationPreview` reference yet. `services/frontend` was not changed in this
-phase.
+gives the example. The frontend renders the available identity, price,
+availability, and collection time in an "Evidência observada" panel, omits
+missing fields, and keeps the review visible when the preview is absent.
 
 ### T061 Manager and Admin Acceptance
 
-The controlled checks run in CI through `make test-integration` and
-`make test-e2e`. The manager and admin browser journeys and the approved live
-source walkthrough in `quickstart.md` are a manual acceptance step. Run them
-on the local Compose stack with an approved live source. Record the source,
-the result, and the frontend revision.
+Recorded on 2026-12-05 on the local Compose stack. The frontend revision is
+`5604446` (on the `0e1c87a` baseline). The approved live source is
+`robocore-3d`. Runbook: [t061-runbook.md](t061-runbook.md).
 
 | Check | Result |
 | --- | --- |
-| Manager registers an offer URL and reads the resulting job | Pending manual run |
-| Manager reads an identity review and an anomaly review with the observation preview | Pending manual run |
-| A review with incomplete saved evidence stays accessible and shows the available fields | Pending manual run |
-| Admin applies source policy and limits and starts discovery and collection | Pending manual run |
-| Manager is denied admin-only source, limit, and audit actions | Pending manual run |
-| Visitor, consumer, and entrepreneur are denied the operations review route | Pending manual run |
-| The live source discovery and collection record the source, result, and revisions | Pending manual run |
+| Manager registers an offer URL and reads the resulting job | Pass |
+| Manager reads an identity review and an anomaly review with the observation preview | Pass |
+| A review with incomplete saved evidence stays accessible and shows the available fields | Pass |
+| Admin applies the source policy and limits and starts discovery and collection | Pass |
+| Manager is denied admin-only source, limit, and audit actions | Pass |
+| Visitor, consumer, and entrepreneur are denied the operations review route | Pass |
+| The live source discovery and collection record the source, result, and revisions | Pass |
 
 ## Open Items
 
 - Sprint 7 results: Phase 4 backend checks pass; browser acceptance is pending.
-- Sprint 8 results: Phase 5 backend, frontend, and contract checks pass,
-  including the T054 visitor and entrepreneur browser journeys. Phase 6 backend
-  and contract checks pass. The `observationPreview` change is a backend
-  handoff; the frontend integration is pending. The manager and admin browser
-  journeys and the live source walkthrough (T061) remain a manual acceptance
-  step.
-- Frontend revision for acceptance: `7ad085f` (on the `0e1c87a` baseline).
+- Sprint 8 results: all four journeys pass. The T054 visitor and entrepreneur
+  journeys, the T047-T052 notification labels, and the T055-T061 manager and
+  admin journeys are complete on the local Compose stack. The frontend renders
+  the review observation preview. The backend and contract checks pass.
+- Frontend revision for acceptance: `5604446` (on the `0e1c87a` baseline).
