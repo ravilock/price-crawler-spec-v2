@@ -35,9 +35,21 @@ python3 scripts/setup-t061-accounts.py
 
 O script usa `.secrets/keycloak-admin-password` e cria ou atualiza quatro contas de teste. Ele redefine suas senhas e atribui os respectivos papéis. Para este roteiro, use `t061.entrepreneur@example.com` e `T061-entrepreneur-pass`. Não execute o script se precisar preservar as senhas atuais dessas contas.
 
-Prepare pelo menos um produto disponível para criar um monitoramento. Para gravar a parte de alertas, use a mesma conta com pelo menos uma notificação visível e não lida, gerada a partir de uma oferta publicada e de uma regra satisfeita. A carga `make seed-db` não garante uma oferta publicada ou uma notificação para essa conta. Uma regra de preço alvo pode gerar alerta se o menor preço elegível já atingir o alvo. Uma regra de queda depende de uma referência e de uma queda posterior. A geração depende dos dados e do processamento do ambiente. Consulte [o roteiro de validação](../../specs/005-monitorings-notifications/quickstart.md) para os cenários de publicação e alerta.
+Prepare pelo menos um produto disponível para criar um monitoramento. Para gravar a parte de alertas, use a mesma conta com uma notificação visível e não lida. A carga `make seed-db` não garante essa notificação. Consulte [o roteiro de validação](../../specs/005-monitorings-notifications/quickstart.md) para gerar um alerta pelo fluxo de publicação.
 
-Para mostrar os textos usados quando faltam nomes, prepare também uma notificação com esses dados ausentes. Não há um comando de carga neste guia que garanta esse cenário. Se não houver esse registro, explique o comportamento pelo código sem afirmar que ele apareceu na gravação.
+Para criar um alerta de demonstração, entre na conta e crie um monitoramento com pelo menos uma regra. Na raiz do repositório, liste os identificadores dos monitoramentos dessa conta:
+
+```sh
+bash scripts/seed-notification.sh t061.entrepreneur@example.com
+```
+
+Copie o identificador do monitoramento desejado. Substitua `<MONITORING_ID>` no comando e execute-o:
+
+```sh
+bash scripts/seed-notification.sh t061.entrepreneur@example.com <MONITORING_ID>
+```
+
+O comando cria uma notificação sintética não lida diretamente no banco. O preço é de demonstração, e o comando não executa a avaliação da regra nem registra uma publicação. Cada execução cria uma nova notificação. O script usa uma regra existente e uma oferta vinculada ao produto, se houver. Sem oferta vinculada, o detalhe mostra “Loja não informada”. Para mostrar “Produto não identificado”, é necessário preparar outro registro com o nome ausente. Se esse registro não existir, explique o comportamento pelo código.
 
 ## 2. Roteiro Passo a Passo para Gravação de Tela
 
